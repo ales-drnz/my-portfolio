@@ -70,6 +70,17 @@ const ogImage = new URL(image, Astro.site).href;
         };
         apply();
         document.addEventListener('astro:after-swap', apply);
+
+        // Back and Forward put the page where it was at once. The router restores the scroll with a plain
+        // scrollTo during the swap, which html's scroll-behavior: smooth would animate from the top, and a
+        // touch or an image settling mid-way stopped it early. Smooth comes back once the page has loaded,
+        // for the in-page links.
+        document.addEventListener('astro:before-swap', (e) => {
+          e.newDocument.documentElement.style.scrollBehavior = 'auto';
+        });
+        document.addEventListener('astro:page-load', () => {
+          requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.style.removeProperty('scroll-behavior')));
+        });
       })();
     </script>
 
