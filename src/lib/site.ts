@@ -49,7 +49,6 @@ export const EDUCATION: EducationEntry[] = [
     degree: 'B.Sc. Electronic Engineering',
     school: 'Sapienza University of Rome',
     place: 'Rome',
-    grade: '106/110',
     thesis: {
       title: 'Wi-Fi 7 (IEEE 802.11be): Innovations, Performance and Comparison with Wi-Fi 6',
       supervisor: 'Prof. Luca De Nardis',
@@ -63,7 +62,6 @@ export const EDUCATION: EducationEntry[] = [
     degree: 'Scientific High School Diploma',
     school: 'Liceo Innocenzo XII',
     place: 'Anzio',
-    grade: '100/100 cum laude',
   },
 ];
 
@@ -81,7 +79,6 @@ const EDUCATION_IT: EducationEntry[] = [
     degree: 'Laurea Triennale in Ingegneria Elettronica',
     school: 'Sapienza Università di Roma',
     place: 'Roma',
-    grade: '106/110',
     thesis: {
       title: 'Wi-Fi 7 (IEEE 802.11be): innovazioni, prestazioni e confronto con Wi-Fi 6',
       supervisor: 'Prof. Luca De Nardis',
@@ -95,7 +92,6 @@ const EDUCATION_IT: EducationEntry[] = [
     degree: 'Diploma di Liceo Scientifico',
     school: 'Liceo Innocenzo XII',
     place: 'Anzio',
-    grade: '100/100 e lode',
   },
 ];
 
