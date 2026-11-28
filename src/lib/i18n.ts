@@ -62,7 +62,6 @@ export const UI = {
       openScreens: (name: string) => `Open ${name} screenshots`,
       alsoMine: 'Also mine',
       more: 'More libraries and tools',
-      likesN: (n: number) => `${n} ${n === 1 ? 'like' : 'likes'}`,
       pushed: (ago: string) => `pushed ${ago}`,
       alsoOnGitHub: 'Also on GitHub',
       chart: {
@@ -86,7 +85,6 @@ export const UI = {
         pause: 'Pause the gallery',
         replay: 'Play the gallery again',
         uses: (pkg: string) => `uses ${pkg}`,
-        mostStarred: (pkg: string) => `The most-starred app on ${pkg}.`,
         others: (n: number) => `${n} more built with them`,
         othersLede: 'Without screenshots here, each one a link to its repository.',
         onPkg: (n: number, pkg: string) => `+ ${n} on ${pkg}`,
@@ -195,7 +193,6 @@ export const UI = {
       openScreens: (name: string) => `Apri gli screenshot di ${name}`,
       alsoMine: 'Sempre miei',
       more: 'Altre librerie e strumenti',
-      likesN: (n: number) => `${n} like`,
       pushed: (ago: string) => `aggiornato ${ago}`,
       alsoOnGitHub: 'Anche su GitHub',
       chart: {
@@ -219,7 +216,6 @@ export const UI = {
         pause: 'Metti in pausa la galleria',
         replay: 'Riguarda la galleria',
         uses: (pkg: string) => `usa ${pkg}`,
-        mostStarred: (pkg: string) => `L'app con più stelle su ${pkg}.`,
         others: (n: number) => `Altre ${n} costruite con queste librerie`,
         othersLede: 'Senza screenshot qui, ognuna porta al suo repository.',
         onPkg: (n: number, pkg: string) => `+ ${n} su ${pkg}`,

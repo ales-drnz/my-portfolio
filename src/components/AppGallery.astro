@@ -49,6 +49,7 @@ const ratio = (a: GalleryApp) => a.shots[0].src.width / a.shots[0].src.height;
         <div class="ag-copy">
           <p class="ag-uses">{T.uses(a.pkg)}</p>
           <h3 class="ag-name">
+            {a.icon && <Image src={a.icon} alt="" width={44} height={44} densities={[1, 2, 3]} loading="lazy" class="ag-icon" />}
             <button type="button" class="ag-open" data-lb={a.lbSet} data-lb-at="0" aria-label={H.openScreens(a.name)}>{a.name}</button>
           </h3>
           <p class="ag-stars"><Symbol name="star" fill size={18} /> <span>{fmt(a.stars)}</span></p>
@@ -56,7 +57,7 @@ const ratio = (a: GalleryApp) => a.shots[0].src.width / a.shots[0].src.height;
             <img src={`https://avatars.githubusercontent.com/${owner(a.repo)}?s=64`} alt="" width="24" height="24" loading="lazy" />
             <a href={`https://github.com/${a.repo}`} target="_blank" rel="noopener">{a.repo}</a>
           </p>
-          <p class="ag-note">{a.note}{a.top && <> {T.mostStarred(a.pkg)}</>}</p>
+          <p class="ag-note">{a.note}</p>
         </div>
         <div class="ag-media" style={`--ar:${ratio(a).toFixed(4)};--n:${onCard(a).length}`}>
           {a.kind === 'phone' ? (
@@ -195,6 +196,20 @@ const ratio = (a: GalleryApp) => a.shots[0].src.width / a.shots[0].src.height;
     all: unset;
     cursor: zoom-in;
   }
+  /* the app's own icon beside its name, the same tile as in the list under the gallery */
+  .ag-name:has(.ag-icon) {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .ag-icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: var(--c-surface-2);
+  }
   /* a card peeking in comes over on click rather than opening */
   .ag-card:not(.is-current),
   .ag-card:not(.is-current) .ag-open {
@@ -280,6 +295,14 @@ const ratio = (a: GalleryApp) => a.shots[0].src.width / a.shots[0].src.height;
     }
     .ag-name {
       margin-top: var(--s-1);
+    }
+    .ag-name:has(.ag-icon) {
+      gap: 10px;
+    }
+    .ag-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
     }
     .ag-stars {
       margin: 0;

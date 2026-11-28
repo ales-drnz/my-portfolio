@@ -123,8 +123,6 @@ const perPackage = [
 const deps = perPackage.flatMap((p) => p.usedBy.map((u) => ({ ...u, pkg: p.pkg })));
 const live = await Promise.all(deps.map((d) => getExternalRepo(d.repo)));
 const withStars = deps.map((d, i) => ({ ...d, live: live[i]?.stargazers_count ?? d.stars }));
-const topOf = new Map<string, string>();
-for (const d of [...withStars].sort((a, b) => b.live - a.live)) if (!topOf.has(d.pkg)) topOf.set(d.pkg, d.repo);
 // screenshots: a card in the gallery; the app's own icon: a tile in the grid under it; neither: only counted, per package
 const inGallery = withStars.filter((d) => d.shots?.length).sort((a, b) => b.live - a.live);
 const others = withStars
@@ -153,6 +151,7 @@ for (const d of inGallery) {
   apps.push({
     repo: d.repo,
     name: d.name ?? d.repo,
+    icon: appIcon(d.repo),
     stars: d.live,
     pkg: d.pkg,
     note: d.note?.[lang] ?? '',
@@ -160,7 +159,6 @@ for (const d of inGallery) {
     framed: !!d.framed,
     shots,
     lbSet: `app:${d.repo}`,
-    top: topOf.get(d.pkg) === d.repo,
   });
   const srcs = await Promise.all(shots.map((s) => big(s.src)));
   appSets[`app:${d.repo}`] = shots.map((s, i) => ({
@@ -308,7 +306,7 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
                   {p.data.logo && <Image src={p.data.logo} alt="" width={40} height={40} densities={[1, 2, 3]} class="lib-row-logo" style={`view-transition-name: logo-${p.id}`} />}
                   <span class="lib-row-main">
                     <span class="lib-row-name">{p.data.title}{pkg?.version && <span>v{pkg.version}</span>}</span>
-                    <span class="lib-row-tag">{p.data.tagline} {pkg && `${H.likesN(pkg.likes)}.`}</span>
+                    <span class="lib-row-tag">{p.data.tagline}</span>
                   </span>
                   {pkg && (
                     <span class="lib-row-dl">
