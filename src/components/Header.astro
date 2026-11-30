@@ -195,17 +195,49 @@ const nav = [
       .map((id) => document.getElementById(id))
       .filter((s): s is HTMLElement => s !== null);
     if (!sections.length) return;
+    const set = (current: string | undefined) =>
+      links.forEach((a) => (a.dataset.section === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    // a click on a section's link marks it at once and holds it there while the page scrolls to it, so the box
+    // doesn't run across every link on the way; once the scroll has settled, the page's position marks it again
+    let held: string | undefined;
+    let settle = 0;
+    const holdUntilStill = () => {
+      clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        held = undefined;
+        mark();
+      }, 200);
+    };
+    for (const a of links)
+      a.addEventListener(
+        'click',
+        () => {
+          held = a.dataset.section;
+          set(held);
+          holdUntilStill();
+        },
+        { signal },
+      );
+    signal.addEventListener('abort', () => clearTimeout(settle));
     let frame = 0;
     const mark = () => {
       frame = 0;
+      if (held) return;
       const line = 56 + innerHeight * 0.3;
       let current: string | undefined;
       for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s.id;
       // at the very bottom the last section is the one in view, however short
       if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = sections[sections.length - 1].id;
-      links.forEach((a) => (a.dataset.section === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      set(current);
     };
-    addEventListener('scroll', () => (frame ||= requestAnimationFrame(mark)), { passive: true, signal });
+    addEventListener(
+      'scroll',
+      () => {
+        if (held) holdUntilStill();
+        else frame ||= requestAnimationFrame(mark);
+      },
+      { passive: true, signal },
+    );
     mark();
   }
   document.addEventListener('astro:page-load', setup);
