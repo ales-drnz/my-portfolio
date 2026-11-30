@@ -36,7 +36,7 @@ const nav = [
 
     <nav class="hidden lg:flex items-center gap-1 xl:gap-1.5 text-sm text-muted" aria-label="Main">
       {nav.map((n) => (
-        <a href={localePath(lang, `/#${n.id}`)} data-section={n.id} class="nav-link px-2.5 xl:px-3 py-1.5 rounded-lg whitespace-nowrap hover:text-fg hover:bg-surface-2 transition-colors">
+        <a href={localePath(lang, `/#${n.id}`)} data-section={n.id} class="nav-link px-2.5 xl:px-3 py-1.5 rounded-lg whitespace-nowrap hover:text-fg hover:bg-surface-2">
           {n.label}
         </a>
       ))}
@@ -91,6 +91,23 @@ const nav = [
 </header>
 
 <style>
+  /* a hairline under the header once the page has scrolled under it, shown at once (no fade); the header stays solid */
+  .site-header::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--c-border);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .site-header[data-scrolled]::after {
+    opacity: 1;
+  }
+  /* the section links switch at once: no fade as the highlight passes from one to the next while scrolling */
+  .nav-link {
+    transition: none;
+  }
   .nav-link[aria-current='true'] {
     color: var(--c-fg);
     background: var(--c-surface-2);
@@ -145,6 +162,17 @@ const nav = [
     );
 
     const header = document.querySelector<HTMLElement>('[data-header]');
+
+    // the hairline: a 1px sentinel at the top of the page tells when content has gone under the header
+    if (header) {
+      const sentinel = document.createElement('div');
+      sentinel.setAttribute('aria-hidden', 'true');
+      sentinel.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none';
+      document.body.prepend(sentinel);
+      const io = new IntersectionObserver(([e]) => header.toggleAttribute('data-scrolled', !e.isIntersecting));
+      io.observe(sentinel);
+      signal.addEventListener('abort', () => (io.disconnect(), sentinel.remove()));
+    }
 
     // the menu below 1024px: a link, Escape, a click outside or a wider window close it
     const btn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
