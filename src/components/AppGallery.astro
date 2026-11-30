@@ -560,7 +560,6 @@ const ratio = (a: GalleryApp) => a.shots[0].src.width / a.shots[0].src.height;
       let wants = !reduced; // the visitor's intent: play unless they paused (or prefer reduced motion)
       let inView = false;
       let ended = false;
-      let programmatic = false;
       let settle = 0;
 
       const playing = () => wants && inView && !document.hidden && !ended;
@@ -575,8 +574,9 @@ const ratio = (a: GalleryApp) => a.shots[0].src.width / a.shots[0].src.height;
         const pad = parseFloat(getComputedStyle(track).paddingLeft) || 0;
         return Math.min(cards[i].offsetLeft - pad, track.scrollWidth - track.clientWidth);
       };
+      // the card the track actually shows; on a tie (the last cards all stop at the end) the current one wins
       const nearest = () => {
-        let best = 0;
+        let best = index;
         cards.forEach((_, i) => {
           if (Math.abs(target(i) - track.scrollLeft) < Math.abs(target(best) - track.scrollLeft)) best = i;
         });
@@ -599,7 +599,6 @@ const ratio = (a: GalleryApp) => a.shots[0].src.width / a.shots[0].src.height;
       const go = (i: number) => {
         ended = false;
         mark(i);
-        programmatic = true;
         track.scrollTo({ left: target(i), behavior: reduced ? 'auto' : 'smooth' });
         render();
       };
@@ -652,16 +651,14 @@ const ratio = (a: GalleryApp) => a.shots[0].src.width / a.shots[0].src.height;
       });
       root.addEventListener('lightbox:open', pause);
 
-      // after a scroll settles, the card at the edge is the current one
+      // after any scroll settles, ours or the visitor's, the card at the edge is the current one. (A one-shot
+      // "this scroll is ours" flag skipped that check, so a swipe back during an autoplay slide left the card
+      // peeking in marked as current, and a click on it opened its screens instead of bringing it over.)
       track.addEventListener(
         'scroll',
         () => {
           clearTimeout(settle);
           settle = window.setTimeout(() => {
-            if (programmatic) {
-              programmatic = false;
-              return;
-            }
             const i = nearest();
             if (i !== index) {
               ended = false;
@@ -672,6 +669,17 @@ const ratio = (a: GalleryApp) => a.shots[0].src.width / a.shots[0].src.height;
         },
         { passive: true },
       );
+
+      // the pointer coming onto the track sees the right cursors: the card on screen is the current one
+      track.addEventListener('pointerenter', () => {
+        if (drag) return;
+        const shown = nearest();
+        if (shown !== index) {
+          ended = false;
+          mark(shown);
+          render();
+        }
+      });
 
       // drag with the mouse, like a swipe; a drag is not a click
       let drag: { x: number; left: number; moved: boolean } | null = null;
@@ -718,6 +726,9 @@ const ratio = (a: GalleryApp) => a.shots[0].src.width / a.shots[0].src.height;
         (e) => {
           const card = (e.target as Element).closest<HTMLElement>('.ag-card');
           const i = card ? cards.indexOf(card) : -1;
+          // judge by the card on screen right now, not only by what was last marked
+          const shown = nearest();
+          if (shown !== index && !drag) mark(shown);
           const link = (e.target as Element).closest('a');
           if (swallow || (i >= 0 && i !== index && !link)) {
             e.preventDefault();
