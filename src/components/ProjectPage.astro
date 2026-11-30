@@ -38,7 +38,7 @@ const facts = [
 
 <Base title={p.title} description={p.summary} image={ogImage?.src} lang={lang}>
   <article class="mx-auto max-w-5xl px-4 sm:px-6 pt-10 sm:pt-14">
-    <a href={localePath(lang, '/#work')} class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg transition-colors">
+    <a href={localePath(lang, '/#work')} data-back-home class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg transition-colors">
       <Symbol name="arrow_back" size={16} /> {T.allWork}
     </a>
 
@@ -162,3 +162,4 @@ const facts = [
     )}
   </article>
 </Base>
+

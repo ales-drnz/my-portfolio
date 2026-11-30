@@ -161,6 +161,25 @@ const ogImage = new URL(image, Astro.site).href;
         document.documentElement.classList.add('reveal');
       });
     </script>
+    <script>
+      // here in the layout so it hears the navigation that opens a project; a project page's own script loads after it
+      // "All work" goes back to the very spot of the home page the project was opened from, as Back does,
+      // when that is where the visitor came from; otherwise (a direct visit, another project) it opens /#work.
+      let cameFrom: URL | undefined;
+      document.addEventListener('astro:before-preparation', (e) => {
+        cameFrom = e.from;
+      });
+      // in the capture phase, ahead of the router's own click listener, which then leaves a prevented click alone
+      document.addEventListener('click', (e) => {
+        const link = (e.target as Element).closest<HTMLAnchorElement>('a[data-back-home]');
+        if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const home = new URL(link.href);
+        if (cameFrom && cameFrom.origin === home.origin && cameFrom.pathname === home.pathname && history.length > 1) {
+          e.preventDefault();
+          history.back();
+        }
+      }, { capture: true });
+    </script>
     <!-- GoatCounter: privacy-friendly, no cookies. Counted manually so client-side navigations register too. -->
     <script is:inline>
       window.goatcounter = { no_onload: true };
