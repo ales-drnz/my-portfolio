@@ -29,15 +29,7 @@ const last = entries.length - 1;
         </span>
         <div class="tl-head">
           <h3>{e.degree}</h3>
-          <p>
-            {e.school}
-            {e.grade && (
-              <>
-                {' · '}
-                {T.grade} {e.grade}
-              </>
-            )}
-          </p>
+          <p>{e.school}</p>
         </div>
         {e.thesis && (
           <>

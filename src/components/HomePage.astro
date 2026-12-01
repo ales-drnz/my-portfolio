@@ -6,6 +6,7 @@ import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Base from '../layouts/Base.astro';
 import Symbol from './Symbol.astro';
+import RepoMeta from './RepoMeta.astro';
 import Icon from './Icon.astro';
 import BrandIcon from './BrandIcon.astro';
 import Mark from './Mark.astro';
@@ -171,7 +172,7 @@ for (const d of inGallery) {
       href: `https://github.com/${d.repo}`,
       link: d.repo,
       stars: fmt(d.live),
-      note: [d.note?.[lang], H.showcase.uses(d.pkg)].filter(Boolean).join(' · '),
+      note: d.note?.[lang] ?? '',
       i: i + 1,
       n: shots.length,
   }));
@@ -262,7 +263,7 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
             <p class="lede studio-lede">{studio.data.tagline}</p>
             <p class="studio-platforms">
               {studio.data.platforms.map((pl) => <span>{pl}</span>)}
-              {b.appRepo && <span class="star-n"><Symbol name="star" fill size={14} /> {fmt(b.appRepo.stargazers_count)}</span>}
+              {b.appRepo && <RepoMeta stars={b.appRepo.stargazers_count} forks={b.appRepo.forks_count} lang={lang} />}
             </p>
             <figure class="comp studio-comp" style="aspect-ratio: 16 / 8.4">
               <button type="button" class="shot" data-lb={studio.id} data-lb-at="2" aria-label={`${studio.data.title}: ${studioShots[2].view[lang]}`} style={`right:0;top:0;width:42%;aspect-ratio:${studioShots[2].src.width} / ${studioShots[2].src.height};z-index:1`}>
@@ -351,7 +352,8 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
               {moreRepos.map((r) => (
                 <li>
                   <a href={r.html_url} target="_blank" rel="noopener">{r.name}</a>
-                  <span>{[r.description, r.language].filter(Boolean).join(' · ')} <span class="star-n"><Symbol name="star" fill size={13} /> {r.stargazers_count}</span></span>
+                  {r.description && <span>{r.description}</span>}
+                  <RepoMeta language={r.language} stars={r.stargazers_count} forks={r.forks_count} lang={lang} />
                 </li>
               ))}
             </ul>

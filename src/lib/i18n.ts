@@ -26,7 +26,7 @@ export const UI = {
       builtWith: 'Built with',
       education: 'Education',
       activity: 'Activity',
-      openSource: 'Open source',
+      openSource: 'Contributions',
       contact: 'Contact',
       menu: 'Menu',
     },
@@ -52,6 +52,7 @@ export const UI = {
       library: 'Library',
       downloads30: 'downloads / 30 days',
       stars: 'stars',
+      forks: 'forks',
       likes: 'likes',
       latest: 'latest',
       native: 'Native build',
@@ -64,7 +65,7 @@ export const UI = {
       chart: {
         weekly: 'Weekly downloads',
         weeksAgo: (n: number) => (n === 0 ? 'This week' : n === 1 ? 'Last week' : `${n} weeks ago`),
-        downloadsIn: (label: string, n: string) => `${label} · ${n} downloads`,
+        downloadsIn: (label: string, n: string) => `${n} downloads ${label[0].toLowerCase()}${label.slice(1)}`,
       },
       showcase: {
         title: 'Built with my libraries',
@@ -110,7 +111,7 @@ export const UI = {
 
     kind: { library: 'library', app: 'app', tool: 'tool', system: 'system' },
 
-    timeline: { present: 'present', inProgress: 'In progress', thesis: 'Thesis', supervisor: 'Supervisor', grade: 'Grade' },
+    timeline: { present: 'present', inProgress: 'In progress', thesis: 'Thesis', supervisor: 'Supervisor' },
     languages: { title: 'Languages', native: 'Native' },
     graph: {
       contributions: 'contributions',
@@ -126,6 +127,7 @@ export const UI = {
     project: {
       allWork: 'All work',
       stars: 'GitHub stars',
+      forks: 'GitHub forks',
       likes: 'pub.dev likes',
       points: 'pub points',
       downloads: 'Downloads /30d',
@@ -152,7 +154,7 @@ export const UI = {
       builtWith: 'Fatte con',
       education: 'Formazione',
       activity: 'Attività',
-      openSource: 'Open source',
+      openSource: 'Contributi',
       contact: 'Contatti',
       menu: 'Menu',
     },
@@ -177,6 +179,7 @@ export const UI = {
       library: 'Libreria',
       downloads30: 'download / 30 giorni',
       stars: 'stelle',
+      forks: 'fork',
       likes: 'like',
       latest: 'ultima',
       native: 'Build nativa',
@@ -189,7 +192,7 @@ export const UI = {
       chart: {
         weekly: 'Download a settimana',
         weeksAgo: (n: number) => (n === 0 ? 'Questa settimana' : n === 1 ? 'La settimana scorsa' : `${n} settimane fa`),
-        downloadsIn: (label: string, n: string) => `${label} · ${n} download`,
+        downloadsIn: (label: string, n: string) => `${n} download ${label[0].toLowerCase()}${label.slice(1)}`,
       },
       showcase: {
         title: 'Fatte con le mie librerie',
@@ -235,7 +238,7 @@ export const UI = {
 
     kind: { library: 'libreria', app: 'app', tool: 'strumento', system: 'sistema' },
 
-    timeline: { present: 'oggi', inProgress: 'In corso', thesis: 'Tesi', supervisor: 'Relatore', grade: 'Voto' },
+    timeline: { present: 'oggi', inProgress: 'In corso', thesis: 'Tesi', supervisor: 'Relatore' },
     languages: { title: 'Lingue', native: 'Madrelingua' },
     graph: {
       contributions: 'contributi',
@@ -251,6 +254,7 @@ export const UI = {
     project: {
       allWork: 'Tutti i progetti',
       stars: 'Stelle GitHub',
+      forks: 'Fork su GitHub',
       likes: 'Like su pub.dev',
       points: 'Punti pub',
       downloads: 'Download /30g',

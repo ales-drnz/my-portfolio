@@ -5,6 +5,7 @@ import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import DownloadsChart from './DownloadsChart.astro';
 import Symbol from './Symbol.astro';
+import RepoMeta from './RepoMeta.astro';
 import Icon from './Icon.astro';
 import type { Island } from '../lib/islands';
 import type { OwnShot } from '../lib/showcase';
@@ -54,11 +55,23 @@ const pct = (v: number) => `${((v / boxH) * 100).toFixed(2)}%`;
       </h2>
       <p class="lede lib-lede">{p.tagline}</p>
 
-      <dl class="lib-figs">
-        <div><dt class="fig-l">{T.downloads30}</dt><dd class="fig-n"><Symbol name="download" fill size={32} trim class="fig-i" />{pkg ? compact(pkg.downloads30d) : '—'}</dd></div>
-        <div><dt class="fig-l">{T.stars}</dt><dd class="fig-n"><Symbol name="star" fill size={32} trim class="fig-i" />{repo ? fmt(repo.stargazers_count) : '—'}</dd></div>
-        <div><dt class="fig-l">{T.likes}</dt><dd class="fig-n"><Symbol name="thumb_up" fill size={32} trim class="fig-i" />{pkg ? fmt(pkg.likes) : '—'}</dd></div>
-      </dl>
+      <!-- the figures by source: pub.dev's in one box, GitHub's in the other -->
+      <div class="lib-figs">
+        <div class="fig-box">
+          <p class="fig-src"><Icon name="pubdev" size={13} /> pub.dev</p>
+          <dl>
+            <div><dt class="fig-l">{T.downloads30}</dt><dd class="fig-n"><Symbol name="download" fill size={32} trim class="fig-i" />{pkg ? compact(pkg.downloads30d) : '—'}</dd></div>
+            <div><dt class="fig-l">{T.likes}</dt><dd class="fig-n"><Symbol name="thumb_up" fill size={32} trim class="fig-i" />{pkg ? fmt(pkg.likes) : '—'}</dd></div>
+          </dl>
+        </div>
+        <div class="fig-box">
+          <p class="fig-src"><Icon name="github" size={13} /> GitHub</p>
+          <dl>
+            <div><dt class="fig-l">{T.stars}</dt><dd class="fig-n"><Symbol name="star" fill size={32} trim class="fig-i" />{repo ? fmt(repo.stargazers_count) : '—'}</dd></div>
+            <div><dt class="fig-l">{T.forks}</dt><dd class="fig-n"><Symbol name="call_split" size={32} trim class="fig-i" />{repo ? fmt(repo.forks_count) : '—'}</dd></div>
+          </dl>
+        </div>
+      </div>
 
       {pkg && <DownloadsChart weekly={pkg.weekly} lang={lang} class="lib-chart" />}
 
@@ -69,7 +82,7 @@ const pct = (v: number) => `${((v / boxH) * 100).toFixed(2)}%`;
               <dt>{T.native}</dt>
               <dd>
                 <a href={r.html_url} target="_blank" rel="noopener" class="lib-repo">{r.name}</a>
-                <span class="lib-repo-meta star-n">{r.language && `${r.language} · `}<Symbol name="star" fill size={13} /> {r.stargazers_count}</span>
+                <RepoMeta stars={r.stargazers_count} forks={r.forks_count} lang={lang} class="lib-repo-meta" />
                 <p>{island.buildNote[lang]}</p>
               </dd>
             </div>
@@ -185,14 +198,49 @@ const pct = (v: number) => `${((v / boxH) * 100).toFixed(2)}%`;
     margin-top: clamp(6px, 1.4svh, 16px);
     max-width: 30ch;
   }
+  /* two boxes of equal width, one per source, spanning the column like the chart and the box below. The figures
+     are sized to the column (cqi), so the boxes stay side by side down to a 480px column and stack below it */
+  .lib-copy {
+    container-type: inline-size;
+  }
   .lib-figs {
     display: grid;
-    grid-template-columns: repeat(3, auto);
-    justify-content: start;
-    gap: var(--s-2) clamp(24px, 3vw, 48px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-2);
     margin: var(--gap-y) 0 0;
   }
-  .lib-figs div {
+  @container (min-width: 480px) {
+    .lib-figs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .fig-box {
+    min-width: 0;
+    padding: clamp(10px, 1.6svh, 14px) clamp(14px, 3cqi, 20px) clamp(12px, 1.8svh, 16px);
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-box);
+    background: var(--c-bg);
+  }
+  .fig-src {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0 0 clamp(8px, 1.4svh, 12px);
+    font: 500 11px var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-subtle);
+  }
+  /* the two figures spread evenly: the same space from the edges as between them, under a centred mark */
+  .fig-box dl {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: space-evenly;
+    gap: var(--s-1) 0;
+    margin: 0 calc(-1 * clamp(14px, 3cqi, 20px));
+  }
+  .fig-box dl > div {
     display: flex;
     flex-direction: column-reverse;
     justify-content: flex-end;
@@ -201,8 +249,9 @@ const pct = (v: number) => `${((v / boxH) * 100).toFixed(2)}%`;
     margin: 0;
   }
   /* the figures shrink with a short screen too */
+  /* the figures shrink with a short screen too, and stay small enough for both boxes to share a row */
   .lib-figs .fig-n {
-    font-size: clamp(26px, min(3.2vw, 6svh), 46px);
+    font-size: clamp(22px, min(5.4cqi, 5.4svh), 40px);
   }
   .lib-figs dt {
     margin-top: var(--s-1);
@@ -243,10 +292,9 @@ const pct = (v: number) => `${((v / boxH) * 100).toFixed(2)}%`;
   .lib-repo:hover {
     color: var(--c-accent);
   }
-  .lib-repo-meta {
-    margin-left: 8px;
-    font: 12px var(--font-mono);
-    color: var(--c-subtle);
+  .lib-also dd :global(.lib-repo-meta) {
+    margin-left: 10px;
+    vertical-align: -1px;
   }
   .lib-also p {
     margin: 4px 0 0;
@@ -269,12 +317,6 @@ const pct = (v: number) => `${((v / boxH) * 100).toFixed(2)}%`;
     .lib-actions .btn {
       padding: 0 16px;
       font-size: 14px;
-    }
-  }
-  @media (max-width: 479px) {
-    .lib-figs {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: var(--s-2);
     }
   }
 </style>

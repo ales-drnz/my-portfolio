@@ -34,6 +34,9 @@ const facts = [
   pkg?.version && { label: T.latest, value: `v${pkg.version}` },
   repo && { label: T.lastPush, value: timeAgo(repo.pushed_at, lang) },
 ].filter(Boolean) as { label: string; value: string }[];
+// the live figures: stars and forks from GitHub, likes, points and downloads from pub.dev, in one row on wide screens
+const statCount = (repo ? 2 : 0) + (pkg ? 3 : 0);
+const statCols = ({ 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 5: 'sm:grid-cols-5' } as Record<number, string>)[statCount] ?? 'sm:grid-cols-4';
 ---
 
 <Base title={p.title} description={p.summary} image={ogImage?.src} lang={lang}>
@@ -67,12 +70,18 @@ const facts = [
 
     <!-- live stats -->
     {(repo || pkg) && (
-      <dl class="mt-10 grid grid-cols-2 sm:grid-cols-4 rounded-2xl bg-surface overflow-hidden">
+      <dl class:list={['mt-10 grid grid-cols-2 rounded-2xl bg-surface overflow-hidden', statCols]}>
         {repo && (
-          <div class="p-4 sm:p-5">
-            <dt class="text-xs text-subtle flex items-center gap-1.5"><Symbol name="star" fill size={14} class="text-star" /> {T.stars}</dt>
-            <dd class="mt-1 text-2xl font-semibold tabular-nums">{repo.stargazers_count}</dd>
-          </div>
+          <>
+            <div class="p-4 sm:p-5">
+              <dt class="text-xs text-subtle flex items-center gap-1.5"><Symbol name="star" fill size={14} class="text-star" /> {T.stars}</dt>
+              <dd class="mt-1 text-2xl font-semibold tabular-nums">{repo.stargazers_count}</dd>
+            </div>
+            <div class="p-4 sm:p-5">
+              <dt class="text-xs text-subtle flex items-center gap-1.5"><Symbol name="call_split" size={14} /> {T.forks}</dt>
+              <dd class="mt-1 text-2xl font-semibold tabular-nums">{repo.forks_count}</dd>
+            </div>
+          </>
         )}
         {pkg && (
           <>
@@ -84,7 +93,7 @@ const facts = [
               <dt class="text-xs text-subtle flex items-center gap-1.5"><Symbol name="verified" fill size={14} class="text-ok" /> {T.points}</dt>
               <dd class="mt-1 text-2xl font-semibold tabular-nums">{pkg.points != null ? `${pkg.points}/${pkg.maxPoints}` : '—'}</dd>
             </div>
-            <div class="relative overflow-hidden p-4 sm:p-5">
+            <div class:list={['relative overflow-hidden p-4 sm:p-5', statCount % 2 === 1 && 'col-span-2 sm:col-span-1']}>
               <div class="relative z-10">
                 <dt class="text-xs text-subtle flex items-center gap-1.5"><Symbol name="download" size={14} /> {T.downloads}</dt>
                 <dd class="mt-1 text-2xl font-semibold tabular-nums">{compact(pkg.downloads30d)}</dd>

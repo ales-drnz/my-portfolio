@@ -30,7 +30,6 @@ export interface EducationEntry {
   degree: string;
   school: string;
   place: string;
-  grade?: string;
   thesis?: { title: string; supervisor: string; summary: string };
 }
 

@@ -496,3 +496,26 @@ a {
   display: inline-block;
   vertical-align: -0.15em;
 }
+
+/* a repo's facts in a row: language, stars, forks, each led by its icon and set apart by space, never by a dot */
+.repo-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  font: 12px var(--font-mono);
+  color: var(--c-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.repo-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.repo-meta .symbol {
+  flex: none;
+}
+.repo-meta .is-star .symbol {
+  color: var(--c-star);
+}

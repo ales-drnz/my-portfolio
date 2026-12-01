@@ -29,6 +29,7 @@ export function symbolPaths(name: string, fill = false): string {
    figure's icon is cropped to its ink to match the digits' height exactly. */
 const INK: Record<string, [number, number, number, number]> = {
   apps: [160, -800, 640, 640],
+  call_split: [160, -800, 640, 640],
   deployed_code: [120, -883, 720, 806],
   download: [160, -800, 640, 640],
   merge: [226, -828, 508, 696],
