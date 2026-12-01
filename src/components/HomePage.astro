@@ -255,7 +255,6 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
       {b === studioBand && studio && studioShots.length >= 3 && (
         <section class="studio" aria-labelledby="band-studio">
           <div class="wrap">
-            <p class="eyebrow"><b>{H.mine}</b> · {H.refApp(b.project.data.title)}</p>
             <h2 id="band-studio" class="display-2 studio-title">
               {studio.data.logo && <Image src={studio.data.logo} alt="" width={80} height={80} densities={[1, 2, 3]} class="studio-logo" style={`view-transition-name: logo-${studio.id}`} />}
               <span style={`view-transition-name: title-${studio.id}`}>{studio.data.title}</span>
@@ -295,7 +294,6 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
   {(libs.length > 0 || tools.length > 0) && (
     <section id="more" class="calm" aria-labelledby="more-title">
       <div class="wrap">
-        <p class="eyebrow"><b>{H.mine}</b> · {H.alsoMine}</p>
         <h2 id="more-title" class="title-3 calm-title">{H.more}</h2>
 
         {libs.length > 0 && (
@@ -334,7 +332,7 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
                     </button>
                   )}
                   <div class="tool-head">
-                    {p.data.logo && <Image src={p.data.logo} alt="" width={44} height={44} densities={[1, 2, 3]} class="tool-logo" style={`view-transition-name: logo-${p.id}`} />}
+                    {p.data.logo && <Image src={p.data.logo} alt="" width={44} height={44} densities={[1, 2, 3]} class:list={['tool-logo', p.data.logoPixel && 'logo-pixel']} style={`view-transition-name: logo-${p.id}`} />}
                     <div class="tool-titles">
                       <h3 class="tool-name"><a href={caseStudy(p.id)} style={`display: inline-block; view-transition-name: title-${p.id}`}>{p.data.title}</a></h3>
                       <p class="tool-tag">{p.data.tagline}</p>
@@ -367,7 +365,6 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
   {apps.length > 0 && (
     <section id="built-with" class="showcase" aria-labelledby="showcase-title">
       <div class="wrap showcase-head">
-        <p class="eyebrow"><b>{H.showcase.notMine}</b> · {H.showcase.madeBy}</p>
         <h2 id="showcase-title" class="display-2 showcase-title">{H.showcase.title}</h2>
         <p class="lede showcase-lede">{H.showcase.lede}</p>
         <dl class="statline">
@@ -425,7 +422,6 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
   <section id="education" class="sec" aria-labelledby="education-title">
     <div class="wrap sec-grid">
       <header class="sec-head">
-        <p class="eyebrow">{T.education.eyebrow}</p>
         <h2 id="education-title" class="title-3">{T.education.title}</h2>
       </header>
       <div class="sec-body">
@@ -441,7 +437,6 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
   <section id="activity" class="sec" aria-labelledby="activity-title">
     <div class="wrap sec-grid">
       <header class="sec-head">
-        <p class="eyebrow">{T.activity.eyebrow}</p>
         <h2 id="activity-title" class="title-3">{T.activity.title}</h2>
         <p class="sec-lead">{T.activity.lead}</p>
       </header>
@@ -461,7 +456,6 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
     <section id="open-source" class="sec" aria-labelledby="open-source-title">
       <div class="wrap sec-grid">
         <header class="sec-head">
-          <p class="eyebrow">{T.upstream.eyebrow}</p>
           <h2 id="open-source-title" class="title-3">{T.upstream.title}</h2>
           <p class="sec-lead">{T.upstream.lead}</p>
         </header>
@@ -494,7 +488,6 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
   <section id="contact" class="contact" aria-labelledby="contact-title">
     <div class="wrap">
       <div class="contact-inner">
-        <p class="eyebrow">{T.contact.eyebrow}</p>
         <h2 id="contact-title" class="display-1 contact-title">{T.contact.title}</h2>
         <p class="lede contact-lede">{T.contact.lead}</p>
         <div class="contact-cta">
@@ -637,7 +630,7 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
     align-items: center;
     justify-content: center;
     gap: 0.25em;
-    margin-top: var(--s-3);
+    margin-top: 0;
   }
   .studio-title :global(.studio-logo) {
     width: 0.9em;
@@ -676,7 +669,7 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
     padding-block: var(--sec);
   }
   .calm-title {
-    margin-top: var(--s-2);
+    margin-top: 0;
   }
   .libs {
     display: grid;
@@ -863,7 +856,7 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
   }
   .showcase-title {
     max-width: 16ch;
-    margin: var(--s-3) auto 0;
+    margin: 0 auto;
   }
   .showcase-title :global(code) {
     font-family: var(--font-mono);
@@ -996,7 +989,7 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
     }
   }
   .sec-head h2 {
-    margin-top: var(--s-2);
+    margin-top: 0;
   }
   .sec-lead {
     margin: var(--s-2) 0 0;
@@ -1125,7 +1118,7 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
     border-top: 1px solid var(--c-border);
   }
   .contact-title {
-    margin-top: var(--s-3);
+    margin-top: 0;
   }
   .contact-lede {
     margin-top: var(--s-3);

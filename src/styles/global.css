@@ -266,6 +266,12 @@ html.reveal [data-rv][data-rv-in="anim"] {
   animation-timing-function: var(--ease-in-out);
 }
 
+/* a pixel-art logo keeps its own square frame: no rounding to cut its corners, and crisp pixels */
+.logo-pixel {
+  border-radius: 0 !important;
+  image-rendering: pixelated;
+}
+
 /* links fade their colour instead of snapping, everywhere */
 a {
   transition: color var(--dur-1) var(--ease-out), text-decoration-color var(--dur-1) var(--ease-out);

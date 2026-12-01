@@ -23,6 +23,8 @@ const projects = defineCollection({
       stack: z.array(z.string()).default([]),
       highlights: z.array(z.string()).default([]),
       logo: image().optional(),
+      /** a pixel-art logo that fills its square: drawn with square corners and sharp pixels, never rounded */
+      logoPixel: z.boolean().default(false),
       /** shown in full on the home card and the project page; omit for a text-only card */
       cover: image().optional(),
       /** the same cover in a dark theme, shown instead when the site is dark */
