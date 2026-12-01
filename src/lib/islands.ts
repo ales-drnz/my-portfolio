@@ -6,9 +6,10 @@
    "built with" gallery, apart from my own work).
 
    The "used by" lists come from a search of GitHub on
-   2026-11-23 (code, commits and issues, then the pubspec,
+   2026-12-01 (code, commits and issues, then the pubspec,
    vendored copy or git dependency of each repo checked by
-   hand; re-uploads of Mornye left out) and match the public
+   hand; re-uploads of Mornye left out, and projects that no
+   longer depend on a package dropped) and match the public
    list linked below. Stars are refreshed at build time; the
    numbers here are only the fallback.
    ------------------------------------------------------------ */
@@ -154,6 +155,8 @@ export const ISLANDS: Record<string, Island> = {
       chip('Alizesa/Motif-Music', 0),
       chip('neckbeard-io/flax', 0),
       chip('Jonlekern/lafleurmusic-mobile', 0),
+      chip('TheVolecitor/BeatBoss', 163),
+      chip('luciferee6ih/nova-player', 5),
     ],
   },
   'dart-smb2': {
@@ -231,11 +234,24 @@ export const ISLANDS: Record<string, Island> = {
         shots: shots('foc', 'FOC Companion', ['1', '3-phase calibration', 'calibrazione trifase'], ['2', '4-phase calibration', 'calibrazione a 4 fasi'], ['3', 'pulse settings', 'impostazioni degli impulsi']),
         note: note('Companion app to calibrate and drive a pulse device.', 'App per calibrare e pilotare un dispositivo a impulsi.'),
       },
+      {
+        repo: 'tcaplette/Nightingale-TV',
+        stars: 5,
+        name: 'Nightingale TV',
+        shots: shots('nightingale', 'Nightingale TV', ['guide', 'program guide with a live preview', 'guida ai programmi con anteprima dal vivo'], ['retro-look', 'a channel with the CRT and VCR look', "un canale con l'effetto CRT e VCR"], ['watching', 'watching a channel, with captions', 'un canale in onda, con i sottotitoli'], ['menu', 'menu', 'menu']),
+        note: note('Always-on cable TV channels from your Jellyfin, Emby or Plex library, with a program guide.', 'Canali TV sempre in onda dalla tua libreria Jellyfin, Emby o Plex, con la guida ai programmi.'),
+      },
+      {
+        repo: 'mmMrz/SambaClient_Android',
+        stars: 0,
+        name: 'Samba Client',
+        shots: shots('samba', 'Samba Client', ['files-list', 'files on a share', 'file su una condivisione'], ['files-grid', 'grid view', 'vista a griglia'], ['connect', 'connecting to a share', 'connessione a una condivisione'], ['actions', 'actions on a folder', 'azioni su una cartella']),
+        note: note('Android file browser for the SMB shares on your NAS, with previews, uploads and downloads.', 'Esplora file Android per le condivisioni SMB del tuo NAS, con anteprime, upload e download.'),
+      },
       chip('opaiopaio/Venera-Nas', 26),
       chip('huangshi10492/flutter_danmaku_player', 4),
       chip('renierr/toollab', 3),
       chip('snapetech-org/pleazyng', 3),
-      chip('CrispStrobe/CrispCloud', 1),
       chip('Nihmar/cbzmanager', 1),
       chip('PhoPersonalOrg/flutter_application_final_emotiv_logger', 1),
       chip('foliageSea/Azusa', 0),
@@ -244,7 +260,6 @@ export const ISLANDS: Record<string, Island> = {
       chip('wsciaroni/TrueTransfer', 0),
       chip('zzzhr1990/player_demo', 0),
       chip('liakos356/VR-App-Manager-Flutter', 0),
-      chip('chenshi221/tidyreel', 0),
       chip('TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt', 0),
       chip('Kimcop-kc/PerchPlay', 3),
       chip('mangNSXying/SelfMusic', 0),
@@ -253,6 +268,7 @@ export const ISLANDS: Record<string, Island> = {
       chip('goodforus/camera-to-nas-sync', 0),
       chip('TrapEmAll/neonamp', 0),
       chip('Recycledj98/megas-inventario', 0),
+      chip('katyurua/PlayerXReader', 0),
     ],
   },
 };
