@@ -21,6 +21,11 @@ links:
   - { label: GitHub, url: 'https://github.com/ales-drnz/dart_jellyfin' }
   - { label: pub.dev, url: 'https://pub.dev/packages/dart_jellyfin' }
 ---
+import { Image } from 'astro:assets';
+import architecture from '../../assets/projects/media-servers/jellyfin-architecture.png';
+import signIn from '../../assets/projects/media-servers/jellyfin-sign_in_flow.png';
+import events from '../../assets/projects/media-servers/jellyfin-events.png';
+import reporting from '../../assets/projects/media-servers/jellyfin-play_reporting.png';
 
 ## Overview
 
@@ -36,3 +41,23 @@ it. [dart_plex](/projects/dart-plex) has the same structure, so an app can suppo
 - **Synced lyrics**: parsed lines with tick-to-ms helpers and `.toLrc()` output.
 
 It's pure Dart (no native plugin, no Flutter dependency) and runs anywhere Dart does.
+
+## How it works
+
+Your code calls `JellyfinClient`, one sub-API per area of the server. Every request goes through one connection,
+the same transport dart_plex uses, with cancel tokens and a retry policy; large answers are parsed into typed
+models on a background isolate, so a big library never stalls the UI.
+
+<Image src={architecture} alt="Architecture: your code calls JellyfinClient; JellyfinConnection sends through an http.Client and parses large answers on a background isolate into typed models" widths={[800, 1600]} sizes="(min-width: 768px) 720px, 100vw" />
+
+Sign-in works with a user name and password or with Quick Connect, where the user approves a code from another
+device; either way the client ends up with a token and a user id.
+
+<Image src={signIn} alt="Sign-in: authenticateByName with a user name and password, or Quick Connect, from initiate to the approved code, then setSession" widths={[800, 1600]} sizes="(min-width: 768px) 720px, 100vw" />
+
+The server's WebSocket arrives as typed events (user data, library changes, sessions, remote control), and a
+play session reports its start, progress and stop so the server keeps the right position and play counts.
+
+<Image src={events} alt="Events: notifications.connect() turns each WebSocket frame into a typed JellyfinEvent, for user data, library changes, sessions and remote control" widths={[800, 1600]} sizes="(min-width: 768px) 720px, 100vw" />
+
+<Image src={reporting} alt="Playback reporting: start, progress at each change, paused, then stopped, one play session from start to stop" widths={[800, 1600]} sizes="(min-width: 768px) 720px, 100vw" />
