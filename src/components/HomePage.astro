@@ -65,12 +65,15 @@ const [repos, packages, contrib, prs, resolvedIssues, codeLanguages] = await Pro
 /* ---------- hero figures ---------- */
 const own = repos.filter((r) => !r.fork && !r.archived && !HIDDEN_REPOS.has(r.name));
 const totalStars = own.reduce((s, r) => s + r.stargazers_count, 0);
+const totalForks = own.reduce((s, r) => s + r.forks_count, 0);
 const downloads30d = packages.reduce((s, p) => s + p.downloads30d, 0);
 const totalLikes = packages.reduce((s, p) => s + p.likes, 0);
 const stats: { n: string; unit?: string; label: string; href: string; icon: string }[] = [
+  // pub.dev's two first, then GitHub's, then the work done on other projects
   { n: compact(downloads30d), unit: H.stats.per30, label: H.stats.downloads, href: SOCIALS[1].url, icon: 'download' },
-  { n: fmt(totalStars), label: H.stats.stars, href: 'https://github.com/ales-drnz?tab=repositories&sort=stargazers', icon: 'star' },
   { n: fmt(totalLikes), label: H.stats.likes, href: SOCIALS[1].url, icon: 'thumb_up' },
+  { n: fmt(totalStars), label: H.stats.stars, href: 'https://github.com/ales-drnz?tab=repositories&sort=stargazers', icon: 'star' },
+  { n: fmt(totalForks), label: H.stats.forks, href: 'https://github.com/ales-drnz?tab=repositories', icon: 'call_split' },
   { n: fmt(prs.length), label: H.stats.prs, href: '#open-source', icon: 'merge' },
   {
     n: fmt(resolvedIssues),
@@ -550,6 +553,10 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
   .hero-intro .statline {
     margin-top: clamp(16px, 4.6svh, 64px);
   }
+  /* six figures share the row, so they top out a little smaller than elsewhere */
+  .hero-intro .fig-n {
+    font-size: clamp(28px, 2.9vw, 42px);
+  }
   .statline {
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
@@ -592,7 +599,7 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
       border-left: 1px solid var(--c-border);
     }
   }
-  /* on a phone the hero's five figures are a compact 3 + 2 grid, not five stacked rows */
+  /* on a phone the hero's six figures are a compact 3 + 3 grid, not six stacked rows */
   @media (max-width: 767px) {
     .hero-sub {
       font-size: 16px;
@@ -611,11 +618,8 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
       padding: 10px 2px 0;
       border: 0;
     }
-    .hero-intro .stat:nth-child(n + 4) {
-      grid-column: span 3;
-    }
     .hero-intro .fig-n {
-      font-size: clamp(22px, 6.6vw, 30px);
+      font-size: clamp(21px, 6vw, 28px);
     }
     .hero-intro .fig-l {
       font-size: 12px;
