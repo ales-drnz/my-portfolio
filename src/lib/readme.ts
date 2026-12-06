@@ -47,7 +47,7 @@ const isRelative = (u: string) => !/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(u) && 
 /**
  * The README minus what the page already shows (its title, the line under it, the shield badges),
  * with links into the repo made absolute and GIF demos swapped for the site's own MP4 copies.
- * @param clips basename (no extension) → public path of an MP4, e.g. playback → /media/mpv-audio-kit/playback.mp4
+ * @param clips basename (no extension) → public path of an animated AVIF, e.g. playback → /media/mpv-audio-kit/playback.avif
  */
 export function prepareReadme(text: string, repo: string, clips: Record<string, string> = {}): PreparedReadme {
   let md = text.replace(/\r\n/g, '\n');
@@ -69,17 +69,16 @@ export function prepareReadme(text: string, repo: string, clips: Record<string, 
       .replace(/\b(src|href)="([^"]*)"/g, (_m, attr: string, url: string) => `${attr}="${abs(url, attr === 'src')}"`),
   );
 
-  // GIF demos: the same clip as a muted MP4 when the site has one
-  const video = (url: string, alt: string) => {
-    const base = url.split('/').pop()!.replace(/\.gif$/i, '');
-    const mp4 = clips[base];
-    // data-gif: the README's own GIF, shown instead when the browser won't autoplay (iOS in Low Power Mode)
-    return mp4
-      ? `<video src="${mp4}" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback data-autoplay data-gif="${url}" aria-label="${alt.replace(/"/g, '&quot;')}"></video>`
+  // GIF demos: the site's animated AVIF copy (a fifth of the size) where the browser takes it, the README's GIF elsewhere.
+  // Pictures, not video: no browser shows a play button or a bar on them
+  const clip = (url: string, alt: string) => {
+    const avif = clips[url.split('/').pop()!.replace(/\.gif$/i, '')];
+    return avif
+      ? `<picture><source srcset="${avif}" type="image/avif"><img src="${url}" width="100%" alt="${alt.replace(/"/g, '&quot;')}"></picture>`
       : null;
   };
-  md = md.replace(/<img\b[^>]*\bsrc="([^"]+\.gif)"[^>]*>/gi, (m, url: string) => video(url, m.match(/\balt="([^"]*)"/)?.[1] ?? '') ?? m);
-  md = md.replace(/!\[([^\]]*)\]\(([^)\s]+\.gif)\)/gi, (m, alt: string, url: string) => video(url, alt) ?? m);
+  md = md.replace(/<img\b[^>]*\bsrc="([^"]+\.gif)"[^>]*>/gi, (m, url: string) => clip(url, m.match(/\balt="([^"]*)"/)?.[1] ?? '') ?? m);
+  md = md.replace(/!\[([^\]]*)\]\(([^)\s]+\.gif)\)/gi, (m, alt: string, url: string) => clip(url, alt) ?? m);
 
   md = md.replace(/\n{3,}/g, '\n\n').trim() + '\n';
   return { subtitle, markdown: md };

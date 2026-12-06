@@ -40,7 +40,7 @@ Il pacchetto è un player audio per le app Flutter che riproducono una libreria 
 </table>
 
 <p align="center">
-  <video src="/media/mpv-audio-kit/playback.mp4" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback data-autoplay data-gif="https://raw.githubusercontent.com/ales-drnz/mpv_studio/main/imgs/playback.gif" aria-label="mpv_studio che riproduce un brano, con la forma d'onda e lo spettro"></video>
+  <picture><source srcset="/media/mpv-audio-kit/playback.avif" type="image/avif"><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/main/imgs/playback.gif" width="100%" alt="mpv_studio che riproduce un brano, con la forma d'onda e lo spettro"></picture>
 </p>
 
 ---

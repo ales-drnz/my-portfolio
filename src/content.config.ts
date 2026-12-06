@@ -32,9 +32,9 @@ const projects = defineCollection({
       /** the same cover in a dark theme, shown instead when the site is dark */
       coverDark: image().optional(),
       coverAlt: z.string().optional(),
-      /** muted looping clip under /public, shown over the cover */
-      coverVideo: z.string().optional(),
-      /** the cover video's first frame, so the poster doesn't jump when it starts (cover stays the still) */
+      /** looping clip under /public, an animated AVIF: plays like a GIF, never as a player */
+      coverClip: z.string().optional(),
+      /** the clip's first frame, the still for browsers without animated AVIF (cover stays the page's image) */
       coverPoster: image().optional(),
       links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
     }),
@@ -64,8 +64,8 @@ const readmes = defineCollection({
       // the GIF demos the site has as MP4s, by name
       const clips = Object.fromEntries(
         readdirSync('public/media', { recursive: true, encoding: 'utf8' })
-          .filter((f) => f.endsWith('.mp4'))
-          .map((f) => [f.split('/').pop()!.replace(/\.mp4$/, ''), `/media/${f}`]),
+          .filter((f) => f.endsWith('.avif'))
+          .map((f) => [f.split('/').pop()!.replace(/\.avif$/, ''), `/media/${f}`]),
       );
       const dir = 'src/content/projects';
       const repos = readdirSync(dir)

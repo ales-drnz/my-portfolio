@@ -15,7 +15,7 @@ rebuilds and deploys it to GitHub Pages on every push and once a night.
 - `src/lib/site.ts` — name, socials, skills
 - `src/components/` — UI components (Astro only, no client-side framework)
 - `src/styles/global.css` — design tokens (light/dark) and prose styles
-- `public/media/` — muted demo clips (GIFs converted to MP4)
+- `public/media/` — demo clips as animated AVIF (the READMEs' GIFs at a fifth of the size)
 
 ## Adding a project
 

@@ -220,7 +220,7 @@
 .prose-custom :where(pre) {
   @apply font-mono text-[13px] leading-6 my-6 p-4 rounded-xl overflow-x-auto;
 }
-.prose-custom :where(img, video) {
+.prose-custom img {
   @apply my-8 rounded-xl;
 }
 .prose-custom :where(table) {
@@ -481,8 +481,12 @@ a {
   opacity: 1;
 }
 /* no display here: preflight makes images blocks, and dark:hidden must still be able to hide one */
-.comp .shot img,
-.comp .shot video {
+.comp .shot picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.comp .shot img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -520,9 +524,3 @@ a {
   color: var(--c-star);
 }
 
-/* muted clips are moving pictures, not players: no play button or bar from the browser */
-video[data-autoplay]::-webkit-media-controls,
-video[data-autoplay]::-webkit-media-controls-start-playback-button {
-  display: none !important;
-  -webkit-appearance: none;
-}

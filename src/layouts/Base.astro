@@ -97,30 +97,7 @@ const ogImage = new URL(image, Astro.site).href;
     <Footer lang={lang} />
 
     <script>
-      // clips play only while on screen, and never with reduced motion
       const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-      // a clip the browser won't play on its own would show as a player: the README's GIF stands in for it
-      const toGif = (v: HTMLVideoElement) => {
-        io.unobserve(v);
-        const img = document.createElement('img');
-        img.src = v.dataset.gif!;
-        img.alt = v.getAttribute('aria-label') ?? '';
-        img.className = v.className;
-        v.replaceWith(img);
-      };
-      const io = new IntersectionObserver(
-        (entries) => {
-          for (const { target, isIntersecting } of entries) {
-            const v = target as HTMLVideoElement;
-            if (isIntersecting && !reduced.matches) v.play().catch((err) => err?.name === 'NotAllowedError' && v.dataset.gif && toGif(v));
-            else v.pause();
-          }
-        },
-        { threshold: 0.35 },
-      );
-      document.addEventListener('astro:page-load', () => {
-        document.querySelectorAll('video[data-autoplay]').forEach((v) => io.observe(v));
-      });
 
       // section entrances: each block rises into place once, the first time it scrolls into view;
       // siblings follow 40ms apart, at most four steps. Anything already on screen (or above it, after a

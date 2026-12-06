@@ -119,7 +119,7 @@ const moreRepos = own.filter((r) => !covered.has(r.name)).sort((a, b) => b.starg
 const studioBand = bands.find((b) => b.app);
 const studio = studioBand?.app;
 const studioShots = studio ? (OWN_SHOTS[studio.id] ?? []) : [];
-// the video's own first frame as its poster, so nothing jumps when it starts playing
+// the clip's first frame: the still where animated AVIF isn't supported
 const studioPosterSrc = studio?.data.coverPoster ?? studio?.data.cover;
 const studioPoster = studioPosterSrc ? await getImage({ src: studioPosterSrc, width: 1400, format: 'webp' }) : null;
 
@@ -280,8 +280,11 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
                 <Image src={studioShots[1].src} alt={`${studio.data.title}: ${studioShots[1].view[lang]}`} widths={[480, 800, 1200]} sizes="(min-width: 1344px) 470px, 42vw" />
               </button>
               <button type="button" class="shot" data-lb={studio.id} data-lb-at="0" aria-label={`${studio.data.title}: ${studioShots[0].view[lang]}`} style={`left:21%;top:14%;width:58%;aspect-ratio:${studioShots[0].src.width} / ${studioShots[0].src.height};z-index:3`}>
-                {studio.data.coverVideo && studioPoster ? (
-                  <video src={studio.data.coverVideo} poster={studioPoster.src} muted loop playsinline preload="none" data-autoplay aria-label={studio.data.coverAlt} />
+                {studio.data.coverClip && studioPoster ? (
+                  <picture>
+                    <source srcset={studio.data.coverClip} type="image/avif" />
+                    <img src={studioPoster.src} alt={studio.data.coverAlt ?? ''} loading="lazy" decoding="async" />
+                  </picture>
                 ) : (
                   <Image src={studioShots[0].src} alt={`${studio.data.title}: ${studioShots[0].view[lang]}`} widths={[640, 960, 1400]} sizes="(min-width: 1344px) 640px, 58vw" />
                 )}
