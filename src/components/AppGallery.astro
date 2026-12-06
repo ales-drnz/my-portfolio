@@ -326,7 +326,8 @@ const ratio = (a: GalleryApp) => a.shots[0].src.width / a.shots[0].src.height;
 
   /* media, at the screens' true proportions, sized from the room the card leaves them */
   .ag-media {
-    --bezel: 6px;
+    /* no bezel: the screens stand on their own, like the desktop ones */
+    --bezel: 0px;
     --pgap: 20px;
     container-type: size;
     min-width: 0;
@@ -350,8 +351,7 @@ const ratio = (a: GalleryApp) => a.shots[0].src.width / a.shots[0].src.height;
     object-fit: cover;
     border-radius: 18px;
     background: var(--c-surface-2);
-    /* the bezel is a ring of shadow, so it takes no room from the screen */
-    box-shadow: 0 0 0 var(--bezel) #0c0d10, 0 30px 50px -24px rgb(0 0 0 / 0.55);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--c-fg) 8%, transparent), 0 30px 50px -24px rgb(0 0 0 / 0.55);
   }
   .is-framed .ag-phone {
     margin: 0;
