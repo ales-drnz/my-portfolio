@@ -239,7 +239,7 @@ export const ISLANDS: Record<string, Island> = {
         stars: 6,
         name: 'Nightingale TV',
         shots: shots('nightingale', 'Nightingale TV', ['guide', 'program guide with a live preview', 'guida ai programmi con anteprima dal vivo'], ['retro-look', 'a channel with the CRT and VCR look', "un canale con l'effetto CRT e VCR"], ['watching', 'watching a channel, with captions', 'un canale in onda, con i sottotitoli'], ['menu', 'menu', 'menu']),
-        note: note('Always-on cable TV channels from your Jellyfin, Emby or Plex library, with a program guide.', 'Canali TV sempre in onda dalla tua libreria Jellyfin, Emby o Plex, con la guida ai programmi.'),
+        note: note('Always-on cable TV channels from your Jellyfin, Emby or Plex library or your NAS folders, with a program guide.', 'Canali TV sempre in onda dalla tua libreria Jellyfin, Emby o Plex o dalle cartelle del NAS, con la guida ai programmi.'),
       },
       {
         repo: 'mmMrz/SambaClient_Android',
@@ -260,7 +260,6 @@ export const ISLANDS: Record<string, Island> = {
       chip('wsciaroni/TrueTransfer', 1),
       chip('zzzhr1990/player_demo', 1),
       chip('liakos356/VR-App-Manager-Flutter', 1),
-      chip('TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt', 1),
       chip('Kimcop-kc/PerchPlay', 4),
       chip('mangNSXying/SelfMusic', 2),
       chip('akajimmy/bedereader', 1),
