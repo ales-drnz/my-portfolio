@@ -6,12 +6,14 @@
    "built with" gallery, apart from my own work).
 
    The "used by" lists come from a search of GitHub on
-   2026-12-01 (code, commits and issues, then the pubspec,
-   vendored copy or git dependency of each repo checked by
-   hand; re-uploads of Mornye left out, and projects that no
-   longer depend on a package dropped) and match the public
-   list linked below. Stars are refreshed at build time; the
-   numbers here are only the fallback.
+   2026-12-06 (repos, READMEs, forks, dependents pages and
+   issues, plus other forges; then the pubspec, vendored copy
+   or git dependency of each repo checked by hand). Re-uploads
+   and rebrands of Mornye, forks of the listed apps and second
+   copies of the same app are left out, and projects that no
+   longer depend on a package dropped; the lists match the
+   public list linked below. Stars are refreshed at build time;
+   the numbers here are only the fallback.
    ------------------------------------------------------------ */
 import type { ImageMetadata } from 'astro';
 import type { Lang } from './i18n';
@@ -120,7 +122,7 @@ export const ISLANDS: Record<string, Island> = {
         repo: 'baishu136/myune_music_android',
         stars: 16,
         name: 'MyuneMusic for Android',
-        shots: shots('myunea', 'MyuneMusic for Android', ['overview', 'phone and tablet layouts', 'layout per telefono e tablet']),
+        shots: shots('myunea', 'MyuneMusic for Android', ['overview', 'now playing, lyrics, library, playlists, artists and albums', 'in riproduzione, testo, libreria, playlist, artisti e album']),
         note: note('Phone and tablet edition of MyuneMusic.', 'Versione di MyuneMusic per telefono e tablet.'),
       },
       {
@@ -144,6 +146,13 @@ export const ISLANDS: Record<string, Island> = {
         shots: shots('intrval', 'intrval', ['player', 'player with tempo slider', 'player con lo slider del tempo'], ['library', 'library with BPM per track', 'libreria con i BPM di ogni brano'], ['sets', 'practice sets', 'set di allenamento'], ['edit', 'set entry with tempo and duration overrides', 'voce di un set con tempo e durata personalizzati']),
         note: note('Music player for ballroom dancing practice, with tempo control.', 'Player musicale per allenarsi nel ballo da sala, con controllo del tempo.'),
       },
+      {
+        repo: 'ThanCoder/than_sound',
+        stars: 0,
+        name: 'ThanSound',
+        shots: shots('thansound', 'ThanSound', ['player', 'player'], ['library', 'library by artist', 'libreria per artista'], ['home', 'audio library', 'libreria audio'], ['activity', 'listening stats', 'statistiche di ascolto']),
+        note: note('Android player for your own audio files, with a library by artist, album and genre.', 'Player Android per i tuoi file audio, con la libreria per artista, album e genere.'),
+      },
       chip('devvlooper/LooperMusic', 59),
       chip('yhsj0919/MixMusic', 9),
       chip('MatheusWDB/music-wave-player', 2),
@@ -157,6 +166,13 @@ export const ISLANDS: Record<string, Island> = {
       chip('Jonlekern/lafleurmusic-mobile', 1),
       chip('TheVolecitor/BeatBoss', 167),
       chip('luciferee6ih/nova-player', 8),
+      chip('midi-HL/myune_music_android_tv', 2),
+      chip('EricDerre/SoundMix', 1),
+      chip('FTSFrosTy/Starloom', 0),
+      chip('Ls-Arc/playvan', 0),
+      chip('Jonlekern/lafleurmusic-desktop', 0),
+      chip('1clxrnce/Reverb', 0),
+      chip('GozzaInc/SpyderMUSIC', 0),
     ],
   },
   'dart-smb2': {
@@ -248,6 +264,13 @@ export const ISLANDS: Record<string, Island> = {
         shots: shots('samba', 'Samba Client', ['files-list', 'files on a share', 'file su una condivisione'], ['files-grid', 'grid view', 'vista a griglia'], ['connect', 'connecting to a share', 'connessione a una condivisione'], ['actions', 'actions on a folder', 'azioni su una cartella']),
         note: note('Android file browser for the SMB shares on your NAS, with previews, uploads and downloads.', 'Esplora file Android per le condivisioni SMB del tuo NAS, con anteprime, upload e download.'),
       },
+      {
+        repo: 'ASHISDEY1998/aerofiles',
+        stars: 0,
+        name: 'AeroFiles',
+        shots: shots('aerofiles', 'AeroFiles', ['home', 'local storage', 'memoria locale'], ['smb', 'folders on a NAS over SMB', 'cartelle di un NAS via SMB'], ['library', 'media library', 'libreria multimediale'], ['storage', 'storage analysis', 'analisi dello spazio']),
+        note: note('Android file manager for the phone and the SMB shares on your network.', 'File manager Android per il telefono e le condivisioni SMB della tua rete.'),
+      },
       chip('opaiopaio/Venera-Nas', 27),
       chip('huangshi10492/flutter_danmaku_player', 5),
       chip('renierr/toollab', 4),
@@ -268,6 +291,12 @@ export const ISLANDS: Record<string, Island> = {
       chip('TrapEmAll/neonamp', 1),
       chip('Recycledj98/megas-inventario', 1),
       chip('katyurua/PlayerXReader', 1),
+      chip('TheBestMKS/RedFileExplorer', 1),
+      chip('corlin/HiMusic', 1),
+      chip('trancore/music-base', 0),
+      chip('mmMrz/SambaClient', 0),
+      chip('mmMrz/MiCamReplaySMB_PC', 0),
+      chip('mmMrz/MiCamReplaySMB_Android', 0),
     ],
   },
 };
