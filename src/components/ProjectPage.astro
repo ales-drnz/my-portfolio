@@ -1,12 +1,12 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { getEntry, render, type CollectionEntry } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Sparkline from './Sparkline.astro';
 import Symbol from './Symbol.astro';
 import Icon from './Icon.astro';
 import { getRepo, getPackage, compact, timeAgo } from '../lib/data';
-import { renderProject, getProjects } from '../lib/projects';
+import { getProjects } from '../lib/projects';
 import { ISLANDS } from '../lib/islands';
 import { t, localePath, type Lang } from '../lib/i18n';
 
@@ -22,14 +22,26 @@ const p = project.data;
 // "All work" opens the home page on this project (the first library band is #work)
 const firstBand = (await getProjects(lang)).find((q) => ISLANDS[q.id])?.id;
 const homeAnchor = project.id === firstBand ? 'work' : project.id;
-const { Content, headings } = await renderProject(project, lang);
+// the body is the repo's README, as on pub.dev; on /it/ its translation, while it matches that README
+const readme = await getEntry('readmes', project.id);
+const readmeIt = lang === 'it' ? await getEntry('readmesIt', project.id) : undefined;
+const translated = !!readme && !!readmeIt && readmeIt.data.source === readme.data.hash;
+if (lang === 'it' && readme && !translated) {
+  console.warn(`[readme] ${project.id}: ${readmeIt ? 'the Italian translation is of an older README' : 'no Italian translation'}, /it/ shows the English README (source: ${readme?.data.hash})`);
+}
+const body = translated ? readmeIt : readme;
+const { Content, headings } = body ? await render(body) : { Content: null, headings: [] };
+const subtitle = (translated ? readmeIt!.data.subtitle : readme?.data.subtitle) ?? p.tagline;
+const repoUrl = p.repo ? `https://github.com/ales-drnz/${p.repo}` : undefined;
 // the case study's own sections, for the table of contents: only worth it from three up
 const toc = headings.filter((h) => h.depth === 2);
 const showToc = toc.length >= 3;
 const [repo, pkg] = await Promise.all([p.repo ? getRepo(p.repo) : undefined, p.package ? getPackage(p.package) : null]);
 const ogSource = p.cover ?? p.logo;
 const ogImage = ogSource ? await getImage({ src: ogSource, width: p.cover ? 1200 : 512, format: 'png' }) : null;
-const poster = p.cover && p.coverVideo ? await getImage({ src: p.coverPoster ?? p.cover, width: 1600, format: 'webp' }) : null;
+// topics as pub.dev shows them (the pubspec's), else the GitHub repo's
+const topics = pkg?.topics.length ? pkg.topics : (repo?.topics ?? []);
+const topicUrl = (topic: string) => (pkg?.topics.length ? `https://pub.dev/packages?q=topic%3A${topic}` : `https://github.com/topics/${topic}`);
 
 // GitHub and pub.dev links carry their mark, as on the home page
 const siteMark = (url: string) =>
@@ -58,7 +70,7 @@ const statCols = ({ 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 5: 'sm:grid-cols-5
         {p.logo && <Image src={p.logo} alt="" width={64} height={64} densities={[1, 2, 3]} loading="eager" class:list={['pj-logo', p.kind === 'library' ? 'is-round' : 'is-tile', p.logoPixel && 'logo-pixel']} style={`view-transition-name: logo-${project.id}`} />}
         <span style={`view-transition-name: title-${project.id}`}>{p.title}</span>
       </h1>
-      <p class="lede pj-lede">{p.summary}</p>
+      <p class="lede pj-lede">{subtitle}</p>
       <p class="pj-actions">
         {p.links.slice(0, 2).map((l, i) => {
           const mark = siteMark(l.url);
@@ -108,20 +120,6 @@ const statCols = ({ 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 5: 'sm:grid-cols-5
       </dl>
     )}
 
-    <!-- cover -->
-    {p.cover && (
-      <div class="pj-cover mt-10 rounded-2xl bg-surface-2 overflow-hidden">
-        {p.coverVideo && poster ? (
-          <video src={p.coverVideo} poster={poster.src} width={p.cover.width} height={p.cover.height} muted loop playsinline preload="metadata" data-autoplay class="block w-full h-auto" aria-label={p.coverAlt} />
-        ) : (
-          <>
-            <Image src={p.cover} alt={p.coverAlt ?? ''} widths={[800, 1200, 1800]} sizes="(min-width: 1024px) 976px, 100vw" loading="eager" class:list={['block w-full h-auto', p.coverDark && 'dark:hidden']} />
-            {p.coverDark && <Image src={p.coverDark} alt={p.coverAlt ?? ''} widths={[800, 1200, 1800]} sizes="(min-width: 1024px) 976px, 100vw" loading="eager" class="hidden dark:block w-full h-auto" />}
-          </>
-        )}
-      </div>
-    )}
-
     <!-- below 1024px: the sections in a disclosure above the text -->
     {showToc && (
       <details class="toc-mobile lg:hidden mt-6 rounded-2xl bg-surface">
@@ -137,8 +135,15 @@ const statCols = ({ 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 5: 'sm:grid-cols-5
 
     <!-- body + sidebar -->
     <div class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_240px]">
-      <div class="prose-custom max-w-[68ch]">
-        <Content />
+      <div class="prose-custom readme min-w-0">
+        {Content ? (
+          <Content />
+        ) : (
+          <>
+            <p>{p.summary}</p>
+            {repoUrl && <p><a href={repoUrl} target="_blank" rel="noopener">{T.readOnGitHub}</a></p>}
+          </>
+        )}
       </div>
 
       <aside class="lg:pt-12">
@@ -151,6 +156,14 @@ const statCols = ({ 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 5: 'sm:grid-cols-5
               </div>
             ))}
           </dl>
+          {topics.length > 0 && (
+            <div>
+              <p class="text-xs text-subtle mb-2">{T.topics}</p>
+              <div class="flex flex-wrap gap-1.5">
+                {topics.map((tp) => <a href={topicUrl(tp)} target="_blank" rel="noopener" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-surface-2 text-accent hover:text-fg">#{tp}</a>)}
+              </div>
+            </div>
+          )}
           <div>
             <p class="text-xs text-subtle mb-2">{T.stack}</p>
             <div class="flex flex-wrap gap-1.5">
@@ -232,11 +245,77 @@ const statCols = ({ 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 5: 'sm:grid-cols-5
     gap: 12px;
     margin: var(--s-4) 0 0;
   }
-  /* the case study's pictures float like the home page's: the same ring, a lighter shadow */
-  .pj-cover,
-  article :global(.prose-custom img),
-  article :global(.prose-custom video) {
+  /* ---------- the README, as GitHub lays it out, in the site's type ---------- */
+  .readme :global(img),
+  .readme :global(video) {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+    margin: 0;
+    vertical-align: middle;
+  }
+  /* pictures and clips (not the small icons the README sizes itself) float like the home page's:
+     the same ring, a lighter shadow */
+  .readme :global(img:not([width])),
+  .readme :global(img[width$='%']),
+  .readme :global(video) {
+    border-radius: 12px;
     box-shadow: var(--c-ring), 0 24px 48px -32px rgb(17 19 24 / 0.35);
+  }
+  .readme :global(p:has(> img:only-child)),
+  .readme :global(p:has(> video:only-child)),
+  .readme :global([align='center']) {
+    margin-block: var(--s-4);
+    text-align: center;
+  }
+  .readme :global(video) {
+    width: 100%;
+  }
+  .readme :global(h4) {
+    margin: 1.5rem 0 0.5rem;
+    font-weight: 600;
+    color: var(--c-fg);
+  }
+  .readme :global(hr) {
+    margin: var(--s-5) 0;
+    border: 0;
+    border-top: 1px solid var(--c-border);
+  }
+  /* tables: GitHub's icon-and-text rows without borders, data tables with a rule under each row */
+  .readme :global(table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+  .readme :global(td),
+  .readme :global(th) {
+    vertical-align: middle;
+  }
+  /* the README sizes these icons itself; a shrink-to-fit cell must not squeeze them to nothing */
+  .readme :global(td img[width]:not([width$='%'])) {
+    max-width: none;
+  }
+  .readme :global(td:has(> img:only-child)),
+  .readme :global(td:has(> a:only-child > img)) {
+    width: 1%;
+    padding-right: 16px;
+  }
+  .readme :global(thead + tbody tr) {
+    border-top: 1px solid var(--c-border);
+  }
+  .readme :global(th) {
+    border-bottom: 1px solid var(--c-border-strong);
+  }
+  .readme :global(td[width='25%']) {
+    width: 25%;
+  }
+  .readme :global(details) {
+    margin: var(--s-3) 0;
+  }
+  .readme :global(summary) {
+    cursor: pointer;
+    color: var(--c-fg);
+    font-weight: 500;
   }
 </style>
 <style>

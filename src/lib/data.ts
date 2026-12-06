@@ -229,6 +229,8 @@ export interface PubPackage {
   points: number | null;
   maxPoints: number | null;
   platforms: string[];
+  /** the pubspec's topics, as pub.dev lists them */
+  topics: string[];
   /** weekly downloads, oldest → newest */
   weekly: number[];
 }
@@ -257,6 +259,7 @@ export const getPackage = (name: string) =>
       platforms: (score.tags ?? [])
         .filter((t: string) => t.startsWith('platform:'))
         .map((t: string) => t.slice('platform:'.length)),
+      topics: info?.latest?.pubspec?.topics ?? [],
       weekly: weeklyNewestFirst.slice(0, end).reverse(),
     };
   });

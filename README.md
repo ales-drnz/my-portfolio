@@ -8,7 +8,9 @@ rebuilds and deploys it to GitHub Pages on every push and once a night.
 
 ## Structure
 
-- `src/content/projects/*.mdx` — one case study per project (frontmatter schema in `src/content.config.ts`)
+- `src/content/projects/*.mdx` — one entry per project: title, links, logo and what the home page shows (schema in `src/content.config.ts`)
+- `src/lib/readme.ts` — each project page is the repo's own README, fetched at build time like pub.dev does, with its topics
+- `src/content/readme-it/*.md` — the Italian READMEs; `source` names the README version they were made from, and an outdated one falls back to English with a build warning
 - `src/lib/data.ts` — build-time GitHub / pub.dev fetching, memoized and failure-tolerant
 - `src/lib/site.ts` — name, socials, skills
 - `src/components/` — UI components (Astro only, no client-side framework)
@@ -18,8 +20,9 @@ rebuilds and deploys it to GitHub Pages on every push and once a night.
 ## Adding a project
 
 1. Put images in `src/assets/projects/<slug>/` (clips go in `public/media/<slug>/`).
-2. Create `src/content/projects/<slug>.mdx`, following an existing one.
-3. Set `featured: true` to show it as a large card on the home page.
+2. Create `src/content/projects/<slug>.mdx`, following an existing one; its `repo` gives the page its README.
+3. Translate the README into `src/content/readme-it/<slug>.md` (the build prints the hash to put in `source`).
+4. Set `featured: true` to show it as a large card on the home page.
 
 ## Development
 

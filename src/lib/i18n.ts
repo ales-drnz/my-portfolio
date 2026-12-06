@@ -130,6 +130,8 @@ export const UI = {
     project: {
       allWork: 'All work',
       onThisPage: 'On this page',
+      topics: 'Topics',
+      readOnGitHub: 'Read the README on GitHub',
       stars: 'GitHub stars',
       forks: 'GitHub forks',
       likes: 'pub.dev likes',
@@ -261,6 +263,8 @@ export const UI = {
     project: {
       allWork: 'Tutti i progetti',
       onThisPage: 'In questa pagina',
+      topics: 'Argomenti',
+      readOnGitHub: 'Leggi il README su GitHub',
       stars: 'Stelle GitHub',
       forks: 'Fork su GitHub',
       likes: 'Like su pub.dev',
