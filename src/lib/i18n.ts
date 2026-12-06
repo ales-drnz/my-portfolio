@@ -81,6 +81,8 @@ export const UI = {
         play: 'Play the gallery',
         pause: 'Pause the gallery',
         replay: 'Play the gallery again',
+        prev: 'Previous app',
+        next: 'Next app',
         uses: (pkg: string) => `uses ${pkg}`,
         others: (n: number) => `${n} more built with them`,
         othersLede: 'Without screenshots here, each one a link to its repository.',
@@ -127,6 +129,7 @@ export const UI = {
     },
     project: {
       allWork: 'All work',
+      onThisPage: 'On this page',
       stars: 'GitHub stars',
       forks: 'GitHub forks',
       likes: 'pub.dev likes',
@@ -209,6 +212,8 @@ export const UI = {
         play: 'Avvia la galleria',
         pause: 'Metti in pausa la galleria',
         replay: 'Riguarda la galleria',
+        prev: 'App precedente',
+        next: 'App successiva',
         uses: (pkg: string) => `usa ${pkg}`,
         others: (n: number) => `Altre ${n} costruite con queste librerie`,
         othersLede: 'Senza screenshot qui, ognuna porta al suo repository.',
@@ -255,6 +260,7 @@ export const UI = {
     },
     project: {
       allWork: 'Tutti i progetti',
+      onThisPage: 'In questa pagina',
       stars: 'Stelle GitHub',
       forks: 'Fork su GitHub',
       likes: 'Like su pub.dev',

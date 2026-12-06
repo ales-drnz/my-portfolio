@@ -140,12 +140,12 @@ export const getUpstreamPRs = () =>
     return [...gh, ...gl].sort((a, b) => +new Date(b.mergedAt) - +new Date(a.mergedAt));
   });
 
-/** Issues opened by others on my repos and closed as completed. */
+/** Issues opened by others on my repos and closed as completed; null when GitHub didn't answer. */
 export const getResolvedIssues = () =>
-  memo('issues', async (): Promise<number> => {
+  memo('issues', async (): Promise<number | null> => {
     const q = encodeURIComponent(`user:${SITE.handle} type:issue is:closed reason:completed -author:${SITE.handle}`);
     const res = await getJson<{ total_count: number }>(`${GH}/search/issues?q=${q}&per_page=1`, { headers: ghHeaders });
-    return res?.total_count ?? 0;
+    return res?.total_count ?? null;
   });
 
 export interface LanguageShare {
@@ -261,11 +261,13 @@ export const getPackage = (name: string) =>
     };
   });
 
-/** Packages = repos whose homepage points to pub.dev. */
-export async function getPackages(): Promise<PubPackage[]> {
-  const names = (await getRepos())
+/** Packages = the ones the case studies name, plus repos whose homepage points to pub.dev
+ *  (so pub.dev's numbers still come through when GitHub doesn't answer). */
+export async function getPackages(known: string[] = []): Promise<PubPackage[]> {
+  const fromRepos = (await getRepos())
     .map((r) => (r.homepage ?? '').match(/^https:\/\/pub\.dev\/packages\/([\w-]+)/)?.[1])
     .filter((n): n is string => Boolean(n));
+  const names = [...new Set([...known, ...fromRepos])];
   const pkgs = await Promise.all(names.map(getPackage));
   return pkgs.filter((p): p is PubPackage => p !== null).sort((a, b) => b.downloads30d - a.downloads30d);
 }

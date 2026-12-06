@@ -55,7 +55,7 @@ const byId = (id: string) => projects.find((p) => p.id === id);
 
 const [repos, packages, contrib, prs, resolvedIssues, codeLanguages] = await Promise.all([
   getRepos(),
-  getPackages(),
+  getPackages(projects.flatMap((p) => (p.data.package ? [p.data.package] : []))),
   getContributions(),
   getUpstreamPRs(),
   getResolvedIssues(),
@@ -68,15 +68,19 @@ const totalStars = own.reduce((s, r) => s + r.stargazers_count, 0);
 const totalForks = own.reduce((s, r) => s + r.forks_count, 0);
 const downloads30d = packages.reduce((s, p) => s + p.downloads30d, 0);
 const totalLikes = packages.reduce((s, p) => s + p.likes, 0);
+// a source that didn't answer at build time shows a dash, as the bands do, never a zero
+const NONE = '—';
+const gh = own.length > 0;
+const pub = packages.length > 0;
 const stats: { n: string; unit?: string; label: string; href: string; icon: string }[] = [
   // pub.dev's two first, then GitHub's, then the work done on other projects
-  { n: compact(downloads30d), unit: H.stats.per30, label: H.stats.downloads, href: SOCIALS[1].url, icon: 'download' },
-  { n: fmt(totalLikes), label: H.stats.likes, href: SOCIALS[1].url, icon: 'thumb_up' },
-  { n: fmt(totalStars), label: H.stats.stars, href: 'https://github.com/ales-drnz?tab=repositories&sort=stargazers', icon: 'star' },
-  { n: fmt(totalForks), label: H.stats.forks, href: 'https://github.com/ales-drnz?tab=repositories', icon: 'call_split' },
+  { n: pub ? compact(downloads30d) : NONE, unit: pub ? H.stats.per30 : undefined, label: H.stats.downloads, href: SOCIALS[1].url, icon: 'download' },
+  { n: pub ? fmt(totalLikes) : NONE, label: H.stats.likes, href: SOCIALS[1].url, icon: 'thumb_up' },
+  { n: gh ? fmt(totalStars) : NONE, label: H.stats.stars, href: 'https://github.com/ales-drnz?tab=repositories&sort=stargazers', icon: 'star' },
+  { n: gh ? fmt(totalForks) : NONE, label: H.stats.forks, href: 'https://github.com/ales-drnz?tab=repositories', icon: 'call_split' },
   { n: fmt(prs.length), label: H.stats.prs, href: '#open-source', icon: 'merge' },
   {
-    n: fmt(resolvedIssues),
+    n: resolvedIssues === null ? NONE : fmt(resolvedIssues),
     label: H.stats.issues,
     href: 'https://github.com/issues?q=user%3Aales-drnz+type%3Aissue+is%3Aclosed+reason%3Acompleted+-author%3Aales-drnz',
     icon: 'task_alt',
@@ -245,7 +249,7 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
   {bands.map((b, i) => (
     <Fragment>
       <LibraryBand
-        id={i === 0 ? 'work' : undefined}
+        id={i === 0 ? 'work' : b.project.id}
         project={b.project}
         island={b.island}
         repo={b.repo}
@@ -257,7 +261,7 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
         lang={lang}
       />
       {b === studioBand && studio && studioShots.length >= 3 && (
-        <section class="studio" aria-labelledby="band-studio">
+        <section id={studio.id} class="studio" aria-labelledby="band-studio">
           <div class="wrap">
             <h2 id="band-studio" class="display-2 studio-title">
               {studio.data.logo && <Image src={studio.data.logo} alt="" width={80} height={80} densities={[1, 2, 3]} class="studio-logo" style={`view-transition-name: logo-${studio.id}`} />}
@@ -303,7 +307,7 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
         {libs.length > 0 && (
           <ul class="libs">
             {libs.map(({ p, pkg }) => (
-              <li>
+              <li id={p.id}>
                 <a class="lib-row" href={caseStudy(p.id)}>
                   {p.data.logo && <Image src={p.data.logo} alt="" width={40} height={40} densities={[1, 2, 3]} class="lib-row-logo" style={`view-transition-name: logo-${p.id}`} />}
                   <span class="lib-row-main">
@@ -328,7 +332,7 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
               const s = OWN_SHOTS[p.id]?.[0];
               const cover = s?.src ?? p.data.cover;
               return (
-                <article class="tool">
+                <article id={p.id} class="tool">
                   {cover && (
                     <button type="button" class="tool-pic" data-lb={s ? p.id : undefined} data-lb-at="0" aria-label={H.openScreens(p.data.title)}>
                       <Image src={cover} alt={p.data.coverAlt ?? p.data.title} widths={[480, 800, 1200]} sizes="(min-width: 1344px) 420px, (min-width: 768px) 31vw, 92vw" class:list={[s?.dark && 'dark:hidden']} />
@@ -1135,5 +1139,10 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
     justify-content: center;
     gap: 12px;
     margin-top: var(--s-4);
+  }
+  /* "All work" from a project page lands on its card with some air above it */
+  .tool,
+  .libs > li {
+    scroll-margin-top: 24px;
   }
 </style>

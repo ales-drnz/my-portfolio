@@ -35,6 +35,7 @@ const INK: Record<string, [number, number, number, number]> = {
   merge: [226, -828, 508, 696],
   star: [124, -833, 712, 681],
   task_alt: [80, -880, 800, 800],
+  verified: [40, -920, 880, 880],
   thumb_up: [80, -885, 840, 765],
 };
 
