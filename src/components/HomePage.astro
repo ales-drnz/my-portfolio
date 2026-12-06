@@ -523,12 +523,12 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
   /* the whole first screen, figures included, fits under the header on any screen: type and spacing follow
      the height as well as the width (svh), so a short laptop window or a phone shrinks them too */
   .hero-intro {
-    min-height: calc(100svh - 56px);
+    min-height: calc(calc(var(--svh, 1svh) * 100) - 56px);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding-block: clamp(16px, 4svh, 64px);
+    padding-block: clamp(16px, calc(var(--svh, 1svh) * 4), 64px);
   }
   .hero-intro .statline {
     align-self: stretch;
@@ -543,22 +543,22 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
   }
   .hero-title {
     max-width: 13ch;
-    margin: clamp(10px, 2.4svh, 32px) auto 0;
-    font-size: clamp(34px, min(7.6vw, 10.5svh), 112px);
+    margin: clamp(10px, calc(var(--svh, 1svh) * 2.4), 32px) auto 0;
+    font-size: clamp(34px, min(7.6vw, calc(var(--svh, 1svh) * 10.5)), 112px);
   }
   .hero-sub {
     max-width: 42ch;
-    margin: clamp(10px, 2.4svh, 32px) auto 0;
+    margin: clamp(10px, calc(var(--svh, 1svh) * 2.4), 32px) auto 0;
   }
   .hero-cta {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 12px;
-    margin-top: clamp(14px, 3.4svh, 48px);
+    margin-top: clamp(14px, calc(var(--svh, 1svh) * 3.4), 48px);
   }
   .hero-intro .statline {
-    margin-top: clamp(16px, 4.6svh, 64px);
+    margin-top: clamp(16px, calc(var(--svh, 1svh) * 4.6), 64px);
   }
   /* six figures share the row, so they top out a little smaller than elsewhere */
   .hero-intro .fig-n {

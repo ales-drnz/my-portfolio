@@ -59,6 +59,25 @@ const ogImage = new URL(image, Astro.site).href;
       sameAs: SOCIALS.filter((s) => s.id !== 'discord').map((s) => s.url),
     })} />
 
+    <!-- the screen's height, measured once: sizes that follow it stay put while a browser's address bar
+         slides in and out (Firefox on iPhone resizes the page all the way, so svh moves with it there).
+         Measured again only when the width changes, as on turning the phone -->
+    <script is:inline>
+      (function () {
+        let w = 0, h = 0;
+        const apply = () => document.documentElement.style.setProperty('--svh', h + 'px');
+        const measure = () => {
+          if (innerWidth === w) return;
+          w = innerWidth;
+          h = innerHeight / 100;
+          apply();
+        };
+        measure();
+        addEventListener('resize', measure);
+        document.addEventListener('astro:after-swap', apply);
+      })();
+    </script>
+
     <!-- set the theme before first paint to avoid a flash -->
     <script is:inline>
       (function () {
@@ -86,7 +105,7 @@ const ogImage = new URL(image, Astro.site).href;
 
     <ClientRouter />
   </head>
-  <body class="min-h-dvh flex flex-col">
+  <body class="min-h-[calc(var(--svh,1svh)*100)] flex flex-col">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 bg-surface px-3 py-2 rounded-md">
       {T.skip}
     </a>
