@@ -142,11 +142,14 @@
 @layer base {
   html {
     @apply bg-bg text-fg font-sans antialiased;
+    /* viewport-fit=cover lets the header reach behind the status bar (Firefox on iPhone draws the page there);
+       sideways, the content keeps clear of the notch as it did before */
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
     /* the opsz axis follows the font size: tighter, sturdier shapes for the big headlines */
     font-optical-sizing: auto;
     scroll-behavior: smooth;
     /* every in-page link lands just under the sticky 56px header */
-    scroll-padding-top: 56px;
+    scroll-padding-top: calc(56px + env(safe-area-inset-top));
   }
   ::selection {
     background: var(--c-accent);
