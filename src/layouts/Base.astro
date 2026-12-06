@@ -99,11 +99,20 @@ const ogImage = new URL(image, Astro.site).href;
     <script>
       // clips play only while on screen, and never with reduced motion
       const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      // a clip the browser won't play on its own would show as a player: the README's GIF stands in for it
+      const toGif = (v: HTMLVideoElement) => {
+        io.unobserve(v);
+        const img = document.createElement('img');
+        img.src = v.dataset.gif!;
+        img.alt = v.getAttribute('aria-label') ?? '';
+        img.className = v.className;
+        v.replaceWith(img);
+      };
       const io = new IntersectionObserver(
         (entries) => {
           for (const { target, isIntersecting } of entries) {
             const v = target as HTMLVideoElement;
-            if (isIntersecting && !reduced.matches) v.play().catch(() => {});
+            if (isIntersecting && !reduced.matches) v.play().catch((err) => err?.name === 'NotAllowedError' && v.dataset.gif && toGif(v));
             else v.pause();
           }
         },

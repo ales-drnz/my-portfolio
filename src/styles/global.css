@@ -519,3 +519,10 @@ a {
 .repo-meta .is-star .symbol {
   color: var(--c-star);
 }
+
+/* muted clips are moving pictures, not players: no play button or bar from the browser */
+video[data-autoplay]::-webkit-media-controls,
+video[data-autoplay]::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}

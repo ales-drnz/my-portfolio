@@ -55,7 +55,7 @@ Nel browser alcune cose non sono disponibili:
 ### 1. Riproduzione
 
 <p align="center">
-  <video src="/media/mpv-audio-kit/playback.mp4" muted loop playsinline preload="metadata" data-autoplay aria-label=""></video>
+  <video src="/media/mpv-audio-kit/playback.mp4" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback data-autoplay data-gif="https://raw.githubusercontent.com/ales-drnz/mpv_studio/main/imgs/playback.gif" aria-label=""></video>
 </p>
 
 La schermata principale: copertina, informazioni sulla traccia e controlli di trasporto che restano fermi mentre scorri.
@@ -78,7 +78,7 @@ La schermata principale: copertina, informazioni sulla traccia e controlli di tr
 ### 2. Coda
 
 <p align="center">
-  <video src="/media/mpv-audio-kit/queue.mp4" muted loop playsinline preload="metadata" data-autoplay aria-label=""></video>
+  <video src="/media/mpv-audio-kit/queue.mp4" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback data-autoplay data-gif="https://raw.githubusercontent.com/ales-drnz/mpv_studio/main/imgs/queue.gif" aria-label=""></video>
 </p>
 
 Una coda riordinabile. Ogni riga mostra i tag e la sorgente del brano, e se è stato riprodotto, saltato o è fallito (e perché).
@@ -91,7 +91,7 @@ Una coda riordinabile. Ogni riga mostra i tag e la sorgente del brano, e se è s
 ### 3. Stream
 
 <p align="center">
-  <video src="/media/mpv-audio-kit/stream.mp4" muted loop playsinline preload="metadata" data-autoplay aria-label=""></video>
+  <video src="/media/mpv-audio-kit/stream.mp4" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback data-autoplay data-gif="https://raw.githubusercontent.com/ales-drnz/mpv_studio/main/imgs/stream.gif" aria-label=""></video>
 </p>
 
 Le sorgenti di rete, una scheda ciascuna: Lab, Capitoli, Resolver, Jellyfin, Plex e Samba.
@@ -135,7 +135,7 @@ await player.open(Media('page:track-42', extras: {
 ### 4. Effetti
 
 <p align="center">
-  <video src="/media/mpv-audio-kit/effects.mp4" muted loop playsinline preload="metadata" data-autoplay aria-label=""></video>
+  <video src="/media/mpv-audio-kit/effects.mp4" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback data-autoplay data-gif="https://raw.githubusercontent.com/ales-drnz/mpv_studio/main/imgs/effects.gif" aria-label=""></video>
 </p>
 
 Una catena del segnale da modificare mentre la musica suona: aggiungi, trascina, duplica, disattiva e rimuovi gli stadi.
@@ -158,7 +158,7 @@ Ogni stadio disegna una propria vista in tempo reale: una curva del compressore,
 ### 5. Motore
 
 <p align="center">
-  <video src="/media/mpv-audio-kit/engine.mp4" muted loop playsinline preload="metadata" data-autoplay aria-label=""></video>
+  <video src="/media/mpv-audio-kit/engine.mp4" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback data-autoplay data-gif="https://raw.githubusercontent.com/ales-drnz/mpv_studio/main/imgs/engine.gif" aria-label=""></video>
 </p>
 
 Cosa sta facendo il motore in questo momento:
@@ -175,7 +175,7 @@ Cosa sta facendo il motore in questo momento:
 ### 6. Impostazioni
 
 <p align="center">
-  <video src="/media/mpv-audio-kit/settings.mp4" muted loop playsinline preload="metadata" data-autoplay aria-label=""></video>
+  <video src="/media/mpv-audio-kit/settings.mp4" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback data-autoplay data-gif="https://raw.githubusercontent.com/ales-drnz/mpv_studio/main/imgs/settings.gif" aria-label=""></video>
 </p>
 
 | Gruppo | Cosa contiene |
@@ -194,7 +194,7 @@ Una ricerca trova qualsiasi impostazione e ci salta sopra. Le impostazioni lette
 ### 7. Console
 
 <p align="center">
-  <video src="/media/mpv-audio-kit/console.mp4" muted loop playsinline preload="metadata" data-autoplay aria-label=""></video>
+  <video src="/media/mpv-audio-kit/console.mp4" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback data-autoplay data-gif="https://raw.githubusercontent.com/ales-drnz/mpv_studio/main/imgs/console.gif" aria-label=""></video>
 </p>
 
 Una console di comandi mpv con il log del motore in diretta dall'avvio.
@@ -210,10 +210,10 @@ Una console di comandi mpv con il log del motore in diretta dall'avvio.
 
 <table>
 <tr>
-<td width="25%"><video src="/media/mpv-audio-kit/mobile-playback.mp4" muted loop playsinline preload="metadata" data-autoplay aria-label="Riproduzione su un telefono"></video></td>
-<td width="25%"><video src="/media/mpv-audio-kit/mobile-queue.mp4" muted loop playsinline preload="metadata" data-autoplay aria-label="Coda su un telefono"></video></td>
-<td width="25%"><video src="/media/mpv-audio-kit/mobile-effects.mp4" muted loop playsinline preload="metadata" data-autoplay aria-label="Effetti su un telefono"></video></td>
-<td width="25%"><video src="/media/mpv-audio-kit/mobile-stream.mp4" muted loop playsinline preload="metadata" data-autoplay aria-label="Stream su un telefono"></video></td>
+<td width="25%"><video src="/media/mpv-audio-kit/mobile-playback.mp4" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback data-autoplay data-gif="https://raw.githubusercontent.com/ales-drnz/mpv_studio/main/imgs/mobile-playback.gif" aria-label="Riproduzione su un telefono"></video></td>
+<td width="25%"><video src="/media/mpv-audio-kit/mobile-queue.mp4" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback data-autoplay data-gif="https://raw.githubusercontent.com/ales-drnz/mpv_studio/main/imgs/mobile-queue.gif" aria-label="Coda su un telefono"></video></td>
+<td width="25%"><video src="/media/mpv-audio-kit/mobile-effects.mp4" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback data-autoplay data-gif="https://raw.githubusercontent.com/ales-drnz/mpv_studio/main/imgs/mobile-effects.gif" aria-label="Effetti su un telefono"></video></td>
+<td width="25%"><video src="/media/mpv-audio-kit/mobile-stream.mp4" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback data-autoplay data-gif="https://raw.githubusercontent.com/ales-drnz/mpv_studio/main/imgs/mobile-stream.gif" aria-label="Stream su un telefono"></video></td>
 </tr>
 </table>
 

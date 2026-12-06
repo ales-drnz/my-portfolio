@@ -73,7 +73,10 @@ export function prepareReadme(text: string, repo: string, clips: Record<string, 
   const video = (url: string, alt: string) => {
     const base = url.split('/').pop()!.replace(/\.gif$/i, '');
     const mp4 = clips[base];
-    return mp4 ? `<video src="${mp4}" muted loop playsinline preload="metadata" data-autoplay aria-label="${alt.replace(/"/g, '&quot;')}"></video>` : null;
+    // data-gif: the README's own GIF, shown instead when the browser won't autoplay (iOS in Low Power Mode)
+    return mp4
+      ? `<video src="${mp4}" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback data-autoplay data-gif="${url}" aria-label="${alt.replace(/"/g, '&quot;')}"></video>`
+      : null;
   };
   md = md.replace(/<img\b[^>]*\bsrc="([^"]+\.gif)"[^>]*>/gi, (m, url: string) => video(url, m.match(/\balt="([^"]*)"/)?.[1] ?? '') ?? m);
   md = md.replace(/!\[([^\]]*)\]\(([^)\s]+\.gif)\)/gi, (m, alt: string, url: string) => video(url, alt) ?? m);
