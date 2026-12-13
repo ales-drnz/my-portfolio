@@ -6,7 +6,7 @@
    "built with" gallery, apart from my own work).
 
    The "used by" lists come from a search of GitHub on
-   2026-12-06 (repos, READMEs, forks, dependents pages and
+   2026-12-13 (repos, READMEs, forks, dependents pages and
    issues, plus other forges; then the pubspec, vendored copy
    or git dependency of each repo checked by hand). Re-uploads
    and rebrands of Mornye, forks of the listed apps and second
@@ -271,6 +271,13 @@ export const ISLANDS: Record<string, Island> = {
         shots: shots('aerofiles', 'AeroFiles', ['home', 'local storage', 'memoria locale'], ['smb', 'folders on a NAS over SMB', 'cartelle di un NAS via SMB'], ['library', 'media library', 'libreria multimediale'], ['storage', 'storage analysis', 'analisi dello spazio']),
         note: note('Android file manager for the phone and the SMB shares on your network.', 'File manager Android per il telefono e le condivisioni SMB della tua rete.'),
       },
+      {
+        repo: 'koundinyalanka1/filemate',
+        stars: 0,
+        name: 'Filemate',
+        shots: shots('filemate', 'Filemate', ['desktop', 'home with categories, folders and recent files', 'home con categorie, cartelle e file recenti'], ['storage', 'storage and cleanup', 'spazio e pulizia'], ['nearby', 'network locations: nearby devices, WebDAV and SMB', 'posizioni di rete: dispositivi vicini, WebDAV e SMB'], ['android-usb', 'files on an Android phone over USB', 'file di un telefono Android via USB']),
+        note: note('Local file manager for Android, iOS, Linux, macOS and Windows, with SMB and WebDAV locations.', 'File manager locale per Android, iOS, Linux, macOS e Windows, con posizioni SMB e WebDAV.'),
+      },
       chip('opaiopaio/Venera-Nas', 27),
       chip('huangshi10492/flutter_danmaku_player', 5),
       chip('snapetech-org/pleazyng', 6),
@@ -296,6 +303,13 @@ export const ISLANDS: Record<string, Island> = {
       chip('mmMrz/SambaClient', 0),
       chip('mmMrz/MiCamReplaySMB_PC', 0),
       chip('mmMrz/MiCamReplaySMB_Android', 0),
+      chip('IacPc/SambaGo', 0),
+      chip('viethvq/music_app', 0),
+      chip('SMART4SMART-LLC/keepass-mobile', 0),
+      chip('kholonkin-dacha/datapocket', 0),
+      chip('zzedbot/home-ktv', 0),
+      chip('phyluke/FileSpace', 0),
+      chip('Furry-wucheng/resource-viewer-flutter', 0),
     ],
   },
 };
