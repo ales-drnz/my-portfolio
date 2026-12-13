@@ -273,7 +273,6 @@ export const ISLANDS: Record<string, Island> = {
       },
       chip('opaiopaio/Venera-Nas', 27),
       chip('huangshi10492/flutter_danmaku_player', 5),
-      chip('renierr/toollab', 4),
       chip('snapetech-org/pleazyng', 6),
       chip('Nihmar/cbzmanager', 2),
       chip('PhoPersonalOrg/flutter_application_final_emotiv_logger', 2),
