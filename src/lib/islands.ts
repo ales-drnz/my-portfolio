@@ -119,6 +119,13 @@ export const ISLANDS: Record<string, Island> = {
         note: note('Android app that plays YouTube Music, Gaana and Saavn behind one interface.', "App Android che riproduce YouTube Music, Gaana e Saavn da un'unica interfaccia."),
       },
       {
+        repo: 'he-music/HE-Music-Flutter',
+        stars: 20,
+        name: 'HE Music',
+        shots: shots('hemusic', 'HE Music', ['recommend', 'recommendations', 'consigliati'], ['discover', 'discover', 'scopri'], ['player', 'player'], ['search', 'search', 'ricerca']),
+        note: note('Music app for phones and desktops, with online catalogues, local music, downloads and floating lyrics.', 'App musicale per telefono e desktop, con cataloghi online, musica locale, download e testi in una finestra mobile.'),
+      },
+      {
         repo: 'baishu136/myune_music_android',
         stars: 15,
         name: 'MyuneMusic for Android',
@@ -152,6 +159,13 @@ export const ISLANDS: Record<string, Island> = {
         name: 'ThanSound',
         shots: shots('thansound', 'ThanSound', ['player', 'player'], ['library', 'library by artist', 'libreria per artista'], ['home', 'audio library', 'libreria audio'], ['activity', 'listening stats', 'statistiche di ascolto']),
         note: note('Android player for your own audio files, with a library by artist, album and genre.', 'Player Android per i tuoi file audio, con la libreria per artista, album e genere.'),
+      },
+      {
+        repo: 'kiseding/koyze-music',
+        stars: 0,
+        name: 'Koyze',
+        shots: shots('koyze', 'Koyze', ['home', 'home'], ['charts', 'charts', 'classifiche'], ['player', 'player'], ['lyrics', 'lyrics', 'testo']),
+        note: note('Music finder and player for seven platforms, with local files, NAS libraries and Subsonic.', 'Ricerca e riproduzione di musica su sette piattaforme, con file locali, librerie su NAS e Subsonic.'),
       },
       chip('devvlooper/LooperMusic', 84),
       chip('yhsj0919/MixMusic', 9),
