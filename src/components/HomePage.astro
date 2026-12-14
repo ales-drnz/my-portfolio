@@ -2,6 +2,7 @@
 /* The home page as a run of full-bleed bands: the hero, my flagship libraries and their reference app, a calm
    part with the rest of my work, other developers' apps in their own band, headed "Not my apps", then
    education, activity, upstream contributions and contact. Numbers are fetched at build time. */
+import { MARK } from '../lib/brand';
 import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Base from '../layouts/Base.astro';
@@ -45,6 +46,11 @@ interface Props {
 const { lang } = Astro.props;
 const T = t(lang);
 const H = T.home;
+// the headline a word at a time, each in a mask it rises out of during the opening (the <em> keeps its colour)
+let word = 0;
+const headline = H.headline.replace(/(<\/?em>)|([^\s<>]+)/g, (_, tag: string | undefined, w: string) =>
+  tag ?? `<span class="hw"><span style="--i:${word++}">${w}</span></span>`,
+);
 const fmt = (n: number) => n.toLocaleString(T.locale);
 const caseStudy = (id: string) => localePath(lang, `/projects/${id}`);
 
@@ -221,8 +227,13 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
     <div class="wrap">
       <!-- the first screen: who, headline, links and figures, centred in the room under the header -->
       <div class="hero-intro">
-      <p class="hero-who"><Mark size={28} disc class="rounded-full" /> {H.who}</p>
-      <h1 id="hero-title" class="display-1 hero-title" set:html={H.headline} />
+      <!-- the opening, once a visit: the mark draws itself here, then flies into its place beside the name -->
+      <svg class="intro-sig" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="50" />
+        <path pathLength="1" transform={MARK.fit} d={MARK.path} fill-rule="evenodd" />
+      </svg>
+      <p class="hero-who"><Mark size={28} disc class="rounded-full hero-mark" /> {H.who}</p>
+      <h1 id="hero-title" class="display-1 hero-title" set:html={headline} />
       <p class="lede hero-sub">{H.sub}</p>
       <div class="hero-cta">
         <CopyEmail primary lang={lang} />
@@ -512,6 +523,40 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
 
   <Lightbox sets={sets} lang={lang} />
 </Base>
+
+<script>
+  // the opening (styles at the end of this file): aim the mark's flight at its place beside the name, end it
+  // at once on a click, a key or a scroll, and tidy up when it is over
+  document.addEventListener('astro:page-load', () => {
+    const root = document.documentElement;
+    if (!root.classList.contains('intro')) return;
+    const sig = document.querySelector<SVGSVGElement>('.intro-sig');
+    const mark = document.querySelector<SVGSVGElement>('.hero-mark');
+    const end = () => {
+      root.classList.remove('intro');
+      for (const type of INPUT) removeEventListener(type, end, true);
+      clearTimeout(timer);
+    };
+    const INPUT = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+    for (const type of INPUT) addEventListener(type, end, { capture: true, passive: true });
+    const timer = setTimeout(end, 2700);
+    // nothing to show when the page opens further down (the browser put it back where it was)
+    if (!sig || !mark || scrollY > 40) return end();
+    // measured while the mark still sits in the middle, before it starts to fly; again once the fonts have
+    // settled the name's width, if there is still time
+    const aim = () => {
+      const t = Number(sig.getAnimations()[0]?.currentTime ?? 0);
+      if (t > 950) return;
+      const a = sig.getBoundingClientRect();
+      const b = mark.getBoundingClientRect();
+      sig.style.setProperty('--sig-dx', `${b.left + b.width / 2 - (a.left + a.width / 2)}px`);
+      sig.style.setProperty('--sig-dy', `${b.top + b.height / 2 - (a.top + a.height / 2)}px`);
+      sig.style.setProperty('--sig-s', `${b.width / a.width}`);
+    };
+    aim();
+    document.fonts?.ready.then(aim);
+  });
+</script>
 
 <style>
   /* ---------- hero ---------- */
@@ -1147,5 +1192,135 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
   .tool,
   .libs > li {
     scroll-margin-top: 24px;
+  }
+
+  /* ---------- the opening ----------
+     Once a visit, on a first load of the home page (html.intro, set in the layout's head): the mark draws
+     itself in the middle of the first screen, fills, and flies into its place beside the name; then the
+     headline rises a word at a time and the rest of the hero follows. Everything is in the HTML from the
+     start and CSS alone brings it in, so a failed script only loses the flight; a click, a key or a scroll
+     ends it at once, and reduced motion never sets the class. */
+  .hero-intro {
+    position: relative;
+  }
+  .intro-sig {
+    display: none;
+  }
+  /* the words come in through set:html, so they carry no scope */
+  .hero-title :global(.hw) {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    /* room for descenders inside the mask */
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+  }
+  .hero-title :global(.hw > span) {
+    display: inline-block;
+  }
+  :global(html.intro) .intro-sig {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(112px, calc(var(--svh, 1svh) * 22), 208px);
+    height: auto;
+    margin: calc(clamp(112px, calc(var(--svh, 1svh) * 22), 208px) / -2) 0 0 calc(clamp(112px, calc(var(--svh, 1svh) * 22), 208px) / -2);
+    pointer-events: none;
+    transform-origin: center;
+    animation:
+      sig-fly 760ms cubic-bezier(0.65, 0, 0.15, 1) 1000ms forwards,
+      sig-out 1ms linear 1760ms forwards;
+  }
+  .intro-sig circle {
+    fill: var(--c-disc);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sig-disc 580ms var(--ease-out) 380ms backwards;
+  }
+  .intro-sig path {
+    fill: var(--c-mark);
+    stroke: var(--c-mark);
+    stroke-width: 1.2;
+    stroke-dasharray: 1;
+    animation:
+      sig-draw 900ms cubic-bezier(0.6, 0, 0.2, 1) backwards,
+      sig-fill 400ms var(--ease-out) 600ms backwards;
+    stroke-width: 0;
+  }
+  :global(html.intro) .hero-who :global(.hero-mark) {
+    animation: sig-out 1ms linear 1760ms reverse backwards;
+  }
+  :global(html.intro) .hero-who {
+    animation: intro-fade 500ms var(--ease-out) 1000ms backwards;
+  }
+  :global(html.intro) .hero-title :global(.hw > span) {
+    animation: intro-word 900ms var(--ease-out) backwards;
+    animation-delay: calc(1150ms + var(--i) * 55ms);
+  }
+  :global(html.intro) .hero-sub,
+  :global(html.intro) .hero-cta,
+  :global(html.intro) .hero-intro .statline {
+    animation: intro-rise 600ms var(--ease-out) 1500ms backwards;
+  }
+  :global(html.intro) .hero-cta {
+    animation-delay: 1620ms;
+  }
+  :global(html.intro) .hero-intro .statline {
+    animation-delay: 1740ms;
+  }
+  @keyframes sig-draw {
+    /* the stroke's two ends would show as specks before the line starts */
+    from {
+      stroke-dashoffset: 1;
+      stroke-width: 1.2;
+      stroke-opacity: 0;
+      fill-opacity: 0;
+    }
+    8% {
+      stroke-opacity: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+      stroke-width: 1.2;
+      fill-opacity: 0;
+    }
+  }
+  @keyframes sig-fill {
+    from {
+      fill-opacity: 0;
+      stroke-width: 1.2;
+    }
+  }
+  @keyframes sig-disc {
+    from {
+      scale: 0;
+    }
+  }
+  @keyframes sig-fly {
+    to {
+      transform: translate(var(--sig-dx, 0px), var(--sig-dy, 0px)) scale(var(--sig-s, 1));
+    }
+  }
+  @keyframes sig-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes intro-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes intro-word {
+    from {
+      transform: translateY(120%);
+    }
+  }
+  @keyframes intro-rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--rise));
+    }
   }
 </style>

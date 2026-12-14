@@ -78,6 +78,22 @@ const ogImage = new URL(image, Astro.site).href;
       })();
     </script>
 
+    <!-- the home page's opening, once a visit: on a first load of / or /it/ with no section asked for, never
+         with reduced motion. The class has to be there before the first paint, or the hero would flash in
+         whole and then vanish to be animated -->
+    <script is:inline>
+      try {
+        const nav = performance.getEntriesByType('navigation')[0];
+        if (
+          /^\/(it\/?)?$/.test(location.pathname) && !location.hash && (!nav || nav.type === 'navigate') &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('intro')
+        ) {
+          sessionStorage.setItem('intro', '1');
+          document.documentElement.classList.add('intro');
+        }
+      } catch {}
+    </script>
+
     <!-- set the theme before first paint to avoid a flash -->
     <script is:inline>
       (function () {
