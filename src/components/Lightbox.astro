@@ -159,10 +159,6 @@ const T = t(lang).home.lightbox;
     box-shadow: 0 0 0 1px var(--c-border), 0 30px 80px -30px rgb(0 0 0 / 0.6);
     transition: opacity var(--dur-2) var(--ease-out);
   }
-  /* phone screens: rounder corners, no bezel */
-  .lb-stage img.portrait {
-    border-radius: 24px;
-  }
   .lb-stage img.framed {
     border-radius: 0;
     box-shadow: none;
@@ -260,7 +256,7 @@ const T = t(lang).home.lightbox;
     const s = set[at];
     const q = <T extends Element>(sel: string) => dlg!.querySelector<T>(sel)!;
     const img = q<HTMLImageElement>('.lb-stage img');
-    img.className = [s.portrait && 'portrait', s.framed && 'framed', 'loading'].filter(Boolean).join(' ');
+    img.className = [s.framed && 'framed', 'loading'].filter(Boolean).join(' ');
     img.onload = () => img.classList.remove('loading');
     img.src = (dark() && s.dark) || s.src;
     img.alt = s.alt;
