@@ -1,5 +1,5 @@
 ---
-source: c51a01f041a2
+source: 0abd2a1032e2
 subtitle: "Client Plex Media Server per Flutter e Dart."
 ---
 
@@ -19,7 +19,7 @@ subtitle: "Client Plex Media Server per Flutter e Dart."
 <td valign="middle" width="48"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/package.png" width="32"></td>
 <td valign="middle" width="45%"><b>Dart puro</b><br>nessun plugin nativo e nessuna dipendenza da Flutter. La libreria principale gira anche sul web; solo gli helper per i file in <code>io.dart</code> richiedono <code>dart:io</code>.</td>
 <td valign="middle" width="48"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/shield-check.png" width="32"></td>
-<td valign="middle" width="45%"><b>Modelli tipizzati</b><br>librerie, elementi, media, stream, hub, informazioni sul server, cronologia ed eventi sono oggetti Dart tipizzati, ognuno con una mappa <code>raw</code> per i campi che non espone.</td>
+<td valign="middle" width="45%"><b>Modelli tipizzati</b><br>librerie, elementi, media, stream, hub, informazioni sul server, cronologia ed eventi sono oggetti Dart tipizzati, con una mappa <code>raw</code> su richiesta per i campi che non espongono.</td>
 </tr>
 <tr>
 <td valign="middle"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/key-round.png" width="32"></td>
@@ -59,10 +59,10 @@ subtitle: "Client Plex Media Server per Flutter e Dart."
 
 ```yaml
 dependencies:
-  dart_plex: ^0.3.2
+  dart_plex: ^0.4.0
 ```
 
-Il pacchetto richiede Dart 3.10 o successivo ed è testato su Plex Media Server 1.43.2.
+Il pacchetto richiede Dart 3.10 o successivo ed è testato su Plex Media Server 1.43.2 e 1.43.6.
 
 ### Riprodurre una traccia in streaming
 

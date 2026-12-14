@@ -1,5 +1,5 @@
 ---
-source: 90c24fd54013
+source: 36118ac08441
 subtitle: "Client SMB2/3 per Dart e Flutter."
 ---
 
@@ -53,7 +53,7 @@ subtitle: "Client SMB2/3 per Dart e Flutter."
 
 ```yaml
 dependencies:
-  dart_smb2: ^0.5.2
+  dart_smb2: ^0.5.3
 ```
 
 La build scarica il binario di libsmb2 per ogni target e ne verifica lo SHA-256, quindi la prima build richiede l'accesso alla rete.

@@ -1,5 +1,5 @@
 ---
-source: 03478866d40c
+source: 23d1fc5c416d
 subtitle: "Motore audio per Flutter."
 ---
 
@@ -49,7 +49,7 @@ Il pacchetto è un player audio per le app Flutter che riproducono una libreria 
 
 ```yaml
 dependencies:
-  mpv_audio_kit: ^0.8.1
+  mpv_audio_kit: ^0.8.2
 ```
 
 La build scarica il binario di libmpv per ogni target nativo e ne verifica lo SHA-256, quindi la prima build richiede l'accesso alla rete. Sul web il modulo è incluso nel pacchetto.
@@ -64,7 +64,7 @@ La build scarica il binario di libmpv per ogni target nativo e ne verifica lo SH
 | webOS | 26 | armv7l | 6,2 MB |
 | HarmonyOS | 5.0 (API 12) | arm64-v8a, emulatore x86_64 | 8,6 MB, 9,0 MB sull'emulatore |
 | Windows | 10 | arm64, x86_64 | da 7,8 a 8,1 MB |
-| Linux | glibc 2.31 | aarch64, x86_64 | da 8,7 a 8,9 MB |
+| Linux | glibc 2.31 | aarch64, x86_64 | da 8,7 a 9,0 MB |
 | Web | Chrome 92, Firefox 114, Safari 15.2 | wasm32 | 4,4 MB, 2,1 MB compresso |
 
 Il pacchetto richiede Flutter 3.38.10 o successivo, e Flutter 3.47.4 per la build iOS. Su Linux serve ALSA, e vengono usati PipeWire o PulseAudio quando sono installati.
@@ -224,7 +224,7 @@ Gli smartwatch Wear OS eseguono la build Android. Le regole di Google per le app
 
 ### tvOS
 
-Fai la build con [flutter-tvos](https://fluttertv.dev). Non installa code asset, quindi su tvOS è il `tvos/Package.swift` del plugin a collegare libmpv al posto del build hook: Swift Package Manager scarica `libmpv_tvos.xcframework.zip` dalla release e ne verifica il checksum.
+Fai la build con [flutter-tvos](https://fluttertv.dev). Su tvOS è il `tvos/Package.swift` del plugin a collegare libmpv al posto del build hook, perché il suo xcframework sceglie la slice del dispositivo o del simulatore: Swift Package Manager scarica `libmpv_tvos.xcframework.zip` dalla release e ne verifica il checksum.
 
 ### Tizen
 

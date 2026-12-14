@@ -1,5 +1,5 @@
 ---
-source: c8f280369420
+source: b7187528ed1b
 subtitle: "Client Jellyfin per Flutter e Dart."
 ---
 
@@ -19,7 +19,7 @@ subtitle: "Client Jellyfin per Flutter e Dart."
 <td valign="middle" width="48"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/package.png" width="32"></td>
 <td valign="middle" width="45%"><b>Dart puro</b><br>nessun plugin nativo e nessuna dipendenza da Flutter. La libreria principale gira anche sul web; solo <code>downloadToFile()</code> in <code>io.dart</code> richiede <code>dart:io</code>.</td>
 <td valign="middle" width="48"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/shield-check.png" width="32"></td>
-<td valign="middle" width="45%"><b>Modelli tipizzati</b><br>ogni risposta è un oggetto Dart tipizzato con una mappa <code>raw</code>, e tipi di elemento, campi, chiavi di ordinamento e filtri sono <a href="https://pub.dev/documentation/dart_jellyfin/latest/topics/Library-topic.html">valori tipizzati</a>.</td>
+<td valign="middle" width="45%"><b>Modelli tipizzati</b><br>ogni risposta è un oggetto Dart tipizzato, con una mappa <code>raw</code> su richiesta, e tipi di elemento, campi, chiavi di ordinamento e filtri sono <a href="https://pub.dev/documentation/dart_jellyfin/latest/topics/Library-topic.html">valori tipizzati</a>.</td>
 </tr>
 <tr>
 <td valign="middle"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/key-round.png" width="32"></td>
@@ -65,7 +65,7 @@ subtitle: "Client Jellyfin per Flutter e Dart."
 
 ```yaml
 dependencies:
-  dart_jellyfin: ^0.4.3
+  dart_jellyfin: ^0.5.0
 ```
 
 Il pacchetto richiede Dart 3.10 o successivo e un server Jellyfin dalla 12.0 in poi.
