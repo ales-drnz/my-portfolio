@@ -18,7 +18,7 @@ export const UI = {
   en: {
     locale: 'en-GB',
     description:
-      'Building open source tools and apps. M.Sc. Telecommunications Engineering student at Sapienza University of Rome.',
+      'Open source libraries for every platform. M.Sc. Telecommunications Engineering student at Sapienza University of Rome.',
     skip: 'Skip to content',
     nav: {
       work: 'Work',
@@ -39,7 +39,7 @@ export const UI = {
     home: {
       who: 'ales-drnz',
       // the words in <em> take the accent colour
-      headline: 'Building open source <em>tools and apps.</em>',
+      headline: '<em>Open source</em> libraries for every platform.',
       sub: 'Electronics and Telecommunication Engineering at Sapienza University of Rome.',
       stats: {
         downloads: 'pub.dev downloads',
@@ -151,7 +151,7 @@ export const UI = {
   it: {
     locale: 'it-IT',
     description:
-      'Creo strumenti e app open source. Studente magistrale in Ingegneria delle Telecomunicazioni alla Sapienza Università di Roma.',
+      'Librerie open source per ogni piattaforma. Studente magistrale in Ingegneria delle Telecomunicazioni alla Sapienza Università di Roma.',
     skip: 'Vai al contenuto',
     nav: {
       work: 'Progetti',
@@ -171,7 +171,7 @@ export const UI = {
 
     home: {
       who: 'ales-drnz',
-      headline: 'Creo strumenti e app <em>open source.</em>',
+      headline: 'Librerie <em>open source</em> per ogni piattaforma.',
       sub: 'Ingegneria Elettronica e delle Telecomunicazioni alla Sapienza Università di Roma.',
       stats: {
         downloads: 'download su pub.dev',
