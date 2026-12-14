@@ -12,7 +12,9 @@ rebuilds and deploys it to GitHub Pages on every push and once a night.
 - `src/lib/readme.ts` — each project page is the repo's own README, fetched at build time like pub.dev does, with its topics
 - `src/content/readme-it/*.md` — the Italian READMEs; `source` names the README version they were made from, and an outdated one falls back to English with a build warning
 - `src/lib/data.ts` — build-time GitHub / pub.dev fetching, memoized and failure-tolerant
-- `src/lib/site.ts` — name, socials, skills
+- `src/lib/site.ts` — name, socials, education, languages
+- `src/lib/islands.ts` — each featured package with its reference app and the other projects that use it
+- `src/lib/showcase.ts` — screenshots of my own projects for the home bands and the lightbox
 - `src/components/` — UI components (Astro only, no client-side framework)
 - `src/styles/global.css` — design tokens (light/dark) and prose styles
 - `public/media/` — demo clips as animated AVIF (the READMEs' GIFs at a fifth of the size)
@@ -22,7 +24,7 @@ rebuilds and deploys it to GitHub Pages on every push and once a night.
 1. Put images in `src/assets/projects/<slug>/` (clips go in `public/media/<slug>/`).
 2. Create `src/content/projects/<slug>.mdx`, following an existing one; its `repo` gives the page its README.
 3. Translate the README into `src/content/readme-it/<slug>.md` (the build prints the hash to put in `source`).
-4. Set `featured: true` to show it as a large card on the home page.
+4. List its screens in `src/lib/showcase.ts` to show them on the home page.
 
 ## Development
 

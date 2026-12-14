@@ -53,11 +53,6 @@ export interface Repo {
   pushed_at: string;
 }
 
-export interface GithubUser {
-  followers: number;
-  public_repos: number;
-}
-
 export const getRepos = () =>
   memo('repos', async () => {
     const repos = await getJson<Repo[]>(`${GH}/users/${SITE.handle}/repos?per_page=100&sort=pushed`, {
@@ -65,9 +60,6 @@ export const getRepos = () =>
     });
     return repos ?? [];
   });
-
-export const getUser = () =>
-  memo('user', () => getJson<GithubUser>(`${GH}/users/${SITE.handle}`, { headers: ghHeaders }));
 
 export async function getRepo(name: string): Promise<Repo | undefined> {
   return (await getRepos()).find((r) => r.name === name);

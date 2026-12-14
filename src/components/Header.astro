@@ -187,7 +187,7 @@ const nav = [
         menu.hidden = !on;
         btn.setAttribute('aria-expanded', String(on));
       };
-      btn.addEventListener('click', () => open(menu.hidden), { signal });
+      btn.addEventListener('click', () => open(menu.hidden !== false), { signal });
       menu.addEventListener('click', (e) => (e.target as Element).closest('a') && open(false), { signal });
       document.addEventListener('keydown', (e) => e.key === 'Escape' && !menu.hidden && (open(false), btn.focus()), { signal });
       document.addEventListener('click', (e) => !menu.hidden && !header.contains(e.target as Node) && open(false), { signal });

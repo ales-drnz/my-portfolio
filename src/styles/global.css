@@ -440,18 +440,6 @@ a {
   line-height: 1.35;
   color: var(--c-muted);
 }
-.link-accent {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--c-accent);
-  font-weight: 500;
-}
-.link-accent:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 /* floating screenshots: absolutely placed in a box of fixed proportions, no frame around them */
 .comp {
   position: relative;

@@ -61,7 +61,6 @@ export const UI = {
       viewScreens: (n: number) => `View ${n} screens`,
       openScreens: (name: string) => `Open ${name} screenshots`,
       more: 'More libraries and tools',
-      pushed: (ago: string) => `pushed ${ago}`,
       alsoOnGitHub: 'Also on GitHub',
       chart: {
         weekly: 'Weekly downloads',
@@ -194,7 +193,6 @@ export const UI = {
       viewScreens: (n: number) => `Guarda ${n} schermate`,
       openScreens: (name: string) => `Apri gli screenshot di ${name}`,
       more: 'Altre librerie e strumenti',
-      pushed: (ago: string) => `aggiornato ${ago}`,
       alsoOnGitHub: 'Anche su GitHub',
       chart: {
         weekly: 'Download a settimana',

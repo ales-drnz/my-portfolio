@@ -180,6 +180,8 @@ export const ISLANDS: Record<string, Island> = {
       chip('Jonlekern/lafleurmusic-mobile', 1),
       chip('TheVolecitor/BeatBoss', 174),
       chip('luciferee6ih/nova-player', 9),
+      chip('augztn/PocketLink', 0),
+      chip('LnyOtoya/laetibeat', 0),
       chip('midi-HL/myune_music_android_tv', 2),
       chip('EricDerre/SoundMix', 1),
       chip('FTSFrosTy/Starloom', 0),

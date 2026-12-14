@@ -109,7 +109,6 @@ export interface GalleryApp {
   kind: 'phone' | 'desk' | 'wide';
   framed: boolean;
   shots: { src: ImageMetadata; alt: string }[];
-  /** where its screens start in the lightbox set */
   /** the lightbox set holding this app's screenshots, and only them */
   lbSet: string;
 }
