@@ -1,5 +1,5 @@
 ---
-source: 7d2e1d6ada64
+source: c88bacba08a3
 subtitle: "Player audio multipiattaforma basato su mpv_audio_kit."
 ---
 
@@ -108,7 +108,7 @@ Una tabella di cosa verrà riprodotto, raggruppata per provenienza, con il forma
 
 Una catena del segnale da modificare mentre la musica suona: un filo di riquadri in tempo reale, ognuno con i suoi misuratori, e un pannello per lo stadio selezionato.
 
-- Editor rapidi per equalizzatore a 18 bande, compressore, bassi, alti, sub boost, ampiezza stereo, crossfeed, chiarezza e loudness; oltre a questi, l'intero catalogo lavfi e stadi lavfi grezzi, da un browser con ricerca, categorie e cosa fa ogni filtro.
+- Editor rapidi per equalizzatore a 18 bande, compressore, bassi, alti, sub boost, ampiezza stereo, crossfeed, chiarezza e loudness; oltre a questi, l'intero catalogo lavfi, la convoluzione con una risposta all'impulso inclusa o tua, le cuffie che collocano altoparlanti stereo, 5.1 o 7.1 attorno alla tua testa, e stadi lavfi grezzi, da un browser con ricerca, categorie e cosa fa ogni filtro.
 - Un nodo dell'EQ da trascinare sullo spettro in tempo reale, la curva di trasferimento del compressore, preset e A/B.
 - Ogni modifica si annulla e si ripete (Ctrl+Z, Ctrl+Maiusc+Z). Le catene si salvano per nome; un bypass globale confronta la catena attiva e disattivata.
 

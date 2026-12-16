@@ -1,5 +1,5 @@
 ---
-source: 36118ac08441
+source: 3caa2442d57d
 subtitle: "Client SMB2/3 per Dart e Flutter."
 ---
 
@@ -17,7 +17,7 @@ subtitle: "Client SMB2/3 per Dart e Flutter."
 <table>
 <tr>
 <td valign="middle" width="48"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/package.png" width="32"></td>
-<td valign="middle" width="45%"><b>Dart puro</b><br>nessun plugin Flutter: un build hook include libsmb2 per Android, iOS, Linux, macOS e Windows, verificata rispetto a SHA-256 fissati.</td>
+<td valign="middle" width="45%"><b>Dart puro</b><br>nessun plugin Flutter: un build hook include libsmb2 per Android, iOS, Linux, macOS, Windows, HarmonyOS, Tizen e tvOS, verificata rispetto a SHA-256 fissati.</td>
 <td valign="middle" width="48"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/layers.png" width="32"></td>
 <td valign="middle" width="45%"><b>Worker isolate</b><br><a href="https://pub.dev/documentation/dart_smb2/latest/topics/Connection-topic.html"><code>Smb2Pool</code></a> tiene una connessione per ogni isolate e invia ogni chiamata a quello meno occupato; l'isolate della UI non resta mai in attesa della rete.</td>
 </tr>
@@ -53,7 +53,7 @@ subtitle: "Client SMB2/3 per Dart e Flutter."
 
 ```yaml
 dependencies:
-  dart_smb2: ^0.5.3
+  dart_smb2: ^0.6.0
 ```
 
 La build scarica il binario di libsmb2 per ogni target e ne verifica lo SHA-256, quindi la prima build richiede l'accesso alla rete.
@@ -65,10 +65,26 @@ La build scarica il binario di libsmb2 per ogni target e ne verifica lo SHA-256,
 | macOS | 10.15 | arm64, x86_64 | 1,3; 2,3 MB |
 | Windows | 10 | arm64, x86_64 | 1,7; 2,9 MB |
 | Linux | glibc 2.31 (Ubuntu 20.04, Debian 11) | aarch64, x86_64 | 2,6; 3,5 MB |
+| tvOS | 13.0 | arm64, simulatore arm64 e x86_64 | 1,3; 2,3 MB |
+| Tizen | 6.0 (TV dal 2021) | armv7l, emulatore x86_64 | 1,3; 3,3 MB |
+| HarmonyOS | API 12 (HarmonyOS 5.0), OpenHarmony | arm64-v8a, x86_64 | 2,0; 3,0 MB |
 
 Ogni libreria include la libcrypto di OpenSSL, collegata per la crittografia SMB3 con AES-GCM: è la parte principale della sua dimensione.
 
-Il pacchetto richiede Dart 3.10 o successivo, e Flutter 3.47 o successivo in un'app Flutter. È un normale pacchetto Dart: lo possono usare anche tool a riga di comando e server.
+Il pacchetto richiede Dart 3.10 o successivo, e Flutter 3.47 o successivo in un'app Flutter (Flutter-OH dalla 3.41.9, vedi sotto). È un normale pacchetto Dart: lo possono usare anche tool a riga di comando e server.
+
+HarmonyOS, Tizen e tvOS si compilano con fork di Flutter, le cui build eseguono lo stesso hook:
+
+- **HarmonyOS** e OpenHarmony: [Flutter-OH](https://gitcode.com/CPF-Flutter/flutter_flutter) 3.41.9 o successivo. L'hook riconosce la build dal compilatore dell'SDK di OpenHarmony; imposta `ohos: true` se il tuo si trova altrove, cosa che dà anche alla build desktop Linux dell'app la libreria di HarmonyOS.
+- **Tizen**: [flutter-tizen](https://github.com/flutter-tizen/flutter-tizen). Una build arm è per le TV; la build x64 per l'emulatore TV richiede lo user define `tizen: true`, che dà anche alla build desktop Linux dell'app la libreria di Tizen. Una build Linux arm a 32 bit riceve la libreria di Tizen di default, quindi un tool per un Linux diverso da Tizen su quella piattaforma imposta `tizen: false`.
+- **tvOS**: [flutter-tvos](https://fluttertv.dev) su Flutter 3.50 o successivo, che esegue i build hook solo dopo `flutter config --enable-dart-data-assets`. L'hook include la slice per Apple TV; imposta `tvos_simulator: true` per il simulatore.
+
+```yaml
+hooks:
+  user_defines:
+    dart_smb2:
+      tizen: true
+```
 
 ### Leggere una condivisione
 
@@ -184,6 +200,35 @@ Aggiungi questo permesso al manifest della tua app:
 
 ```xml
 <uses-permission android:name="android.permission.INTERNET" />
+```
+
+### HarmonyOS
+
+Aggiungi il permesso a `ohos/entry/src/main/module.json5`:
+
+```json5
+"requestPermissions": [
+  { "name": "ohos.permission.INTERNET" }
+]
+```
+
+### Tizen
+
+Aggiungi il privilegio a `tizen/tizen-manifest.xml`:
+
+```xml
+<privileges>
+  <privilege>http://tizen.org/privilege/internet</privilege>
+</privileges>
+```
+
+### iOS e tvOS
+
+Da iOS e tvOS 14 il sistema chiede all'utente il permesso prima che l'app raggiunga un server sulla rete locale. Aggiungi il motivo che mostra a `ios/Runner/Info.plist`, o `tvos/Runner/Info.plist`:
+
+```xml
+<key>NSLocalNetworkUsageDescription</key>
+<string>Reads the files on your network shares.</string>
 ```
 
 ### macOS

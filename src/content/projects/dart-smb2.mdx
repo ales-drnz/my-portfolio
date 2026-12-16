@@ -4,12 +4,12 @@ tagline: SMB2/3 client for Dart and Flutter, built on libsmb2.
 summary: >-
   Lists, reads, streams, downloads, uploads and writes files on Samba, Windows and NAS shares from worker isolates
   that reconnect on their own. A plain Dart package: a build hook bundles libsmb2 7.0 with OpenSSL for Android, iOS,
-  macOS, Windows and Linux, so Flutter apps, command-line tools and servers all use it.
+  macOS, Windows, Linux, HarmonyOS, Tizen and tvOS, so Flutter apps, command-line tools and servers all use it.
 kind: library
 order: 3
 repo: dart_smb2
 package: dart_smb2
-platforms: [Android, iOS, macOS, Windows, Linux]
+platforms: [Android, iOS, macOS, Windows, Linux, HarmonyOS, Tizen, tvOS]
 stack: [Dart, FFI, C, libsmb2, OpenSSL, Go]
 highlights:
   - One connection per worker isolate, each call sent to the least busy one

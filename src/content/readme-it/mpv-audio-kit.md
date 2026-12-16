@@ -1,5 +1,5 @@
 ---
-source: 23d1fc5c416d
+source: 6e7df8689598
 subtitle: "Motore audio per Flutter."
 ---
 
@@ -49,23 +49,23 @@ Il pacchetto è un player audio per le app Flutter che riproducono una libreria 
 
 ```yaml
 dependencies:
-  mpv_audio_kit: ^0.8.2
+  mpv_audio_kit: ^0.8.3
 ```
 
 La build scarica il binario di libmpv per ogni target nativo e ne verifica lo SHA-256, quindi la prima build richiede l'accesso alla rete. Sul web il modulo è incluso nel pacchetto.
 
 | Piattaforma | Minimo | Architetture | Dimensione |
 | :--- | :--- | :--- | :---: |
-| Android | 7.0 (SDK 24) | arm64-v8a, armeabi-v7a, x86_64 | da 8,0 a 8,5 MB per ABI |
-| iOS | 15.0 | arm64, simulatore arm64 e x86_64 | 7,6 MB |
-| macOS | 12.0 | arm64, x86_64 | 15,7 MB universale |
+| Android | 7.0 (SDK 24) | arm64-v8a, armeabi-v7a, x86_64 | da 8,1 a 8,5 MB per ABI |
+| iOS | 15.0 | arm64, simulatore arm64 e x86_64 | 7,7 MB |
+| macOS | 12.0 | arm64, x86_64 | 15,8 MB universale |
 | tvOS | 15.0 | arm64, simulatore arm64 e x86_64 | 7,6 MB |
-| Tizen | 6.0 | armv7l, emulatore x86_64 | 6,4 MB, 9,0 MB sull'emulatore |
+| Tizen | 6.0 | armv7l, emulatore x86_64 | 6,4 MB, 9,1 MB sull'emulatore |
 | webOS | 26 | armv7l | 6,2 MB |
-| HarmonyOS | 5.0 (API 12) | arm64-v8a, emulatore x86_64 | 8,6 MB, 9,0 MB sull'emulatore |
+| HarmonyOS | 5.0 (API 12) | arm64-v8a, emulatore x86_64 | 8,7 MB, 9,1 MB sull'emulatore |
 | Windows | 10 | arm64, x86_64 | da 7,8 a 8,1 MB |
-| Linux | glibc 2.31 | aarch64, x86_64 | da 8,7 a 9,0 MB |
-| Web | Chrome 92, Firefox 114, Safari 15.2 | wasm32 | 4,4 MB, 2,1 MB compresso |
+| Linux | glibc 2.31 | aarch64, x86_64 | da 8,8 a 9,0 MB |
+| Web | Chrome 92, Firefox 114, Safari 15.2 | wasm32 | 4,5 MB, 2,1 MB compresso |
 
 Il pacchetto richiede Flutter 3.38.10 o successivo, e Flutter 3.47.4 per la build iOS. Su Linux serve ALSA, e vengono usati PipeWire o PulseAudio quando sono installati.
 

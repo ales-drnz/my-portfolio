@@ -6,7 +6,7 @@
    "built with" gallery, apart from my own work).
 
    The "used by" lists come from a search of GitHub on
-   2026-12-13 (repos, READMEs, forks, dependents pages and
+   2026-12-13, redone on 2026-12-16 (repos, READMEs, forks, dependents pages and
    issues, plus other forges; then the pubspec, vendored copy
    or git dependency of each repo checked by hand). Re-uploads
    and rebrands of Mornye, forks of the listed apps and second
@@ -181,7 +181,16 @@ export const ISLANDS: Record<string, Island> = {
         shots: shots('lafleur', 'LAFLEURMUSIC', ['library', 'library', 'libreria'], ['album', 'album'], ['player', 'player'], ['offline', 'music kept on the phone', 'musica salvata sul telefono']),
         note: note('iPod-style player for Android and iPhone that plays your Subsonic, Jellyfin or Plex server.', 'Player in stile iPod per Android e iPhone che riproduce il tuo server Subsonic, Jellyfin o Plex.'),
       },
+      {
+        repo: 'jpangestu/nordplayer',
+        stars: 15,
+        name: 'Nordplayer',
+        shots: shots('nordplayer', 'Nordplayer', ['library', 'library', 'libreria'], ['tracks', 'tracks with the queue', 'brani con la coda'], ['album', 'album'], ['theme', 'theme settings', 'impostazioni del tema']),
+        note: note('Desktop music player for Windows and Linux, built around customisation and theming.', 'Player musicale desktop per Windows e Linux, pensato per la personalizzazione e i temi.'),
+      },
       chip('yhsj0919/MixMusic', 9),
+      chip('Cedarflake/Cedarflake-Shizuku', 0),
+      chip('prit-007/Spindle', 0),
       chip('MatheusWDB/music-wave-player', 2),
       chip('TechPsychotic/harp', 1),
       chip('ashford232/maxtune-player', 1),
@@ -190,7 +199,7 @@ export const ISLANDS: Record<string, Island> = {
       chip('Alizesa/Motif-Music', 1),
       chip('neckbeard-io/flax', 1),
       chip('augztn/PocketLink', 0),
-      chip('LnyOtoya/laetibeat_ref', 1),
+      chip('LnyOtoya/laetibeat', 1),
       chip('midi-HL/myune_music_android_tv', 2),
       chip('EricDerre/SoundMix', 1),
       chip('FTSFrosTy/Starloom', 0),
@@ -350,6 +359,10 @@ export const ISLANDS: Record<string, Island> = {
       chip('zzedbot/home-ktv', 0),
       chip('phyluke/FileSpace', 0),
       chip('Furry-wucheng/resource-viewer-flutter', 0),
+      chip('vhoda/nazrin', 0),
+      chip('Infernal-Insights/ManaReader', 0),
+      chip('jam7/image-viewer', 0),
+      chip('TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt', 0),
     ],
   },
 };
