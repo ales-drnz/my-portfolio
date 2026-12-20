@@ -6,7 +6,7 @@
    "built with" gallery, apart from my own work).
 
    The "used by" lists come from a search of GitHub on
-   2026-12-13, redone on 2026-12-16 (repos, READMEs, forks, dependents pages and
+   2026-12-13, redone on 2026-12-16 and 2026-12-20 (repos, READMEs, forks, dependents pages and
    issues, plus other forges; then the pubspec, vendored copy
    or git dependency of each repo checked by hand). Re-uploads
    and rebrands of Mornye, forks of the listed apps and second
@@ -191,6 +191,7 @@ export const ISLANDS: Record<string, Island> = {
       chip('yhsj0919/MixMusic', 9),
       chip('Cedarflake/Cedarflake-Shizuku', 0),
       chip('prit-007/Spindle', 0),
+      chip('uigleki/nazuna', 0),
       chip('MatheusWDB/music-wave-player', 2),
       chip('TechPsychotic/harp', 1),
       chip('ashford232/maxtune-player', 1),
