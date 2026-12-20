@@ -157,6 +157,16 @@ const ogImage = new URL(image, Astro.site).href;
         reveal?.disconnect();
         if (reduced.matches) return;
         const items = [...document.querySelectorAll<HTMLElement>(REVEAL)];
+        // where the browser can tie an animation to scrolling, each block fades and rises with the page itself:
+        // no line it has to cross, nothing hidden below one; the CSS does the rest
+        if (CSS.supports('animation-timeline: view()')) {
+          for (const el of items) {
+            el.dataset.rv = '';
+            el.dataset.rvIn = 'scroll';
+          }
+          document.documentElement.classList.add('reveal');
+          return;
+        }
         reveal = new IntersectionObserver(
           (entries) => {
             // the stagger counts only the blocks entering together, per container

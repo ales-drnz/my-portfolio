@@ -31,9 +31,9 @@
   --c-disc: #ffffff;
   /* the mark, from the brand kit */
   --c-mark: #3e7a0e;
-  /* floating screenshots: a long soft shadow and a hairline ring */
+  /* floating screenshots: a long soft shadow, no outline (the ring is kept empty for the rules that add it) */
   --c-shadow: 0 46px 80px -38px rgb(17 19 24 / 0.42), 0 16px 30px -16px rgb(17 19 24 / 0.25);
-  --c-ring: 0 0 0 1px rgb(17 19 24 / 0.07);
+  --c-ring: 0 0 #0000;
   color-scheme: light;
 }
 
@@ -57,7 +57,7 @@
   --c-disc: #22252b;
   --c-mark: #c6f432;
   --c-shadow: 0 50px 90px -40px rgb(0 0 0 / 0.85), 0 18px 36px -18px rgb(0 0 0 / 0.6);
-  --c-ring: 0 0 0 1px rgb(255 255 255 / 0.07);
+  --c-ring: 0 0 #0000;
   color-scheme: dark;
 }
 
@@ -170,8 +170,8 @@
   color: color-mix(in oklab, var(--brand) 72%, white);
 }
 
-/* hover for interactive cards: a fixed accent border, no movement. It sits in a pseudo-element above
-   the content so inner tiles can't cover it. */
+/* hover for interactive cards: a faint wash of the ink over the card, no outline and no movement. It sits
+   in a pseudo-element above the content so inner tiles can't cover it; keyboard focus keeps its outline. */
 .hover-card {
   position: relative;
 }
@@ -182,7 +182,7 @@
   z-index: 3;
   border-radius: inherit;
   pointer-events: none;
-  box-shadow: inset 0 0 0 1px var(--c-accent);
+  background: color-mix(in oklab, var(--c-fg) 6%, transparent);
   opacity: 0;
   transition: opacity var(--dur-1) var(--ease-out);
 }
@@ -254,6 +254,23 @@ html.reveal [data-rv]:not([data-rv-in]) {
 html.reveal [data-rv][data-rv-in="anim"] {
   animation: rv-in var(--dur-3) var(--ease-out) backwards;
   animation-delay: var(--rv-delay, 0ms);
+}
+/* tied to scrolling: the block fades and rises over its first 160px inside the viewport, back again when
+   scrolled away up; never a hidden band at the bottom of the screen */
+html.reveal [data-rv][data-rv-in="scroll"] {
+  animation: rv-scroll linear both;
+}
+/* the timeline in a rule of its own, after the shorthand (which resets it): the minifier would fold it into
+   the shorthand, and browsers drop a shorthand that carries one */
+html.reveal [data-rv-in="scroll"][data-rv] {
+  animation-timeline: view();
+  animation-range: entry 0px entry 160px;
+}
+@keyframes rv-scroll {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
 }
 @keyframes rv-in {
   from {
@@ -327,12 +344,13 @@ a {
 .btn-primary:hover {
   opacity: 0.9;
 }
+/* filled, not outlined: a wash of the ink that reads on the page and on the surface bands alike */
 .btn-ghost {
   color: var(--c-fg);
-  box-shadow: inset 0 0 0 1px var(--c-border-strong);
+  background: color-mix(in oklab, var(--c-fg) 8%, transparent);
 }
 .btn-ghost:hover {
-  box-shadow: inset 0 0 0 1px var(--c-subtle);
+  background: color-mix(in oklab, var(--c-fg) 13%, transparent);
 }
 
 /* ------------------------------------------------------------
@@ -456,14 +474,14 @@ a {
   box-shadow: var(--c-shadow), var(--c-ring);
   cursor: zoom-in;
 }
-/* like .hover-card: an accent ring fades in over the picture, which itself never moves */
+/* like .hover-card: a faint wash fades in over the picture, which itself never moves */
 .comp .shot::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  box-shadow: inset 0 0 0 1px var(--c-accent);
+  background: color-mix(in oklab, var(--c-fg) 6%, transparent);
   opacity: 0;
   transition: opacity var(--dur-1) var(--ease-out);
 }

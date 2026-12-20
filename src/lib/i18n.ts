@@ -102,7 +102,6 @@ export const UI = {
       other: 'Other',
       row: (name: string, pct: string) => `${name}: ${pct} of the code`,
       size: (size: string) => `${size} of code`,
-      hint: 'Point at a slice for details',
     },
     upstream: {
       title: 'Open source contributions',
@@ -234,7 +233,6 @@ export const UI = {
       other: 'Altro',
       row: (name: string, pct: string) => `${name}: ${pct} del codice`,
       size: (size: string) => `${size} di codice`,
-      hint: 'Scegli una fetta per i dettagli',
     },
     upstream: {
       title: 'Contributi open source',
