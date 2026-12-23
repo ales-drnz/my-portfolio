@@ -35,29 +35,22 @@ const THEME_OF: Record<string, Theme> = {
   'joywareapps/foc-companion': 'other',
 };
 
-/** name and line of the projects without screenshots, from their READMEs and code */
+/** name and line of the projects without screenshots that have an icon, from their READMEs and code; the ones
+    with neither are counted here and shown only on the GitHub list */
 const PLAIN: Record<string, [name: string, en: string, it: string]> = {
   'daniel-hiller/jellymusic': ['JellyMusic', 'Music client for Jellyfin, on desktop, mobile and the web.', 'Client musicale per Jellyfin, su desktop, telefono e web.'],
   'jumpingfox-dev/chameleon': ['Chameleon', 'Jellyfin client whose home page you put together yourself.', 'Client Jellyfin con una home da comporre a piacere.'],
-  'pizi-0/pudding': ['Pudding', 'Jellyfin client.', 'Client per Jellyfin.'],
   'amitrke/relay-player': ['Subnext Player', 'Player for a Plex server, a NAS or local files, on phones and TVs.', 'Player per un server Plex, un NAS o file locali, su telefono e TV.'],
   'yhsj0919/MixMusic': ['MixMusic', 'Music player whose sources are plugins.', 'Player musicale con le sorgenti a plugin.'],
   'lrm-com/Still_New': ['Still', 'Local music player for Windows, Linux and macOS.', 'Player di musica locale per Windows, Linux e macOS.'],
   'd0rj/mumpa': ['Mumpa', 'Local albums and torrent streaming in one library.', 'Album locali e streaming da torrent in una sola libreria.'],
-  'prit-007/Spindle': ['Spindle', 'Local-first player: no accounts, no cloud, no tracking.', 'Player tutto in locale: niente account, cloud o tracciamento.'],
   'uigleki/nazuna': ['nazuna', 'Player with search by pinyin and romaji, lyrics and ReplayGain.', 'Player con ricerca in pinyin e romaji, testi e ReplayGain.'],
   'MatheusWDB/music-wave-player': ['Music Wave', 'Player with ratings, queue, sleep timer and a listening recap.', 'Player con voti, coda, timer e riepilogo degli ascolti.'],
   'TechPsychotic/harp': ['Harp', 'Learns your taste on your own device, with no account.', 'Impara i tuoi gusti sul dispositivo, senza account.'],
-  'liuchuancong/media_core': ['media_core', 'Reusable playback core for Flutter players.', 'Nucleo di riproduzione riusabile per player Flutter.'],
-  'luciferr1212/aestheticy': ['Aestheticy', 'Minimal desktop player for Windows, with synced lyrics.', 'Player minimale per Windows, con testi sincronizzati.'],
-  'Alizesa/Motif-Music': ['Motif', 'Music player for Windows and Android.', 'Player musicale per Windows e Android.'],
   'neckbeard-io/flax': ['flax', 'Hi-fi player for Navidrome and Subsonic, with AutoEQ.', 'Player hi-fi per Navidrome e Subsonic, con AutoEQ.'],
-  'augztn/PocketLink': ['PocketLink', "Your phone's files and media on your other devices.", 'I file e i media del telefono sugli altri tuoi dispositivi.'],
   'LnyOtoya/laetibeat': ['laetibeat', 'Music player for local and online libraries.', 'Player musicale per librerie locali e online.'],
   'midi-HL/myune_music_android_tv': ['StarNote', 'MyuneMusic for Android TV, by remote, keyboard or gamepad.', 'MyuneMusic per Android TV, con telecomando, tastiera o gamepad.'],
-  'EricDerre/SoundMix': ['SoundMix', 'Offline-first player with a studio for musicians.', 'Player offline con uno studio per musicisti.'],
   'FTSFrosTy/Starloom': ['Starloom', 'Player in stop-motion clay, for iPhone and Windows.', 'Player in plastilina stop-motion, per iPhone e Windows.'],
-  'Ls-Arc/playvan': ['Playvan', 'Local music library.', 'Libreria di musica locale.'],
   'Jonlekern/lafleurmusic-desktop': ['LAFLEURMUSIC desktop', 'iPod-style player and library manager for macOS.', 'Player e gestore della libreria in stile iPod per macOS.'],
   '1clxrnce/Reverb': ['Reverb', 'Android player to search, stream and save favourites.', 'Player Android per cercare, ascoltare e salvare i preferiti.'],
   'opaiopaio/Venera-Nas': ['Venera NAS', 'Comic reader that streams from a NAS.', 'Lettore di fumetti direttamente dal NAS.'],
@@ -68,8 +61,6 @@ const PLAIN: Record<string, [name: string, en: string, it: string]> = {
   'victoralvelais/navidrome-hyperstream': ['Hyperstream', 'Navidrome player for iPhone, iPad and Windows.', 'Player Navidrome per iPhone, iPad e Windows.'],
   'Kimcop-kc/PerchPlay': ['PerchPlay', 'Video player with HDR, casting and NAS storage.', 'Player video con HDR, trasmissione e archivi NAS.'],
   'mangNSXying/SelfMusic': ['SelfMusic', 'Self-hosted music service, from folders, SMB or WebDAV.', 'Servizio musicale self-hosted, da cartelle, SMB o WebDAV.'],
-  'TrapEmAll/neonamp': ['NeonAmp', 'Winamp-inspired player with a synthwave visualizer.', 'Player ispirato a Winamp, con visualizer synthwave.'],
-  'katyurua/PlayerXReader': ['PlayerXReader', 'Android player for video, audio and comics on a NAS.', 'Player Android per video, audio e fumetti sul NAS.'],
   'TheBestMKS/RedFileExplorer': ['Red File Explorer', 'File manager with a built-in media editor.', 'File manager con un editor multimediale integrato.'],
   'corlin/HiMusic': ['HiMusic', "Lossless music from the drive on your router.", 'Musica lossless dal disco collegato al router.'],
   'trancore/music-base': ['Music Base', 'Player for local and SMB music, with CD ripping on Windows.', 'Player per musica locale e SMB, con import da CD su Windows.'],
@@ -77,12 +68,9 @@ const PLAIN: Record<string, [name: string, en: string, it: string]> = {
   'IacPc/SambaGo': ['SambaGo', 'SMB client for Android and iOS.', 'Client SMB per Android e iOS.'],
   'viethvq/music_app': ['ViệtHVQ Music', 'Streams music from Google Drive and a NAS.', 'Musica in streaming da Google Drive e dal NAS.'],
   'SMART4SMART-LLC/keepass-mobile': ['KeePass Mobile', 'KeePass on Android, synced over SFTP or a Windows share.', 'KeePass su Android, sincronizzato via SFTP o condivisione Windows.'],
-  'Furry-wucheng/resource-viewer-flutter': ['Resource Viewer', 'Desktop collection of comics, picture sets and PDFs.', 'Raccolta desktop di fumetti, immagini e PDF.'],
   'vhoda/nazrin': ['Nazrin', 'Plays audio over SMB, FTP and SFTP.', 'Riproduce audio via SMB, FTP e SFTP.'],
-  'jam7/image-viewer': ['image-viewer', 'Streams pictures from Pixiv, SMB and the cloud.', 'Immagini in streaming da Pixiv, SMB e cloud.'],
   'MUSH2077/wowgallery-app': ['WowGallery', 'Phone, WebDAV and SMB photos in one gallery.', "Foto del telefono, WebDAV e SMB in un'unica galleria."],
   'NoraMusic/NoraMusic': ['NoraMusic', 'Music app with a self-hosted cloud and shared listening.', 'App musicale con cloud self-hosted e ascolto condiviso.'],
-  'rogerstech/orpheus': ['Orpheus', 'Always-dark video and music player that reads your NAS.', 'Player video e musicale sempre scuro che legge dal NAS.'],
   'TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt': ['MyNas', 'Turns a Xiaomi router with OpenWrt into a NAS.', 'Trasforma un router Xiaomi con OpenWrt in un NAS.'],
 };
 
@@ -91,11 +79,15 @@ const ALSO_ON: Record<string, string[]> = {
   'vhoda/nazrin': ['mpv_audio_kit'],
 };
 
+/** black see-through icons, which would vanish on the dark theme without a white tile behind them */
+const BLACK_ICON = new Set(['midi-HL/myune_music_android_tv', 'PhoPersonalOrg/flutter_application_final_emotiv_logger']);
+
 export interface CatalogueApp {
   repo: string;
   owner: string;
   name: string;
   icon?: ImageMetadata;
+  blackIcon: boolean;
   theme: Theme;
   /** my packages it depends on, the one it is listed under first */
   pkgs: { pkg: string; logo?: ImageMetadata }[];
@@ -121,17 +113,19 @@ export async function getCatalogue(lang: Lang) {
     perPackage.flatMap((p) =>
       p.usedBy.map(async (u) => {
         const plain = PLAIN[u.repo];
-        if (!plain && !u.shots?.length) throw new Error(`no name and line for ${u.repo} in lib/catalogue.ts`);
+        const icon = appIcon(u.repo);
+        if (icon && !plain && !u.shots?.length) throw new Error(`no name and line for ${u.repo} in lib/catalogue.ts`);
         const shots = (u.shots ?? []).map((s) => ({ src: s.src, alt: s.alt[lang] }));
         return {
           repo: u.repo,
           owner: u.repo.split('/')[0],
-          name: u.name ?? plain[0],
-          icon: appIcon(u.repo),
+          name: u.name ?? plain?.[0] ?? u.repo.split('/')[1],
+          icon,
+          blackIcon: BLACK_ICON.has(u.repo),
           theme: THEME_OF[u.repo] ?? 'music',
           pkgs: [p.pkg, ...(ALSO_ON[u.repo] ?? [])].map((pkg) => ({ pkg, logo: perPackage.find((x) => x.pkg === pkg)?.logo })),
           stars: (await getExternalRepo(u.repo))?.stargazers_count ?? u.stars,
-          note: u.note?.[lang] ?? plain[lang === 'it' ? 2 : 1],
+          note: u.note?.[lang] ?? plain?.[lang === 'it' ? 2 : 1] ?? '',
           framed: !!u.framed,
           shots,
           lbSet: `app:${u.repo}`,

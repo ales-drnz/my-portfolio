@@ -31,7 +31,7 @@ const img = (name: string) => {
 
 // app icons, from the projects' own repos, named <owner>__<name>.png
 const icons = import.meta.glob<ImageMetadata>('../assets/used-by-icons/*.png', { eager: true, import: 'default' });
-/** the app's own icon, or undefined (its box then shows the name's first letter) */
+/** the app's own icon, or undefined */
 export const appIcon = (repo: string) => icons[`../assets/used-by-icons/${repo.replace('/', '__')}.png`];
 
 export interface Shot {
@@ -45,7 +45,7 @@ export interface UsedBy {
   /** used when the GitHub API is unreachable at build time */
   stars: number;
   /** with screenshots the project gets a card in its theme's carousel; without, a small box in the last
-      one, with its name and line in catalogue.ts. The first screens are the ones in front. */
+      one if it has an icon, with its name and line in catalogue.ts. The first screens are the ones in front. */
   shots?: Shot[];
   /** the screenshots already include a phone frame, so no bezel is drawn around them */
   framed?: boolean;
