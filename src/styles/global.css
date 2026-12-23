@@ -26,8 +26,6 @@
   --c-ok: #1a7f4b;
   --c-star: #3e7a0e;
   --c-merged: #3e7a0e;
-  /* lime on dark grounds, taken darker on light ones: lime barely shows on white */
-  --c-ramp-4: #3e7a0e;
   --c-disc: #ffffff;
   /* the mark, from the brand kit */
   --c-mark: #3e7a0e;
@@ -54,7 +52,6 @@
   --c-ok: #4ade80;
   --c-star: #c6f432;
   --c-merged: #c6f432;
-  --c-ramp-4: #c6f432;
   --c-disc: #22252b;
   --c-mark: #c6f432;
   /* over the picture under the pointer */
@@ -514,14 +511,6 @@ a {
   object-fit: cover;
 }
 
-/* a star count: the filled star sits on the text's baseline */
-.star-n {
-  white-space: nowrap;
-}
-.star-n .symbol {
-  display: inline-block;
-  vertical-align: -0.15em;
-}
 
 /* a repo's facts in a row: language, stars, forks, each led by its icon and set apart by space, never by a dot */
 .repo-meta {

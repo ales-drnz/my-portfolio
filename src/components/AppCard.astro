@@ -1,0 +1,267 @@
+---
+/* An app by someone else as a card of its carousel: every screen of it whole, at one height shared by the
+   whole carousel, so each card is as wide as its screens ask; then icon, name, stars, repository and line.
+   Portrait screens stand side by side; landscape ones make one overlapping stack that climbs to the right.
+   On a phone a card shows two portrait screens, or two landscape ones stacked; the rest open with a tap. */
+import { Image } from 'astro:assets';
+import PkgTag from './PkgTag.astro';
+import Symbol from './Symbol.astro';
+import type { CatalogueApp } from '../lib/catalogue';
+import { t, type Lang } from '../lib/i18n';
+
+interface Props {
+  app: CatalogueApp;
+  lang: Lang;
+}
+const { app: a, lang } = Astro.props;
+const all = a.shots.map((s, i) => ({ ...s, i, r: s.src.width / s.src.height }));
+const tall = all.filter((s) => s.r < 1);
+const wide = all.filter((s) => s.r >= 1);
+/* the stack, in units of the shared height: the first picture in front at the bottom left, each one behind it
+   higher up and showing a third of its width past the one before */
+const SHOW = 0.34;
+const scale = [1, 1, 0.88, 0.82, 0.78][wide.length] ?? 0.74;
+let right = 0;
+const stack = wide.map((s, k) => {
+  const w = s.r * scale;
+  right = k ? Math.max(right + SHOW * w, w) : w;
+  return { ...s, w, left: right - w, top: wide.length > 1 ? ((1 - scale) * (wide.length - 1 - k)) / (wide.length - 1) : 0, z: wide.length - k };
+});
+const stackFirst = all[0].r >= 1;
+// width = height * d + b gaps
+const d = tall.reduce((n, s) => n + s.r, 0) + right;
+const b = tall.length + (wide.length ? 1 : 0) - 1;
+const vars = `--d:${d.toFixed(4)};--b:${b}`;
+const onPhone = new Set((tall.length ? tall : wide).slice(0, 2).map((s) => s.i));
+const cls = (s: (typeof all)[number]) => ['ac-shot', s.r < 1 && 'is-tall', !onPhone.has(s.i) && 'not-phone', onPhone.size === 1 && 'is-one'];
+---
+
+<article class:list={['ac', a.framed && 'is-framed']} style={vars}>
+  <div class:list={['ac-shots', stackFirst && 'stack-first']}>
+    {tall.map((s) => (
+      <button type="button" class:list={cls(s)} style={`--r:${s.r.toFixed(4)}`} data-lb={a.lbSet} data-lb-at={s.i} aria-label={s.alt}>
+        <Image src={s.src} alt="" widths={[280, 420, 840]} sizes="(min-width: 768px) 280px, 44vw" loading="lazy" draggable="false" />
+      </button>
+    ))}
+    {stack.length > 0 && (
+      <div class="ac-stack" style={`--w:${right.toFixed(4)}`}>
+        {stack.map((s) => (
+          <button type="button" class:list={cls(s)} style={`--r:${s.r.toFixed(4)};--sw:${s.w.toFixed(4)};--sl:${s.left.toFixed(4)};--st:${s.top.toFixed(4)};--sz:${s.z}`} data-lb={a.lbSet} data-lb-at={s.i} aria-label={s.alt}>
+            <Image src={s.src} alt="" widths={[480, 800, 1200, 1600]} sizes="(min-width: 768px) 640px, 86vw" loading="lazy" draggable="false" />
+          </button>
+        ))}
+      </div>
+    )}
+  </div>
+  <div class="ac-copy">
+    {a.icon && <Image src={a.icon} alt="" width={44} height={44} densities={[1, 2, 3]} loading="lazy" class="ac-icon" />}
+    <div class="ac-id">
+      <h4 class="ac-name">{a.name} <span class="ac-stars"><Symbol name="star" fill size={16} /> {a.stars.toLocaleString(t(lang).locale)}</span></h4>
+      <p class="ac-from">{a.pkgs.map((p) => <PkgTag {...p} />)} <a class="ac-repo" href={`https://github.com/${a.repo}`} target="_blank" rel="noopener"><span>{a.owner}<i>{a.repo.slice(a.owner.length)}</i></span> <Symbol name="arrow_outward" size={14} /></a></p>
+    </div>
+    <p class="ac-note">{a.note}</p>
+  </div>
+</article>
+
+<style is:global>
+  .ac {
+    --g: 12px;
+    --p: 18px;
+    /* the carousel's shared height, less only for a card that would not fit the window's width */
+    --h: min(var(--row-h), calc((min(100vw, 84rem) - 2 * var(--pad-x) - 2 * var(--p) - 72px - var(--b) * var(--g)) / var(--d)));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+    min-width: 360px;
+    padding: var(--p);
+    border-radius: var(--r-box);
+    background: var(--c-surface);
+  }
+  .ac-shots {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--g);
+    height: var(--h);
+    width: calc(var(--h) * var(--d) + var(--b) * var(--g));
+    /* shorter pictures sit in the middle of the shared height, so the names line up */
+    margin: calc((var(--row-h) - var(--h)) / 2) auto;
+  }
+  .ac-shot {
+    position: relative;
+    flex: none;
+    display: block;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    aspect-ratio: var(--r);
+    border-radius: var(--r-shot);
+    background: var(--c-surface-2);
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .ac-shot img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ac-shot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--shade);
+    opacity: 0;
+    transition: opacity var(--dur-1) var(--ease-out);
+  }
+  .ac-shot:hover::after {
+    opacity: 1;
+  }
+  .ac-shot:focus-visible {
+    outline: 3px solid var(--c-accent);
+    outline-offset: 2px;
+  }
+  .is-framed .ac-shot {
+    border-radius: 0;
+    background: none;
+  }
+  .is-framed .ac-shot::after {
+    display: none;
+  }
+  .ac-stack {
+    position: relative;
+    flex: none;
+    width: calc(var(--h) * var(--w));
+    height: 100%;
+  }
+  .stack-first .ac-stack {
+    order: -1;
+  }
+  /* the words never widen a card: they take the width its screens set */
+  .ac-copy {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0 14px;
+    width: 0;
+    min-width: 100%;
+  }
+  .ac-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: var(--c-surface-2);
+  }
+  .ac-id {
+    min-width: 0;
+  }
+  .ac-name {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .ac-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 15px;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .ac-stars svg {
+    color: var(--c-star);
+  }
+  .ac-from {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    margin: 5px 0 0;
+    font: 12px var(--font-mono);
+  }
+  .ac-repo {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 4px;
+    color: var(--c-subtle);
+  }
+  .ac-repo span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ac-repo i {
+    font-style: normal;
+  }
+  .ac-repo:hover {
+    color: var(--c-accent);
+  }
+  .ac-note {
+    grid-column: 1 / -1;
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--c-muted);
+    text-wrap: pretty;
+  }
+  @media (min-width: 768px) {
+    .ac-stack .ac-shot {
+      position: absolute;
+      left: calc(var(--h) * var(--sl));
+      top: calc(var(--h) * var(--st));
+      z-index: var(--sz);
+      width: calc(var(--h) * var(--sw));
+      height: auto;
+    }
+    .ac-stack .ac-shot:not(:last-child) {
+      box-shadow: var(--lift);
+    }
+  }
+  @media (max-width: 767px) {
+    .ac {
+      --g: 10px;
+      --p: 14px;
+      width: calc(100vw - 2 * var(--pad-x) - 20px);
+      min-width: 0;
+    }
+    .ac-shots {
+      width: 100%;
+      height: auto;
+      flex-wrap: wrap;
+      margin: auto;
+      align-items: center;
+    }
+    .ac-stack {
+      display: contents;
+    }
+    .ac-shot.not-phone {
+      display: none;
+    }
+    .ac-shot {
+      width: 100%;
+      height: auto;
+    }
+    .ac-shot.is-tall {
+      width: calc(50% - var(--g) / 2);
+    }
+    .ac-shot.is-tall.is-one {
+      width: 62%;
+    }
+    /* beside the library there is room for the author only */
+    .ac-repo i {
+      display: none;
+    }
+    .ac-name {
+      font-size: 19px;
+    }
+  }
+</style>

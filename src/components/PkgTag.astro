@@ -1,0 +1,38 @@
+---
+/* Which of my libraries an app is built on: the library's own logo and name, on a tint of the logos' blue. */
+import { Image } from 'astro:assets';
+
+interface Props {
+  pkg: string;
+  logo?: ImageMetadata;
+}
+const { pkg, logo } = Astro.props;
+---
+
+<span class="pkg-tag">{logo && <Image src={logo} alt="" width={15} height={15} densities={[1, 2, 3]} loading="lazy" />}{pkg}</span>
+
+<style is:global>
+  .pkg-tag {
+    --blue: #02589b;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    height: 19px;
+    padding: 0 7px 0 2px;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--blue) 8%, var(--c-surface));
+    font: 500 10.5px/1 var(--font-mono);
+    color: var(--blue);
+    white-space: nowrap;
+  }
+  [data-theme='dark'] .pkg-tag {
+    background: color-mix(in oklab, var(--blue) 28%, var(--c-surface));
+    color: #b5dafa;
+  }
+  .pkg-tag img {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+  }
+</style>

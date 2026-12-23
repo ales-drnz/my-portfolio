@@ -1,10 +1,9 @@
 ---
 /* The home page as a run of full-bleed bands: the hero, my flagship libraries and their reference app, a calm
-   part with the rest of my work, other developers' apps in their own band, headed "Not my apps", then
+   part with the rest of my work, other developers' apps in their own band, then
    education, activity, upstream contributions and contact. Numbers are fetched at build time. */
 import { MARK } from '../lib/brand';
 import { Image, getImage } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
 import Base from '../layouts/Base.astro';
 import Symbol from './Symbol.astro';
 import RepoMeta from './RepoMeta.astro';
@@ -13,7 +12,7 @@ import BrandIcon from './BrandIcon.astro';
 import Mark from './Mark.astro';
 import LibraryBand from './LibraryBand.astro';
 import LibraryDuo from './LibraryDuo.astro';
-import AppGallery from './AppGallery.astro';
+import AppRows from './AppRows.astro';
 import Lightbox from './Lightbox.astro';
 import ContributionGraph from './ContributionGraph.astro';
 import CodeLanguages from './CodeLanguages.astro';
@@ -23,8 +22,9 @@ import Languages from './Languages.astro';
 import { SITE, SOCIALS, education, languages } from '../lib/site';
 const discord = SOCIALS.find((s) => s.id === 'discord')!;
 import { getProjects } from '../lib/projects';
-import { ISLANDS, OTHER_USED_BY, USED_BY_LIST, appIcon, islandMembers } from '../lib/islands';
-import { OWN_SHOTS, type GalleryApp, type LightboxShot } from '../lib/showcase';
+import { ISLANDS, USED_BY_LIST, islandMembers } from '../lib/islands';
+import { big, getCatalogue, lightboxSets } from '../lib/catalogue';
+import { OWN_SHOTS, type LightboxShot } from '../lib/showcase';
 import { t, localePath, type Lang } from '../lib/i18n';
 import {
   getRepos,
@@ -35,7 +35,6 @@ import {
   getUpstreamPRs,
   getResolvedIssues,
   getCodeLanguages,
-  getExternalRepo,
   compact,
 } from '../lib/data';
 
@@ -133,68 +132,12 @@ const studioPosterSrc = studio?.data.coverPoster ?? studio?.data.cover;
 const studioPoster = studioPosterSrc ? await getImage({ src: studioPosterSrc, width: 1400, format: 'webp' }) : null;
 
 /* ---------- other developers' apps ---------- */
-const perPackage = [
-  ...Object.entries(ISLANDS).map(([id, island]) => ({ pkg: byId(id)?.data.package ?? id, usedBy: island.usedBy })),
-  ...OTHER_USED_BY,
-];
-const deps = perPackage.flatMap((p) => p.usedBy.map((u) => ({ ...u, pkg: p.pkg })));
-const live = await Promise.all(deps.map((d) => getExternalRepo(d.repo)));
-const withStars = deps.map((d, i) => ({ ...d, live: live[i]?.stargazers_count ?? d.stars }));
-// screenshots: a card in the gallery; the app's own icon: a tile in the grid under it; neither: only counted, per package
-const inGallery = withStars.filter((d) => d.shots?.length).sort((a, b) => b.live - a.live);
-const others = withStars
-  .filter((d) => !d.shots?.length && appIcon(d.repo))
-  .sort((a, b) => b.live - a.live || a.repo.localeCompare(b.repo));
-const unlisted = perPackage
-  .map((p) => ({ pkg: p.pkg, count: withStars.filter((d) => d.pkg === p.pkg && !d.shots?.length && !appIcon(d.repo)).length }))
-  .filter((p) => p.count > 0);
-const totalApps = deps.length;
-const starsBetween = withStars.reduce((s, d) => s + d.live, 0);
-const unlistedCount = unlisted.reduce((s, p) => s + p.count, 0);
-// each package's own logo on its figure, from its case study
-const logoOf = (pkg: string) => projects.find((p) => p.data.package === pkg)?.data.logo;
+const { apps, perPackage } = await getCatalogue(lang);
+const totalApps = apps.length;
+const starsBetween = apps.reduce((n, a) => n + a.stars, 0);
 
-const kindOf = (src: ImageMetadata): GalleryApp['kind'] => (src.height > src.width ? 'phone' : src.width / src.height >= 1.9 ? 'wide' : 'desk');
-const view = (alt: string) => alt.slice(alt.indexOf(': ') + 2);
-
-/* ---------- lightbox sets: every app's screens in gallery order, and each of my projects ---------- */
-const big = (src: ImageMetadata) =>
-  getImage({ src, width: Math.min(src.width, src.height > src.width ? 1000 : 2000), format: 'webp' }).then((i) => i.src);
-
-const apps: GalleryApp[] = [];
-const appSets: Record<string, LightboxShot[]> = {};
-for (const d of inGallery) {
-  const shots = d.shots!.map((s) => ({ src: s.src, alt: s.alt[lang] }));
-  apps.push({
-    repo: d.repo,
-    name: d.name ?? d.repo,
-    icon: appIcon(d.repo),
-    stars: d.live,
-    pkg: d.pkg,
-    note: d.note?.[lang] ?? '',
-    kind: kindOf(shots[0].src),
-    framed: !!d.framed,
-    shots,
-    lbSet: `app:${d.repo}`,
-  });
-  const srcs = await Promise.all(shots.map((s) => big(s.src)));
-  appSets[`app:${d.repo}`] = shots.map((s, i) => ({
-      src: srcs[i],
-      portrait: s.src.height > s.src.width,
-      framed: !!d.framed,
-      alt: s.alt,
-      view: view(s.alt),
-      name: d.name ?? d.repo,
-      href: `https://github.com/${d.repo}`,
-      link: d.repo,
-      stars: fmt(d.live),
-      note: d.note?.[lang] ?? '',
-      i: i + 1,
-      n: shots.length,
-  }));
-}
-
-const sets: Record<string, LightboxShot[]> = { ...appSets };
+/* ---------- lightbox sets: every app's screens, and each of my projects ---------- */
+const sets: Record<string, LightboxShot[]> = await lightboxSets(apps, lang);
 for (const [id, shots] of Object.entries(OWN_SHOTS)) {
   const p = byId(id);
   if (!p) continue;
@@ -385,50 +328,20 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
           <div class="stat"><dt class="fig-l">{H.showcase.depend}</dt><dd class="fig-n"><Symbol name="apps" fill size={32} trim class="fig-i" />{fmt(totalApps)}</dd></div>
           {perPackage.map((p) => (
             <div class="stat"><dt class="fig-l">{H.showcase.on(p.pkg)}</dt><dd class="fig-n">
-                {logoOf(p.pkg) ? (
-                  <Image src={logoOf(p.pkg)!} alt="" width={40} height={40} densities={[1, 2]} class="fig-logo" />
+                {p.logo ? (
+                  <Image src={p.logo} alt="" width={40} height={40} densities={[1, 2]} class="fig-logo" />
                 ) : (
                   <Symbol name="deployed_code" fill size={32} trim class="fig-i" />
                 )}
-                {fmt(p.usedBy.length)}
+                {fmt(p.count)}
               </dd></div>
           ))}
           <div class="stat"><dt class="fig-l">{H.showcase.starsBetween}</dt><dd class="fig-n"><Symbol name="star" fill size={32} trim class="fig-i" />{compact(starsBetween)}</dd></div>
         </dl>
       </div>
 
-      <AppGallery apps={apps} lang={lang} />
-
-      <!-- the rest: no screenshots, so each app shows its own icon; apps without one are only counted -->
-      <div class="wrap others">
-        <h3 class="title-3 others-title">{H.showcase.others(others.length + unlistedCount)}</h3>
-        <p class="others-lede">{H.showcase.othersLede}</p>
-        <ul class="others-grid">
-          {others.map((d) => {
-            const icon = appIcon(d.repo)!;
-            const [owner, name] = d.repo.split('/');
-            return (
-              <li>
-                <a class="other" href={`https://github.com/${d.repo}`} target="_blank" rel="noopener">
-                  <Image src={icon} alt="" width={48} height={48} densities={[1, 2, 3]} class="other-icon" loading="lazy" />
-                  <span class="other-main">
-                    <span class="other-name">{name}</span>
-                    <span class="other-meta">{owner}</span>
-                  </span>
-                  <span class="other-side">
-                    {d.live > 0 && <span class="star-n"><Symbol name="star" fill size={13} /> {fmt(d.live)}</span>}
-                    <span>{d.pkg}</span>
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-        <p class="others-foot">
-          {unlisted.map((p) => <span>{H.showcase.onPkg(p.count, p.pkg)}</span>)}
-          <a class="btn btn-ghost" href={USED_BY_LIST} target="_blank" rel="noopener"><Icon name="github" size={16} /> {H.showcase.all(totalApps)}</a>
-        </p>
-      </div>
+      <AppRows apps={apps} lang={lang} />
+      <p class="rows-foot"><a class="btn btn-ghost" href={USED_BY_LIST} target="_blank" rel="noopener"><Icon name="github" size={16} /> {T.apps.github} <span class="foot-n">{fmt(totalApps)}</span></a></p>
     </section>
   )}
 
@@ -601,6 +514,10 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
   /* six figures share the row, so they top out a little smaller than elsewhere */
   .hero-intro .fig-n {
     font-size: clamp(28px, 2.9vw, 42px);
+  }
+  .foot-n {
+    font-variant-numeric: tabular-nums;
+    color: var(--c-subtle);
   }
   .statline {
     display: grid;
@@ -846,90 +763,9 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
     max-width: 46ch;
     margin: var(--s-3) auto 0;
   }
-  .others {
-    margin-top: var(--band);
-  }
-  .others-title {
-    margin: 0;
-  }
-  .others-lede {
-    margin: var(--s-1) 0 0;
-    font-size: 15px;
-    color: var(--c-muted);
-  }
-  .others-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-    column-gap: var(--s-4);
-    margin: var(--s-4) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .other {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 0;
-    border-top: 1px solid var(--c-border);
-    min-width: 0;
-  }
-  .other-icon {
-    flex: none;
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    object-fit: cover;
-    background: var(--c-surface-2);
-  }
-  .other-main {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  .other-name {
-    font-size: 15px;
-    font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .other:hover .other-name {
-    color: var(--c-accent);
-  }
-  .other-meta {
-    font: 12px var(--font-mono);
-    color: var(--c-subtle);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .other-side {
-    flex: none;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 2px;
-    font: 12px var(--font-mono);
-    color: var(--c-subtle);
-  }
-  .other-side .star-n {
-    color: var(--c-accent);
-  }
-  .others-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-1) var(--s-4);
-    margin: 0;
-    padding-top: var(--s-3);
-    border-top: 1px solid var(--c-border);
-    font-size: 14px;
-    color: var(--c-muted);
-  }
-  .others-foot a {
-    margin-left: auto;
+  .rows-foot {
+    margin: var(--s-5) 0 0;
+    text-align: center;
   }
 
   /* ---------- calm sections: a 4 / 8 split of the 12 columns, ruled from each other ---------- */

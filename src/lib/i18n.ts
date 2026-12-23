@@ -36,6 +36,16 @@ export const UI = {
     copyEmail: 'Copy email',
     copied: 'Copied!',
 
+    apps: {
+      theme: { music: 'Music', video: 'Video and photos', reading: 'Comics and books', files: 'Files and NAS', other: 'Other' },
+      more: 'And more…',
+      page: (n: number) => `Page ${n}`,
+      play: 'Start automatic scrolling',
+      pause: 'Pause automatic scrolling',
+      back: 'Previous apps',
+      forward: 'Next apps',
+      github: 'Full list on GitHub',
+    },
     home: {
       who: 'ales-drnz',
       // the words in <em> take the accent colour
@@ -73,20 +83,6 @@ export const UI = {
         depend: 'apps depend on my libraries',
         on: (pkg: string) => `on ${pkg}`,
         starsBetween: 'stars between them',
-        gallery: 'Apps built with my libraries',
-        slide: (i: number, n: number, name: string) => `${i} of ${n}: ${name}`,
-        controls: 'Gallery controls',
-        show: (name: string) => `Show ${name}`,
-        play: 'Play the gallery',
-        pause: 'Pause the gallery',
-        replay: 'Play the gallery again',
-        prev: 'Previous app',
-        next: 'Next app',
-        uses: (pkg: string) => `uses ${pkg}`,
-        others: (n: number) => `${n} more built with them`,
-        othersLede: 'Without screenshots here, each one a link to its repository.',
-        onPkg: (n: number, pkg: string) => `+ ${n} on ${pkg}`,
-        all: (n: number) => `All ${n} on GitHub`,
       },
       lightbox: {
         gallery: 'Screenshots',
@@ -112,7 +108,7 @@ export const UI = {
 
     kind: { library: 'library', app: 'app', tool: 'tool', system: 'system' },
 
-    timeline: { present: 'present', inProgress: 'In progress', thesis: 'Thesis', supervisor: 'Supervisor' },
+    timeline: { present: 'present', thesis: 'Thesis', supervisor: 'Supervisor' },
     languages: { title: 'Languages', native: 'Native' },
     graph: {
       contributions: 'contributions',
@@ -168,6 +164,16 @@ export const UI = {
     copyEmail: 'Copia email',
     copied: 'Copiata!',
 
+    apps: {
+      theme: { music: 'Musica', video: 'Video e foto', reading: 'Fumetti e libri', files: 'File e NAS', other: 'Altro' },
+      more: 'E altri…',
+      page: (n: number) => `Pagina ${n}`,
+      play: 'Avvia lo scorrimento automatico',
+      pause: 'Metti in pausa lo scorrimento automatico',
+      back: 'App precedenti',
+      forward: 'App successive',
+      github: 'Lista completa su GitHub',
+    },
     home: {
       who: 'ales-drnz',
       headline: 'Librerie <em>open source</em> per ogni piattaforma.',
@@ -204,20 +210,6 @@ export const UI = {
         depend: 'app usano le mie librerie',
         on: (pkg: string) => `su ${pkg}`,
         starsBetween: 'stelle in tutto',
-        gallery: 'App sviluppate con le mie librerie',
-        slide: (i: number, n: number, name: string) => `${i} di ${n}: ${name}`,
-        controls: 'Controlli della galleria',
-        show: (name: string) => `Mostra ${name}`,
-        play: 'Avvia la galleria',
-        pause: 'Metti in pausa la galleria',
-        replay: 'Riguarda la galleria',
-        prev: 'App precedente',
-        next: 'App successiva',
-        uses: (pkg: string) => `usa ${pkg}`,
-        others: (n: number) => `Altre ${n} sviluppate con queste librerie`,
-        othersLede: 'Senza screenshot qui, ognuna porta al suo repository.',
-        onPkg: (n: number, pkg: string) => `+ ${n} su ${pkg}`,
-        all: (n: number) => `Tutte le ${n} su GitHub`,
       },
       lightbox: {
         gallery: 'Screenshot',
@@ -243,7 +235,7 @@ export const UI = {
 
     kind: { library: 'libreria', app: 'app', tool: 'strumento', system: 'sistema' },
 
-    timeline: { present: 'oggi', inProgress: 'In corso', thesis: 'Tesi', supervisor: 'Relatore' },
+    timeline: { present: 'oggi', thesis: 'Tesi', supervisor: 'Relatore' },
     languages: { title: 'Lingue', native: 'Madrelingua' },
     graph: {
       contributions: 'contributi',

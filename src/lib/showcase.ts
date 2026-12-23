@@ -109,22 +109,3 @@ export interface LightboxShot {
   i: number;
   n: number;
 }
-
-/** an app by someone else, as a card of the "built with" gallery */
-export interface GalleryApp {
-  repo: string;
-  name: string;
-  /** the app's own icon, beside its name on the card */
-  icon?: ImageMetadata;
-  /** live from GitHub when the API answers */
-  stars: number;
-  /** the library of mine it uses */
-  pkg: string;
-  note: string;
-  /** how its screens are composed: phones side by side, or desktop / wide shots stacked */
-  kind: 'phone' | 'desk' | 'wide';
-  framed: boolean;
-  shots: { src: ImageMetadata; alt: string }[];
-  /** the lightbox set holding this app's screenshots, and only them */
-  lbSet: string;
-}

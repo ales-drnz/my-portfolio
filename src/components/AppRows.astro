@@ -1,0 +1,356 @@
+---
+/* Other developers' apps as a list of carousels, most starred first: one per theme for the apps with screenshots,
+   then one for all the others, small boxes in five columns and four rows. They move on
+   by themselves, a card or a page at a time and only the one in the middle of the window: a dot per stop, the
+   current one filling over the slide time, and a pause button. They hold still under the pointer, stop for good
+   on a swipe, the pause button or an opened screenshot, and rest at the end. */
+import { Image } from 'astro:assets';
+import AppCard from './AppCard.astro';
+import PkgTag from './PkgTag.astro';
+import Symbol from './Symbol.astro';
+import { THEMES, THEME_ICON, type CatalogueApp } from '../lib/catalogue';
+import { t, type Lang } from '../lib/i18n';
+
+interface Props {
+  apps: CatalogueApp[];
+  lang: Lang;
+}
+const { apps, lang } = Astro.props;
+const T = t(lang);
+const A = T.apps;
+/** rows of boxes in the last carousel */
+const ROWS = 4;
+const rows = THEMES.map((id) => ({ id: id as string, icon: THEME_ICON[id], name: A.theme[id] as string, apps: apps.filter((a) => a.theme === id && a.shots.length) })).filter((r) => r.apps.length);
+const rest = apps.filter((a) => !a.shots.length);
+if (rest.length) rows.push({ id: 'more', icon: 'apps', name: A.more, apps: rest });
+---
+
+{rows.map((r) => (
+  <section class:list={['car', r.id === 'more' && 'is-more']} id={`apps-${r.id}`} aria-labelledby={`h-${r.id}`} data-car={r.id === 'more' ? ROWS : 1} style={r.id === 'more' ? `--rows:${ROWS}` : undefined}>
+    <div class="car-head">
+      <h3 class="car-name" id={`h-${r.id}`}><Symbol name={r.icon} fill size={26} /> {r.name} <span>{r.apps.length}</span></h3>
+      <div class="car-auto" data-label-play={A.play} data-label-pause={A.pause}>
+        {/* the boxes go by pages: as many dots as the narrowest screen needs, the spare ones stay hidden */}
+        {(r.id === 'more' ? Array.from({ length: Math.ceil(r.apps.length / ROWS) }, (_, i) => A.page(i + 1)) : r.apps.map((a) => a.name)).map((label) => (
+          <button type="button" class="car-dot" tabindex="-1" aria-label={label} />
+        ))}
+        <button type="button" class="car-play" aria-label={A.pause}><Symbol name="pause" fill size={16} class="i-pause" /><Symbol name="play_arrow" fill size={16} class="i-play" /></button>
+      </div>
+      <div class="car-steps">
+        <button type="button" data-step="-1" aria-label={A.back} disabled><Symbol name="chevron_left" size={24} /></button>
+        <button type="button" data-step="1" aria-label={A.forward}><Symbol name="chevron_right" size={24} /></button>
+      </div>
+    </div>
+    <ul class="car-track">
+      {r.apps.map((a) => (
+        <li>
+          {r.id !== 'more' ? <AppCard app={a} lang={lang} /> : (
+            <a class="mini-app" href={`https://github.com/${a.repo}`} target="_blank" rel="noopener" title={a.repo}>
+              {a.icon ? <Image src={a.icon} alt="" width={34} height={34} densities={[1, 2, 3]} loading="lazy" class="mini-icon" /> : <span class="mini-icon" aria-hidden="true">{a.name[0].toUpperCase()}</span>}
+              <span class="mini-name"><b>{a.name}</b> <span><Symbol name="star" fill size={12} /> {a.stars.toLocaleString(T.locale)}</span></span>
+              <span class="mini-by">{a.owner}</span>
+              <span class="mini-pkg">{a.pkgs.map((p) => <PkgTag {...p} />)}</span>
+              <span class="mini-note">{a.note}</span>
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  </section>
+))}
+
+<style>
+  .car-head { max-width: 84rem; margin-inline: auto; padding-inline: var(--pad-x); }
+  .car {
+    --row-h: clamp(300px, calc(var(--svh, 1svh) * 100 - 540px), 440px);
+    scroll-margin-top: 72px;
+  }
+  .car + .car { margin-top: 40px; }
+  .car-head { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
+  .car-name { display: flex; align-items: center; gap: 10px; margin: 0; font-size: clamp(24px, 2.2vw, 30px); font-weight: 600; letter-spacing: -0.02em; }
+  .car-name :global(svg) { color: var(--c-accent); }
+  .car-name span { font-weight: 500; color: var(--c-subtle); font-variant-numeric: tabular-nums; }
+  .car-auto { display: flex; align-items: center; margin-left: auto; }
+  .car-auto + .car-steps { margin-left: 10px; }
+  .car-dot { --d: 5px; --w: var(--d); position: relative; flex: none; width: calc(var(--w) + 5px); height: 24px; cursor: pointer; transition: width var(--dur-2) var(--ease-out); }
+  .car-dot[hidden] { display: none; }
+  .car-dot::before,
+  .car-dot::after { content: ''; position: absolute; top: calc(50% - var(--d) / 2); left: 2.5px; width: var(--w); height: var(--d); border-radius: 3px; background: color-mix(in oklab, var(--c-fg) 20%, transparent); transition: width var(--dur-2) var(--ease-out); }
+  .car-dot:hover::before { background: color-mix(in oklab, var(--c-fg) 45%, transparent); }
+  .car-dot.is-on { --w: 18px; }
+  .car-dot.is-on::before,
+  .car-dot.is-on:hover::before { background: color-mix(in oklab, var(--c-accent) 32%, transparent); }
+  .car-dot::after { display: none; }
+  /* the slide timer; when it completes the carousel moves on */
+  .car-dot.is-on::after { display: block; background: var(--c-accent); clip-path: inset(0 100% 0 0 round 3px); animation: car-fill 4.5s linear forwards paused; }
+  .car.is-playing .car-dot.is-on::after { animation-play-state: running; }
+  .car.is-off .car-dot.is-on::after { animation: none; clip-path: none; }
+  @keyframes car-fill { to { clip-path: inset(0 0 0 0 round 3px); } }
+  .car-play { display: grid; place-items: center; width: 26px; height: 26px; margin-left: 2px; border-radius: 50%; color: var(--c-subtle); cursor: pointer; }
+  .car-play:hover { color: var(--c-fg); background: color-mix(in oklab, var(--c-fg) 8%, transparent); }
+  .car-play :global(svg) { color: inherit; }
+  .car:not(.is-off) .car-play :global(.i-play),
+  .car.is-off .car-play :global(.i-pause) { display: none; }
+  .car.fits .car-auto { visibility: hidden; }
+  .car-steps { display: flex; gap: 8px; margin-left: auto; }
+  .car-steps button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--c-fg) 8%, transparent);
+    cursor: pointer;
+    transition: background-color var(--dur-1) var(--ease-out), opacity var(--dur-1) var(--ease-out);
+  }
+  .car-steps button:hover { background: color-mix(in oklab, var(--c-fg) 13%, transparent); }
+  .car-steps button:disabled { opacity: 0.35; cursor: default; }
+  .car.fits .car-steps { visibility: hidden; }
+  .car-track {
+    --gut: max(var(--pad-x), calc((100% - 84rem) / 2 + var(--pad-x)));
+    position: relative;
+    display: flex;
+    gap: 16px;
+    margin: 12px 0 0;
+    padding: 0 var(--gut);
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--gut);
+    scrollbar-width: none;
+  }
+  .car-track::-webkit-scrollbar { display: none; }
+  .car-track > li { flex: none; scroll-snap-align: start; }
+  /* five boxes across and four down, then the next five columns */
+  .is-more .car-track {
+    display: grid;
+    grid-template-rows: repeat(var(--rows), 1fr);
+    grid-auto-flow: column;
+    gap: 10px;
+    grid-auto-columns: calc((100% - 40px) / 5);
+  }
+  .mini-app {
+    display: grid;
+    grid-template: auto auto auto 1fr / 34px minmax(0, 1fr);
+    gap: 0 10px;
+    height: 100%;
+    padding: 11px 12px;
+    border-radius: 18px;
+    background: var(--c-surface);
+    transition: background-color var(--dur-1) var(--ease-out);
+  }
+  .mini-app:hover { background: var(--c-surface-2); }
+  .mini-icon { grid-row: 1 / 3; align-self: center; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; object-fit: cover; background: var(--c-surface-2); font-size: 15px; font-weight: 600; color: var(--c-muted); }
+  /* the same light tile in both themes: a black see-through icon would vanish on graphite */
+  .mini-app :global(img.mini-icon) { background: #fff; }
+  .mini-name { display: flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 14px; line-height: 1.25; letter-spacing: -0.01em; }
+  .mini-name b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  .mini-name span { display: inline-flex; flex: none; align-items: center; gap: 2px; font-size: 12px; font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  .mini-name :global(svg) { color: var(--c-star); }
+  .mini-by { overflow: hidden; font: 11px/1.4 var(--font-mono); color: var(--c-subtle); text-overflow: ellipsis; white-space: nowrap; }
+  .mini-pkg { display: flex; flex-wrap: wrap; gap: 4px; grid-column: 1 / -1; margin: 6px 0 4px; }
+  .mini-pkg :global(.pkg-tag) { gap: 3px; height: 16px; padding: 0 6px 0 2px; font-size: 9.5px; }
+  .mini-pkg :global(.pkg-tag img) { width: 12px; height: 12px; }
+  .mini-note { grid-column: 1 / -1; font-size: 12px; line-height: 1.35; color: var(--c-muted); text-wrap: pretty; }
+  @media (max-width: 1279px) {
+    .is-more .car-track { grid-auto-columns: calc((100% - 30px) / 4); }
+  }
+  @media (max-width: 1023px) {
+    .is-more .car-track { grid-auto-columns: calc((100% - 20px) / 3); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    /* the fill is the timer, not decoration: it keeps its real duration when somebody starts it */
+    .car-dot.is-on::after { animation-duration: 4.5s !important; }
+  }
+  @media (max-width: 767px) {
+    .car-track { gap: 12px; }
+    .car-steps { display: none; }
+    .car-dot { --d: 4px; width: calc(var(--w) + 3px); }
+    .car-dot::before,
+    .car-dot::after { left: 1.5px; }
+    .car-dot.is-on { --w: 14px; }
+    .is-more .car-track { gap: 8px; grid-auto-columns: 232px; }
+  }
+</style>
+
+<script>
+  let page = new AbortController();
+
+  /** slides a track quickly: off at once, soft at the end; a new call or the visitor's hand takes over midway */
+  function slider(track: HTMLElement) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let frame = 0;
+    let to: number | null = null;
+    const halt = () => {
+      cancelAnimationFrame(frame);
+      to = null;
+      track.style.scrollSnapType = '';
+    };
+    for (const e of ['wheel', 'touchstart', 'pointerdown']) track.addEventListener(e, halt, { passive: true });
+    return {
+      /** where the track is, or is about to be */
+      at: () => to ?? track.scrollLeft,
+      slide(left: number) {
+        halt();
+        if (reduced) {
+          track.scrollLeft = left;
+          return;
+        }
+        const from = track.scrollLeft;
+        const start = performance.now();
+        const ms = Math.min(520, 300 + Math.abs(left - from) * 0.08);
+        to = left;
+        track.style.scrollSnapType = 'none'; // snapping would fight every frame
+        const step = (now: number) => {
+          const t = Math.min(1, Math.max(0, (now - start) / ms));
+          track.scrollLeft = from + (left - from) * (1 - (1 - t) ** 4);
+          if (t < 1) frame = requestAnimationFrame(step);
+          else halt();
+        };
+        frame = requestAnimationFrame(step);
+      },
+    };
+  }
+
+  /** one carousel's automatic scrolling; returns what the page needs to choose the one that runs */
+  function autoplay(car: HTMLElement, track: HTMLElement, move: ReturnType<typeof slider>, stops: () => number[], signal: AbortSignal) {
+    const box = car.querySelector<HTMLElement>('.car-auto')!;
+    const dots = [...box.querySelectorAll<HTMLButtonElement>('.car-dot')];
+    const btn = box.querySelector<HTMLButtonElement>('.car-play')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let wants = !reduced;
+    let turn = false; // it is the carousel in the middle of the window
+    let held = false; // the pointer or the keyboard is on it
+    let index = 0;
+    let last = dots.length - 1;
+
+    const render = () => {
+      car.classList.toggle('is-off', !wants);
+      car.classList.toggle('is-playing', wants && turn && !held && !document.hidden);
+      btn.setAttribute('aria-label', box.dataset[wants ? 'labelPause' : 'labelPlay']!);
+    };
+    const mark = (i: number) => {
+      dots[index].classList.remove('is-on');
+      dots[index].removeAttribute('aria-current');
+      index = i;
+      void dots[i].offsetWidth; // the fill starts over
+      dots[i].classList.add('is-on');
+      dots[i].setAttribute('aria-current', 'true');
+    };
+    const go = (i: number) => {
+      mark(i);
+      move.slide(stops()[i]);
+    };
+    const off = () => {
+      wants = false;
+      render();
+    };
+    const measure = () => {
+      last = stops().length - 1;
+      dots.forEach((d, i) => (d.hidden = i > last));
+      if (index > last) mark(last);
+    };
+
+    box.addEventListener('animationend', () => (index < last ? go(index + 1) : off()));
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    btn.addEventListener('click', () => {
+      wants = !wants;
+      if (wants && index === last) go(0);
+      render();
+    });
+    track.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && ((held = true), render()));
+    track.addEventListener('pointerleave', () => ((held = false), render()));
+    track.addEventListener('focusin', (e) => (e.target as Element).matches(':focus-visible') && ((held = true), render()));
+    track.addEventListener('focusout', () => ((held = false), render()));
+    // a sideways swipe takes over; scrolling the page over it does not
+    let t0: Touch | null = null;
+    track.addEventListener('touchstart', (e) => (t0 = e.touches[0]), { passive: true });
+    track.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!t0) return;
+        const dx = Math.abs(e.touches[0].clientX - t0.clientX);
+        const dy = Math.abs(e.touches[0].clientY - t0.clientY);
+        if (dx < 10 && dy < 10) return;
+        if (dx > dy) off();
+        t0 = null;
+      },
+      { passive: true },
+    );
+    track.addEventListener('wheel', (e) => Math.abs(e.deltaX) > Math.abs(e.deltaY) && off(), { passive: true });
+    track.addEventListener('click', (e) => (e.target as Element).closest('[data-lb]') && off());
+    // the dot follows the track as it moves; during a slide of ours it goes straight to where that ends
+    track.addEventListener(
+      'scroll',
+      () => {
+        const at = move.at();
+        const far = stops().map((x) => Math.abs(x - at));
+        const best = far.indexOf(Math.min(...far));
+        if (best !== index) mark(best);
+      },
+      { passive: true },
+    );
+    window.addEventListener('resize', measure, { signal });
+    document.addEventListener('visibilitychange', render, { signal });
+    measure();
+    mark(0);
+    render();
+    return { track, setTurn: (on: boolean) => on !== turn && ((turn = on), render()) };
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    page.abort();
+    page = new AbortController();
+    const autos: ReturnType<typeof autoplay>[] = [];
+    document.querySelectorAll<HTMLElement>('[data-car]').forEach((car) => {
+      const track = car.querySelector<HTMLElement>('.car-track')!;
+      // the first item of each column: a card, or a column of boxes
+      const columns = ([...track.children] as HTMLElement[]).filter((_, i) => i % Number(car.dataset.car) === 0);
+      const paged = car.dataset.car !== '1';
+      const [prev, next] = car.querySelectorAll<HTMLButtonElement>('[data-step]');
+      const move = slider(track);
+      const end = () => track.scrollWidth - track.clientWidth;
+      const update = () => {
+        car.classList.toggle('fits', end() < 4);
+        prev.disabled = track.scrollLeft < 4;
+        next.disabled = track.scrollLeft > end() - 4;
+      };
+      // where the track can stop: every card, or as many columns of boxes as fit at once; the last stop is its end
+      const stops = () => {
+        const { paddingLeft, columnGap } = getComputedStyle(track);
+        const pad = parseFloat(paddingLeft);
+        const gap = parseFloat(columnGap);
+        const per = paged ? Math.max(1, Math.floor((track.clientWidth - 2 * pad + gap + 4) / (columns[0].offsetWidth + gap))) : 1;
+        const all = columns.filter((_, i) => i % per === 0).map((c) => c.offsetLeft - pad);
+        const cut = all.findIndex((x) => x >= end() - 4);
+        return cut < 0 ? [...all, end()] : [...all.slice(0, cut), end()];
+      };
+      next.addEventListener('click', () => move.slide(stops().find((x) => x > move.at() + 8) ?? end()));
+      prev.addEventListener('click', () => move.slide(stops().findLast((x) => x < move.at() - 8) ?? 0));
+      track.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update, { signal: page.signal });
+      update();
+      autos.push(autoplay(car, track, move, stops, page.signal));
+    });
+
+    // two carousels moving at once would be too much: only the one nearest the middle of the window runs
+    let queued = false;
+    const choose = () => {
+      queued = false;
+      const mid = innerHeight / 2;
+      const seen = autos
+        .map((a) => ({ a, r: a.track.getBoundingClientRect() }))
+        .filter(({ r }) => Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) > r.height * 0.6)
+        .sort((x, y) => Math.abs(x.r.top + x.r.height / 2 - mid) - Math.abs(y.r.top + y.r.height / 2 - mid));
+      autos.forEach((a) => a.setTurn(a === seen[0]?.a));
+    };
+    const queue = () => {
+      if (!queued) requestAnimationFrame(choose);
+      queued = true;
+    };
+    window.addEventListener('scroll', queue, { passive: true, signal: page.signal });
+    window.addEventListener('resize', queue, { signal: page.signal });
+    choose();
+  });
+</script>
