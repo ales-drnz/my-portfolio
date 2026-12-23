@@ -15,12 +15,8 @@ const T = t(lang).home.chart;
 const fmt = (n: number) => n.toLocaleString(t(lang).locale);
 
 const weekly = Astro.props.weekly.slice(-26);
-const W = 1000;
-const H = 300;
-const GAP = 8;
-const bw = weekly.length ? (W - GAP * (weekly.length - 1)) / weekly.length : 0;
 const wmax = Math.max(1, ...weekly);
-const barH = (v: number) => Math.max(4, (v / wmax) * (H - 8));
+const barH = (v: number) => `${((v / wmax) * 100).toFixed(2)}%`;
 ---
 
 {
@@ -32,15 +28,12 @@ const barH = (v: number) => Math.max(4, (v / wmax) * (H - 8));
           {T.weeksAgo(0)} <b>{fmt(weekly[weekly.length - 1])}</b>
         </span>
       </div>
-      <div class="dl-bars">
-        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={T.weekly}>
-          {weekly.map((v, i) => (
-            <rect class:list={['bar', i >= weekly.length - 10 && 'hot']} x={i * (bw + GAP)} y={H - barH(v)} width={bw} height={barH(v)} rx="3" />
-          ))}
-          {weekly.map((v, i) => (
-            <rect class="hit" x={i * (bw + GAP) - GAP / 2} y="0" width={bw + GAP} height={H} data-text={T.downloadsIn(T.weeksAgo(weekly.length - 1 - i), fmt(v))} />
-          ))}
-        </svg>
+      <div class="dl-bars" role="img" aria-label={T.weekly}>
+        {weekly.map((v, i) => (
+          <span class="hit" data-text={T.downloadsIn(T.weeksAgo(weekly.length - 1 - i), fmt(v))}>
+            <span class:list={['bar', i >= weekly.length - 10 && 'hot']} style={`height:${barH(v)}`} />
+          </span>
+        ))}
       </div>
     </figure>
   )
@@ -75,32 +68,41 @@ const barH = (v: number) => Math.max(4, (v / wmax) * (H - 8));
     color: var(--c-accent);
     font-variant-numeric: tabular-nums;
   }
+  /* plain boxes rather than a stretched drawing, so the corners stay round at any width */
   .dl-bars {
-    position: relative;
+    display: flex;
     /* a page can make it shorter on short screens */
     height: var(--bars-h, 96px);
     margin-top: 12px;
   }
-  .dl-bars svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
+  /* the whole column answers the pointer, not just its bar */
+  .hit {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: flex-end;
+    padding-inline: 2px;
+    cursor: crosshair;
+  }
+  .hit:first-child {
+    padding-left: 0;
+  }
+  .hit:last-child {
+    padding-right: 0;
   }
   .bar {
-    fill: color-mix(in oklab, var(--c-fg) 16%, transparent);
-    transition: fill var(--dur-1) var(--ease-out);
+    width: 100%;
+    min-height: 3px;
+    /* a full half circle on top, whatever the bar's width */
+    border-radius: 999px 999px 0 0;
+    background: color-mix(in oklab, var(--c-fg) 16%, transparent);
+    transition: background-color var(--dur-1) var(--ease-out);
   }
   .bar.hot {
-    fill: var(--c-accent);
+    background: var(--c-accent);
   }
   .bar.sel {
-    fill: var(--c-fg);
-  }
-  .hit {
-    fill: transparent;
-    cursor: crosshair;
+    background: var(--c-fg);
   }
 </style>
 
@@ -111,8 +113,8 @@ const barH = (v: number) => Math.max(4, (v / wmax) * (H - 8));
       if (el.dataset.ready) return;
       el.dataset.ready = '1';
       const out = el.querySelector<HTMLElement>('.dl-readout')!;
-      const bars = [...el.querySelectorAll<SVGRectElement>('rect.bar')];
-      el.querySelectorAll<SVGRectElement>('rect.hit').forEach((hit, i) => {
+      const bars = [...el.querySelectorAll<HTMLElement>('.bar')];
+      el.querySelectorAll<HTMLElement>('.hit').forEach((hit, i) => {
         hit.addEventListener('pointerenter', () => {
           bars.forEach((b, j) => b.classList.toggle('sel', j === i));
           out.textContent = hit.dataset.text ?? '';

@@ -29,12 +29,14 @@ const shot = (path: string, en: string, it: string, dark?: string): OwnShot => (
 
 export const OWN_SHOTS: Record<string, OwnShot[]> = {
   'mpv-audio-kit': [
-    shot('mpv-audio-kit/architecture.png', 'architecture', 'architettura'),
-    shot('mpv-audio-kit/spectrum_pipeline.png', 'spectrum pipeline', 'pipeline dello spettro'),
-    shot('mpv-audio-kit/effects_chain.png', 'effects chain', 'catena degli effetti'),
-    shot('mpv-audio-kit/web_pipeline.png', 'in the browser', 'nel browser'),
-    shot('mpv-audio-kit/libmpv_bundling.png', 'libmpv on every platform', 'libmpv su ogni piattaforma'),
-    shot('mpv-audio-kit/source_resolver.png', 'source resolver', 'source resolver'),
+    shot('mpv-audio-kit/fig-architecture.png', 'architecture', 'architettura', 'mpv-audio-kit/fig-architecture-dark.png'),
+    shot('mpv-audio-kit/fig-spectrum.png', 'from samples to spectrum', 'dai campioni allo spettro', 'mpv-audio-kit/fig-spectrum-dark.png'),
+    shot('mpv-audio-kit/fig-chain.png', 'effects chain', 'catena degli effetti', 'mpv-audio-kit/fig-chain-dark.png'),
+    shot('mpv-audio-kit/fig-session.png', 'media session', 'media session', 'mpv-audio-kit/fig-session-dark.png'),
+    shot('mpv-audio-kit/fig-lost.png', 'a dropped connection', 'una connessione caduta', 'mpv-audio-kit/fig-lost-dark.png'),
+    shot('mpv-audio-kit/fig-resolver.png', 'source resolver', 'source resolver', 'mpv-audio-kit/fig-resolver-dark.png'),
+    shot('mpv-audio-kit/fig-web.png', 'in the browser', 'nel browser', 'mpv-audio-kit/fig-web-dark.png'),
+    shot('mpv-audio-kit/fig-minimums.png', 'platforms and sizes', 'piattaforme e dimensioni', 'mpv-audio-kit/fig-minimums-dark.png'),
   ],
   'mpv-studio': [
     shot('mpv-audio-kit/playback-poster.jpg', 'playback', 'riproduzione'),
@@ -43,10 +45,24 @@ export const OWN_SHOTS: Record<string, OwnShot[]> = {
     shot('mpv-audio-kit/stream-poster.jpg', 'stream', 'stream'),
   ],
   'dart-smb2': [
-    shot('dart-smb2/diagram_architecture.png', 'architecture', 'architettura'),
-    shot('dart-smb2/diagram_streaming.png', 'streaming', 'streaming'),
-    shot('dart-smb2/diagram_reconnect.png', 'reconnect', 'riconnessione'),
-    shot('dart-smb2/diagram_pool_lifecycle.png', 'pool lifecycle', 'ciclo di vita del pool'),
+    shot('dart-smb2/fig-architecture.png', 'architecture', 'architettura', 'dart-smb2/fig-architecture-dark.png'),
+    shot('dart-smb2/fig-reconnect.png', 'reconnect', 'riconnessione', 'dart-smb2/fig-reconnect-dark.png'),
+    shot('dart-smb2/fig-stream.png', 'streaming', 'streaming', 'dart-smb2/fig-stream-dark.png'),
+    shot('dart-smb2/fig-pool.png', 'the pool', 'il pool', 'dart-smb2/fig-pool-dark.png'),
+    shot('dart-smb2/fig-secure.png', 'signing and encryption', 'firma e crittografia', 'dart-smb2/fig-secure-dark.png'),
+  ],
+  'dart-jellyfin': [
+    shot('media-servers/jellyfin-fig-architecture.png', 'architecture', 'architettura', 'media-servers/jellyfin-fig-architecture-dark.png'),
+    shot('media-servers/jellyfin-fig-lyrics.png', 'lyrics by word', 'testi parola per parola', 'media-servers/jellyfin-fig-lyrics-dark.png'),
+    shot('media-servers/jellyfin-fig-syncplay.png', 'SyncPlay', 'SyncPlay', 'media-servers/jellyfin-fig-syncplay-dark.png'),
+    shot('media-servers/jellyfin-fig-library.png', 'listing a library', 'elenco di una libreria', 'media-servers/jellyfin-fig-library-dark.png'),
+    shot('media-servers/jellyfin-fig-streaming.png', 'stream URLs', 'URL di streaming', 'media-servers/jellyfin-fig-streaming-dark.png'),
+  ],
+  'dart-plex': [
+    shot('media-servers/plex-fig-architecture.png', 'architecture', 'architettura', 'media-servers/plex-fig-architecture-dark.png'),
+    shot('media-servers/plex-fig-race.png', 'finding a server', 'ricerca del server', 'media-servers/plex-fig-race-dark.png'),
+    shot('media-servers/plex-fig-pin.png', 'sign-in with a PIN', 'accesso con PIN', 'media-servers/plex-fig-pin-dark.png'),
+    shot('media-servers/plex-fig-query.png', 'typed filters', 'filtri tipizzati', 'media-servers/plex-fig-query-dark.png'),
   ],
   'vocem-overlay': [
     shot('vocem-overlay/in-game.png', 'in game', 'in gioco'),

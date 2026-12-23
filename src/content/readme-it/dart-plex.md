@@ -1,14 +1,21 @@
 ---
-source: 0abd2a1032e2
-subtitle: "Client Plex Media Server per Flutter e Dart."
+source: eeee0d887f5e
 ---
 
-<table>
-<tr>
-<td valign="middle" width="90"><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/dart_plex.png" width="70" alt="logo"></td>
-<td valign="middle"><code>dart_plex</code> è un client Dart per Plex Media Server 1.43. Copre librerie, playlist, streaming, reporting della riproduzione, code di riproduzione e ricerca tramite oggetti Dart tipizzati, e gestisce l'accesso a plex.tv e il rilevamento dei server.</td>
-</tr>
-</table>
+<picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/banner.svg" width="100%" alt="dart_plex. Client Plex Media Server per Dart e Flutter."></picture>
+
+Un client tipizzato per Plex Media Server e plex.tv, in Dart puro. Copre accesso, rilevamento dei server, librerie, playlist, streaming, report di riproduzione e TV in diretta, e gira su ogni piattaforma, web compreso. Costruisce gli URL degli stream e lascia la riproduzione al tuo motore audio, come [mpv_audio_kit](https://pub.dev/packages/mpv_audio_kit).
+
+<p><a href="#documentazione"><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/link_guides.svg" width="114" alt="Guide"></picture></a><a href="https://pub.dev/documentation/dart_plex/latest/"><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/link_api.svg" width="160" alt="Riferimento API"></picture></a><a href="https://pub.dev/packages/dart_plex/changelog"><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/link_changelog.svg" width="140" alt="Changelog"></picture></a></p>
+
+```sh
+dart pub add dart_plex
+```
+
+```dart
+await plex.connectToResource(server);
+final albums = await plex.library.allByType(sectionId: '1', type: .album);
+```
 
 ---
 
@@ -16,153 +23,99 @@ subtitle: "Client Plex Media Server per Flutter e Dart."
 
 <table>
 <tr>
-<td valign="middle" width="48"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/package.png" width="32"></td>
-<td valign="middle" width="45%"><b>Dart puro</b><br>nessun plugin nativo e nessuna dipendenza da Flutter. La libreria principale gira anche sul web; solo gli helper per i file in <code>io.dart</code> richiedono <code>dart:io</code>.</td>
-<td valign="middle" width="48"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/shield-check.png" width="32"></td>
-<td valign="middle" width="45%"><b>Modelli tipizzati</b><br>librerie, elementi, media, stream, hub, informazioni sul server, cronologia ed eventi sono oggetti Dart tipizzati, con una mappa <code>raw</code> su richiesta per i campi che non espongono.</td>
+<td width="50%" valign="top">
+<h3><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/icon_1.svg" width="28" align="absmiddle" alt=""></picture> Accesso con PIN e chiave del dispositivo</h3>
+<p><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/feature_1.svg" width="100%" alt="Le quattro chiamate dell'accesso con PIN: createJwtPin con una chiave Ed25519, authAppUrl per il browser, pollJwtPin una volta al secondo, useJwt. Il token dura sette giorni e viene rinnovato nell'ultimo"></picture></p>
+<p>L'utente approva un PIN su plex.tv. <code>useJwt</code> rinnova il token di 7 giorni con la tua chiave Ed25519, senza un nuovo accesso.</p>
+</td>
+<td width="50%" valign="top">
+<h3><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/icon_2.svg" width="28" align="absmiddle" alt=""></picture> L'indirizzo migliore di un server</h3>
+<p><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/feature_2.svg" width="100%" alt="Barre temporali per quattro indirizzi di un server provati insieme: il relay risponde a 120 ms, poi un'attesa altrettanto lunga lascia rispondere uno migliore. A 240 ms viene scelto l'indirizzo https remoto, di rango 4"></picture></p>
+<p><code>findConnection</code> interroga insieme gli indirizzi locali, remoti e relay, e prende il migliore in classifica tra quelli che rispondono.</p>
+</td>
 </tr>
+<tr></tr>
 <tr>
-<td valign="middle"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/key-round.png" width="32"></td>
-<td valign="middle"><b>Accesso con JWT</b><br>una <a href="https://pub.dev/documentation/dart_plex/latest/topics/Client%20and%20sign-in-topic.html">chiave del dispositivo</a> Ed25519 e token plex.tv da 7 giorni che il client rinnova da solo, con i vecchi flussi tramite PIN e password ancora disponibili.</td>
-<td valign="middle"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/globe.png" width="32"></td>
-<td valign="middle"><b>Rilevamento dei server</b><br><code>fetchResources()</code> elenca i server propri e condivisi; <a href="https://pub.dev/documentation/dart_plex/latest/topics/Client%20and%20sign-in-topic.html"><code>connectToResource()</code></a> prova tutte le connessioni insieme e sceglie la migliore tra quelle che rispondono, IPv6 compreso.</td>
+<td width="50%" valign="top">
+<h3><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/icon_3.svg" width="28" align="absmiddle" alt=""></picture> Filtri sul server</h3>
+<p><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/feature_3.svg" width="100%" alt="Tre filtri tipizzati e cosa invia ognuno: genre=6, year&gt;&gt;=2009, unwatched=1, in un'unica richiesta GET alla sezione"></picture></p>
+<p>Un <code>PlexFilter</code> diventa parte della query, con sei operatori, così tornano solo gli elementi corrispondenti.</p>
+</td>
+<td width="50%" valign="top">
+<h3><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/icon_4.svg" width="28" align="absmiddle" alt=""></picture> File diretto, HLS o DASH</h3>
+<p><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/feature_4.svg" width="100%" alt="Cosa dà ogni protocollo per l'audio e per il video: HLS start.m3u8, DASH start.mpd, HTTP start.mkv solo per il video. directFileUrl dà il file originale"></picture></p>
+<p><code>startAudioTranscode</code> e <code>startVideoTranscode</code> danno un URL per il tuo player. <code>directFileUrl</code> dà il file sul server.</p>
+</td>
 </tr>
+<tr></tr>
 <tr>
-<td valign="middle"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/layers.png" width="32"></td>
-<td valign="middle"><b>Un solo client</b><br>un <code>PlexClient</code> contiene identità, server e token, e ogni sotto-API passa da lì.</td>
-<td valign="middle"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/audio-lines.png" width="32"></td>
-<td valign="middle"><b>Streaming</b><br><a href="https://pub.dev/documentation/dart_plex/latest/topics/Streaming-topic.html"><code>startAudioTranscode()</code></a> e <code>startVideoTranscode()</code> prendono la decisione e restituiscono l'URL; <a href="https://pub.dev/documentation/dart_plex/latest/topics/Streaming-topic.html"><code>directFileUrl()</code></a> fornisce il file originale.</td>
-</tr>
-<tr>
-<td valign="middle"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/sliders-horizontal.png" width="32"></td>
-<td valign="middle"><b>Qualsiasi stack HTTP</b><br>basato su <code>package:http</code>: passa un <code>CupertinoClient</code> o un <code>CronetClient</code> per HTTP/2 e il proxy di sistema, o un <code>MockClient</code> nei test (vedi <a href="https://pub.dev/documentation/dart_plex/latest/topics/Client%20and%20sign-in-topic.html">Client e accesso</a>).</td>
-<td valign="middle"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/cpu.png" width="32"></td>
-<td valign="middle"><b>Fuori dall'isolate chiamante</b><br>le risposte grandi vengono decompresse, decodificate e convertite in modelli su un isolate in background, così l'interfaccia non perde frame.</td>
-</tr>
-<tr>
-<td valign="middle"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/zap.png" width="32"></td>
-<td valign="middle"><b>Annullamento e retry</b><br><a href="https://pub.dev/documentation/dart_plex/latest/topics/Errors%20and%20paging-topic.html"><code>withCancelToken()</code></a> rende annullabile ogni chiamata di una vista, e una <a href="https://pub.dev/documentation/dart_plex/latest/topics/Errors%20and%20paging-topic.html"><code>PlexRetryPolicy</code></a> opzionale ripete le richieste idempotenti dopo errori temporanei.</td>
-<td valign="middle"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/activity.png" width="32"></td>
-<td valign="middle"><b>Eventi in tempo reale</b><br>le notifiche del server decodificate in un tipo sealed <a href="https://pub.dev/documentation/dart_plex/latest/topics/Events%20and%20downloads-topic.html"><code>PlexEvent</code></a>: stati di riproduzione, modifiche alla libreria, scansioni.</td>
-</tr>
-<tr>
-<td valign="middle"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/triangle-alert.png" width="32"></td>
-<td valign="middle"><b>Errori tipizzati</b><br>ogni errore è una <a href="https://pub.dev/documentation/dart_plex/latest/topics/Errors%20and%20paging-topic.html"><code>PlexException</code></a> con un tipo su cui fare branching: autenticazione, pass richiesto, non trovato, rete, temporaneo, annullato.</td>
-<td valign="middle"><img src="https://raw.githubusercontent.com/ales-drnz/svg-icons/main/png/terminal.png" width="32"></td>
-<td valign="middle"><b>Via d'uscita</b><br><a href="https://pub.dev/documentation/dart_plex/latest/topics/Raw%20requests-topic.html"><code>request()</code>, <code>requestBytes()</code> e <code>requestStream()</code></a> per gli endpoint che le sotto-API non coprono.</td>
+<td width="50%" valign="top">
+<h3><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/icon_5.svg" width="28" align="absmiddle" alt=""></picture> Report di riproduzione</h3>
+<p><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/feature_5.svg" width="100%" alt="La posizione di un brano di 60 secondi, segnalata ogni 10 secondi, con una soglia a metà. Se si ferma a metà o oltre, la riproduzione conta: viewCount aumenta, lastViewedAt viene impostato e la cronologia ha una nuova voce"></picture></p>
+<p><code>playback.timeline</code> dice al server cosa suona, che così conta la riproduzione. Le code di riproduzione stanno sul server.</p>
+</td>
+<td width="50%" valign="top">
+<h3><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/icon_6.svg" width="28" align="absmiddle" alt=""></picture> Eventi in tempo reale</h3>
+<p><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/feature_6.svg" width="100%" alt="Cinque tipi di notifica e la classe che ognuno diventa: PlexPlaySessionEvent, PlexLibraryItemEvent, PlexActivityEvent, PlexStatusEvent e PlexUnknownEvent"></picture></p>
+<p>Il server invia stati di riproduzione, modifiche alla libreria e attività, che arrivano come <code>PlexEvent</code>, una classe sealed.</p>
+</td>
 </tr>
 </table>
 
 ---
 
-## Per iniziare
+## Installazione
 
 ```yaml
 dependencies:
-  dart_plex: ^0.4.0
+  dart_plex: ^0.4.2
 ```
 
-Il pacchetto richiede Dart 3.10 o successivo ed è testato su Plex Media Server 1.43.2 e 1.43.6.
+Richiede Dart 3.10 o successivo. Testato con Plex Media Server 1.43.2 e 1.43.6. Non ha codice nativo. Android richiede il permesso `INTERNET`, e macOS l'entitlement `com.apple.security.network.client`.
 
-### Riprodurre una traccia in streaming
+---
+
+## Per iniziare
 
 ```dart
-import 'package:dart_plex/dart_plex.dart';
+final plex = PlexClient(
+  credentials: const PlexCredentials(
+    clientIdentifier: 'PUT-YOUR-UUID-HERE', // stable per install
+    product: 'MyApp',
+    version: '1.0.0',
+    device: 'iPhone',
+    deviceName: 'My iPhone',
+    platform: 'iOS',
+  ),
+);
 
-Future<void> main() async {
-  final plex = PlexClient(
-    credentials: const PlexCredentials(
-      clientIdentifier: 'PUT-YOUR-UUID-HERE', // stable per install
-      product: 'MyApp',
-      version: '1.0.0',
-      device: 'iPhone',
-      deviceName: 'My iPhone',
-      platform: 'iOS',
-    ),
-  );
-
-  // 1. Sign in with a device key: the user approves the PIN in a browser.
-  final key = await PlexDeviceKey.generate(); // persist it, see Client and sign-in
-  var pin = await plex.account.createJwtPin(key: key);
-  print('Sign in at ${plex.account.authAppUrl(pin)}');
-  while (!pin.isAuthenticated) {
-    await Future<void>.delayed(const Duration(seconds: 1));
-    pin = await plex.account.pollJwtPin(id: pin.id, key: key);
-  }
-  // The JWT lasts 7 days; the client refreshes it with the key.
-  await plex.useJwt(
-    PlexJwtSession(key: key, token: PlexJwt.parse(pin.authToken!)),
-  );
-
-  // 2. Find the user's server and connect through the best connection
-  //    that answers.
-  final servers = await plex.account.fetchResources();
-  final server = servers.firstWhere((s) => s.owned);
-  await plex.connectToResource(server);
-
-  // 3. Browse the music library.
-  final sections = await plex.library.sections();
-  final music = sections.firstWhere((s) => s.type == PlexLibraryType.music);
-  final albums = await plex.library.allByType(
-    sectionId: music.id,
-    type: PlexMetadataType.album,
-    sort: PlexSort.titleSort.asc,
-  );
-
-  // 4. Stream the first track of the first album.
-  final tracks =
-      await plex.library.children(ratingKey: albums.items.first.ratingKey);
-  final transcode = await plex.streaming.startAudioTranscode(
-    ratingKey: tracks.first.ratingKey,
-    session: 'a-uuid-per-playback',
-    maxAudioBitrateKbps: 192,
-  );
-  print(transcode.url); // hand this to your audio engine
-
-  // 5. Release the HTTP client.
-  plex.close();
+// The user approves the PIN in a browser. Keep the key: it signs the renewals.
+final key = await PlexDeviceKey.generate();
+var pin = await plex.account.createJwtPin(key: key);
+openBrowser(plex.account.authAppUrl(pin));
+while (!pin.isAuthenticated) {
+  await Future<void>.delayed(const Duration(seconds: 1));
+  pin = await plex.account.pollJwtPin(id: pin.id, key: key);
 }
+await plex.useJwt(
+  PlexJwtSession(key: key, token: PlexJwt.parse(pin.authToken!)),
+);
+
+final servers = await plex.account.fetchResources();
+await plex.connectToResource(servers.firstWhere((server) => server.owned));
+
+print((await plex.library.sections()).map((section) => section.title));
 ```
 
-### Come funziona
+Il client contiene la tua app, il server e il token. Ogni parte di Plex è un suo gruppo, come `plex.library` o `plex.streaming`.
 
-`PlexClient` contiene l'identità della tua app, il server e il token. Ogni parte dell'API di Plex è una sotto-API del client (`plex.library`, `plex.playlists`, `plex.streaming` e così via), e ogni chiamata passa da un'unica connessione, lo stesso trasporto usato da `dart_jellyfin`.
-
-<img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/diagrams/architecture.png" width="100%" alt="Architettura: il tuo codice chiama PlexClient; PlexConnection invia le richieste tramite un http.Client e converte le risposte grandi in modelli tipizzati su un isolate in background">
+`connectToResource` prova insieme tutti gli indirizzi del server e tiene il migliore tra quelli che rispondono. Vedi [Client and sign-in](https://pub.dev/documentation/dart_plex/latest/topics/Client%20and%20sign-in-topic.html).
 
 ---
 
 ## Usare il client
 
-### Un client per i test
-
-```dart
-final plex = PlexClient(
-  credentials: credentials,
-  httpClient: MockClient((request) async => http.Response(
-        '{"MediaContainer":{"size":0,"Directory":[]}}',
-        200,
-        headers: {'content-type': 'application/json'},
-      )),
-);
-```
-
-Funziona qualsiasi `http.Client`, come `cupertino_http` o `cronet_http` per HTTP/2 e il proxy di sistema. Vedi [Client e accesso](https://pub.dev/documentation/dart_plex/latest/topics/Client%20and%20sign-in-topic.html) per le opzioni del costruttore, le credenziali, entrambi i flussi di accesso e come viene scelta una connessione.
-
-### Il server
-
-```dart
-final info = await plex.server.info();
-print('${info.friendlyName} ${info.version}, sonic analysis: ${info.musicAnalysis}');
-
-final running = await plex.activities.list();
-final scan = running.where((a) => a.cancellable).firstOrNull;
-if (scan != null) await plex.activities.cancel(activityId: scan.uuid);
-```
-
-Vedi [Server](https://pub.dev/documentation/dart_plex/latest/topics/Server-topic.html) per i task del butler, le impostazioni, il log, gli aggiornamenti e le altre chiamate di amministrazione.
-
-### Navigazione con filtri
+### <picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/title_library_music.svg" width="28" align="absmiddle" alt=""></picture> Sfogliare una libreria
 
 ```dart
 final page = await plex.library.allByType(
@@ -171,12 +124,25 @@ final page = await plex.library.allByType(
   filters: [PlexFilter.genre(6), PlexFilter.yearAfter(2009)],
   sort: PlexSort.addedAt.desc,
 );
-print('Got ${page.items.length} of ${page.totalSize}');
+print('${page.items.length} of ${page.totalSize}');
 ```
 
-Vedi [Libreria](https://pub.dev/documentation/dart_plex/latest/topics/Library-topic.html) per sezioni, filtri, facet, collezioni, modifica e sonic radio.
+Vedi [Library](https://pub.dev/documentation/dart_plex/latest/topics/Library-topic.html) per sezioni, collezioni, modifica e sonic radio.
 
-### Segnalare una riproduzione
+### <picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/title_play_arrow.svg" width="28" align="absmiddle" alt=""></picture> Riprodurre un brano in streaming
+
+```dart
+final transcode = await plex.streaming.startAudioTranscode(
+  ratingKey: track.ratingKey,
+  session: sessionId, // one per playback
+  maxAudioBitrateKbps: 192,
+);
+print(transcode.url); // hand it to your audio engine
+```
+
+`directFileUrl()` dà il file originale. Mentre una transcodifica è in pausa, `pingUniversal()` ogni 30 secondi la tiene attiva. Vedi [Streaming](https://pub.dev/documentation/dart_plex/latest/topics/Streaming-topic.html).
+
+### <picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/title_history.svg" width="28" align="absmiddle" alt=""></picture> Segnalare una riproduzione
 
 ```dart
 await plex.playback.timeline(
@@ -187,9 +153,9 @@ await plex.playback.timeline(
 );
 ```
 
-Invia un report a ogni cambio di stato e ogni 10 s durante la riproduzione. Vedi [Riproduzione e code di riproduzione](https://pub.dev/documentation/dart_plex/latest/topics/Playback%20and%20play%20queues-topic.html) per sapere quando una riproduzione viene conteggiata, e per valutazioni, sessioni, cronologia e code di riproduzione sul server.
+Invialo a ogni cambio di stato e ogni 10 secondi durante la riproduzione. Vedi [Playback and play queues](https://pub.dev/documentation/dart_plex/latest/topics/Playback%20and%20play%20queues-topic.html) per sapere quando una riproduzione conta.
 
-### Una playlist
+### <picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/title_playlist_play.svg" width="28" align="absmiddle" alt=""></picture> Playlist
 
 ```dart
 final playlist = await plex.playlists.create(
@@ -200,105 +166,98 @@ final playlist = await plex.playlists.create(
 );
 ```
 
-Vedi [Playlist](https://pub.dev/documentation/dart_plex/latest/topics/Playlists-topic.html) per l'elenco, la modifica delle voci, le smart playlist e l'importazione.
+Vedi [Playlists](https://pub.dev/documentation/dart_plex/latest/topics/Playlists-topic.html) per la modifica, le smart playlist e l'importazione.
 
-### Una transcodifica da tenere attiva
-
-```dart
-final transcode = await plex.streaming.startAudioTranscode(
-  ratingKey: track.ratingKey,
-  session: sessionId,
-  maxAudioBitrateKbps: 128,
-);
-await plex.streaming.pingUniversal(session: sessionId); // every 30 s while paused
-await plex.streaming.stopUniversal(session: sessionId); // when the user leaves
-```
-
-Le chiamate restituiscono URL e non scaricano mai l'audio. Vedi [Streaming](https://pub.dev/documentation/dart_plex/latest/topics/Streaming-topic.html) per le transcodifiche video su HLS, DASH o HTTP, il pass per lo streaming remoto, i file diretti, gli URL del transcoder, i testi e la loudness.
-
-### TV in diretta
+### <picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/title_bolt.svg" width="28" align="absmiddle" alt=""></picture> Eventi in tempo reale
 
 ```dart
-final dvrs = await plex.liveTv.dvrs();
-await plex.dvrs.tuneChannel(dvrId: dvrId, channel: '2.1');
-final rules = await plex.subscriptions.list();
+final events = plex.notifications.connectEventSource().events();
+events.listen((event) {
+  if (event is PlexActivityEvent && event.isLibraryScan && event.isEnded) {
+    reloadLibrary();
+  }
+}, onError: (Object e) {}, onDone: showOffline); // the connection is closed
 ```
 
-Le risposte sono tipizzate (`PlexDvr`, `PlexMediaSubscription`, …). Vedi [TV in diretta](https://pub.dev/documentation/dart_plex/latest/topics/Live%20TV-topic.html) per sessioni, DVR, regole di registrazione, sintonizzatori e guida dei programmi.
+Vedi [Events and downloads](https://pub.dev/documentation/dart_plex/latest/topics/Events%20and%20downloads-topic.html).
 
-### Errori
+### <picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/title_error.svg" width="28" align="absmiddle" alt=""></picture> Errori
 
 ```dart
 try {
   await plex.library.sections();
 } on PlexException catch (e) {
-  if (e.isPassRequired) showPassNeeded(); // remote video needs a pass
-  else if (e.isAuthError) await signInAgain();
-  else if (e.isTransient) scheduleRetry(e.retryAfter);
-  else showError(e.message);
+  if (e.isAuthError) return signInAgain();
+  if (e.isTransient) return tryLater(e.retryAfter);
+  rethrow;
 }
 ```
 
-Vedi [Errori e paginazione](https://pub.dev/documentation/dart_plex/latest/topics/Errors%20and%20paging-topic.html) per i tipi di errore, i cancel token, la politica di retry e la paginazione. Le [richieste raw](https://pub.dev/documentation/dart_plex/latest/topics/Raw%20requests-topic.html) raggiungono gli endpoint che le sotto-API non coprono.
+I retry sono disattivati di default, e una `PlexRetryPolicy` li attiva. Vedi [Errors and paging](https://pub.dev/documentation/dart_plex/latest/topics/Errors%20and%20paging-topic.html).
 
-### Ricerca durante la digitazione
+---
 
-```dart
-searchToken?.cancel(); // drop the previous keystroke's request
-final token = searchToken = PlexCancelToken();
-final hubs = await plex.withCancelToken(token).search.hubs(query: text);
-```
+## Come funziona
 
-Vedi [Ricerca](https://pub.dev/documentation/dart_plex/latest/topics/Search-topic.html) per la ricerca per hub, per sezione, piatta e vocale.
+<picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/architecture.svg" width="100%" alt="PlexClient invia ogni richiesta tramite un'unica connessione: unisce le richieste uguali, riprova se glielo permetti, rinnova il token, invia. Le risposte da 50 KB in su diventano modelli tipizzati su un isolate in background, quelle più piccole sul tuo. Gli eventi arrivano su una connessione a parte"></picture>
 
-### Eventi in tempo reale
+Le risposte da 50 KB in su vengono decodificate e trasformate in oggetti su un isolate in background. Sul web, che non ha isolate, il lavoro si svolge sul posto.
 
-```dart
-final frames = await plex.notifications.connectWebSocket();
-frames.events().listen((event) {
-  if (event is PlexActivityEvent && event.isLibraryScan && event.isEnded) {
-    reloadLibrary();
-  }
-});
-```
+---
 
-Vedi [Eventi e download](https://pub.dev/documentation/dart_plex/latest/topics/Events%20and%20downloads-topic.html) per tutti i tipi di evento e per i download su disco.
+## Limiti
 
-### Copertine
-
-```dart
-final url = plex.images.transcodeUrl(sourcePath: album.thumb!, width: 300, height: 300);
-final cacheKey = '${album.ratingKey}@${album.thumbVersion}';
-```
-
-Vedi [Immagini e hub](https://pub.dev/documentation/dart_plex/latest/topics/Images%20and%20hubs-topic.html) per le versioni delle copertine, gli sfondi UltraBlur e gli hub della schermata principale.
+- Niente riproduzione e niente cache: il client restituisce URL e risposte tipizzate.
+- La TV in diretta non è stata testata con un sintonizzatore reale.
+- Le funzioni per i file in `io.dart` non sono disponibili sul web.
 
 ---
 
 ## Documentazione
 
-- [Riferimento API](https://pub.dev/documentation/dart_plex/latest/), con queste guide:
-  - [Client e accesso](https://pub.dev/documentation/dart_plex/latest/topics/Client%20and%20sign-in-topic.html): il client, le credenziali, lo stack HTTP, i test, l'accesso con JWT e con PIN, Plex Home, la watchlist e la connessione a un server
-  - [Server](https://pub.dev/documentation/dart_plex/latest/topics/Server-topic.html): identità, attività, task del butler, impostazioni e amministrazione
-  - [Libreria](https://pub.dev/documentation/dart_plex/latest/topics/Library-topic.html): sezioni, elementi, filtri, collezioni, modifica e sonic radio
-  - [Playlist](https://pub.dev/documentation/dart_plex/latest/topics/Playlists-topic.html): elenco, creazione e modifica delle playlist, smart playlist e importazione
-  - [Ricerca](https://pub.dev/documentation/dart_plex/latest/topics/Search-topic.html): ricerca per hub, per sezione, piatta e vocale
-  - [Riproduzione e code di riproduzione](https://pub.dev/documentation/dart_plex/latest/topics/Playback%20and%20play%20queues-topic.html): report della timeline, valutazioni, sessioni, cronologia e code di riproduzione
-  - [Streaming](https://pub.dev/documentation/dart_plex/latest/topics/Streaming-topic.html): transcodifiche audio e video, il pass per lo streaming remoto, file diretti, testi e loudness
-  - [Immagini e hub](https://pub.dev/documentation/dart_plex/latest/topics/Images%20and%20hubs-topic.html): copertine ridimensionate, chiavi di cache, UltraBlur e hub
-  - [TV in diretta](https://pub.dev/documentation/dart_plex/latest/topics/Live%20TV-topic.html): sessioni in diretta, DVR, regole di registrazione, sintonizzatori e guida
-  - [Errori e paginazione](https://pub.dev/documentation/dart_plex/latest/topics/Errors%20and%20paging-topic.html): errori tipizzati, annullamento, retry e paginazione
-  - [Eventi e download](https://pub.dev/documentation/dart_plex/latest/topics/Events%20and%20downloads-topic.html): notifiche, eventi tipizzati, download e code di download
-  - [Richieste raw](https://pub.dev/documentation/dart_plex/latest/topics/Raw%20requests-topic.html): `request()`, `requestBytes()` e `requestStream()`
+Le guide:
+
+- [Client and sign-in](https://pub.dev/documentation/dart_plex/latest/topics/Client%20and%20sign-in-topic.html): il client, le credenziali, lo stack HTTP, i test, l'accesso con JWT e con PIN, Plex Home, la watchlist e la connessione a un server
+- [Server](https://pub.dev/documentation/dart_plex/latest/topics/Server-topic.html): identità, attività, task del butler, impostazioni e amministrazione
+- [Library](https://pub.dev/documentation/dart_plex/latest/topics/Library-topic.html): sezioni, elementi, filtri, collezioni, modifica e sonic radio
+- [Playlists](https://pub.dev/documentation/dart_plex/latest/topics/Playlists-topic.html): elenco, creazione e modifica delle playlist, smart playlist e importazione
+- [Search](https://pub.dev/documentation/dart_plex/latest/topics/Search-topic.html): ricerca per hub, per sezione, piatta e vocale
+- [Playback and play queues](https://pub.dev/documentation/dart_plex/latest/topics/Playback%20and%20play%20queues-topic.html): report della timeline, valutazioni, sessioni, cronologia e code di riproduzione
+- [Streaming](https://pub.dev/documentation/dart_plex/latest/topics/Streaming-topic.html): transcodifiche audio e video, il pass per lo streaming remoto, file diretti, testi e loudness
+- [Images and hubs](https://pub.dev/documentation/dart_plex/latest/topics/Images%20and%20hubs-topic.html): copertine ridimensionate, chiavi di cache, UltraBlur e hub
+- [Live TV](https://pub.dev/documentation/dart_plex/latest/topics/Live%20TV-topic.html): sessioni in diretta, DVR, regole di registrazione, sintonizzatori e guida
+- [Errors and paging](https://pub.dev/documentation/dart_plex/latest/topics/Errors%20and%20paging-topic.html): errori tipizzati, annullamento, retry e paginazione
+- [Events and downloads](https://pub.dev/documentation/dart_plex/latest/topics/Events%20and%20downloads-topic.html): notifiche, eventi tipizzati, download e code di download
+- [Raw requests](https://pub.dev/documentation/dart_plex/latest/topics/Raw%20requests-topic.html): `request()`, `requestBytes()` e `requestStream()`
+
+E inoltre:
+
+- [Riferimento API](https://pub.dev/documentation/dart_plex/latest/): ogni classe e metodo
 - [Esempio](https://github.com/ales-drnz/dart_plex/blob/HEAD/example/)
 - [CHANGELOG](https://github.com/ales-drnz/dart_plex/blob/HEAD/CHANGELOG.md) e [MIGRATION](https://github.com/ales-drnz/dart_plex/blob/HEAD/MIGRATION.md)
 
-## Contesto del progetto
+---
 
-Ho scritto i modelli tipizzati, le sotto-API e il trasporto con Claude Code.
+## L'ecosistema
 
-Plex è un marchio di Plex, Inc. dart_plex non è affiliato a Plex, Inc.
+I quattro pacchetti hanno lo stesso stile e funzionano anche da soli. Insieme portano un brano da un server all'altoparlante.
+
+<picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/ecosystem.svg" width="100%" alt="dart_jellyfin e dart_plex danno gli URL della musica su un server Jellyfin o Plex, dart_smb2 i file su un NAS o un PC. mpv_audio_kit li riproduce su telefoni, computer, TV, smartwatch e web"></picture>
 
 ---
 
-*Sviluppato da Alessandro Di Ronza*
+## Storico delle stelle
+
+<a href="https://star-history.com/#ales-drnz/mpv_audio_kit&ales-drnz/dart_smb2&ales-drnz/dart_jellyfin&ales-drnz/dart_plex&Date"><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/stars.svg" width="100%" alt="Stelle su GitHub al 23-12-2026: mpv_audio_kit 49, dart_smb2 10, dart_jellyfin 2, dart_plex 1"></picture></a>
+
+---
+
+## Licenza
+
+BSD-3-Clause.
+
+Plex è un marchio di Plex, Inc. dart_plex non è affiliato all'azienda.
+
+Se questi pacchetti ti sono utili, puoi sostenere il lavoro su [Patreon](https://www.patreon.com/cw/ales_drnz) o [Buy Me a Coffee](https://www.buymeacoffee.com/ales.drnz).
+
+<p><a href="https://ales-drnz.com"><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/foot_author.svg" width="50%" alt="Alessandro Di Ronza"></picture></a><a href="https://claude.com/claude-code"><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/foot_claude.svg" width="50%" alt="Fatto con Claude"></picture></a></p>

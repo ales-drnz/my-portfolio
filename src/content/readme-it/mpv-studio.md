@@ -1,5 +1,5 @@
 ---
-source: c88bacba08a3
+source: d424a7bfc374
 subtitle: "Player audio multipiattaforma basato su mpv_audio_kit."
 ---
 
@@ -64,7 +64,7 @@ La barra laterale raggruppa le sezioni sotto **Ascolto** (In riproduzione, Libre
 In alto la copertina, il titolo e le etichette tecniche (formato, frequenza, canali, loudness, come arriva la traccia), poi:
 
 - **Forma d'onda**: la seekbar, con zoom, scorrimento automatico, un loop A-B con numero di ripetizioni e i capitoli in una fascia sopra. Si riempie mentre una traccia di rete viene decodificata.
-- **Spettro**: una curva fluida in tempo reale, con le sue impostazioni FFT.
+- **Spettro**: una curva precisa in tempo reale, per tutti i canali o per uno solo, con le sue impostazioni FFT.
 - **PPM**: il misuratore di picco stereo, con i picchi trattenuti e le spie di clipping.
 - **Loudness**: momentanea, a breve termine e integrata, in diretta.
 
@@ -139,12 +139,12 @@ Cosa sta facendo il motore in questo momento:
 | Gruppo | Cosa contiene |
 | :--- | :--- |
 | **Generali** | Tema, la sessione e la ripresa |
-| **Riproduzione** | Riproduzione, volume e tracce audio |
+| **Riproduzione** | Riproduzione, volume, tracce audio, i passi dei controlli, file e lingue |
 | **Loudness** | Normalizzazione, ReplayGain e downmix |
-| **Uscita** | Dispositivo, driver, passthrough e lo stato dell'uscita |
-| **Rete** | Connessione, streaming, cache e demuxer |
+| **Uscita** | Dispositivo, driver, passthrough, il resampler e lo stato dell'uscita |
+| **Rete** | Connessione, streaming, cache, demuxer e la qualità di ogni server multimediale |
 | **Visualizzazione** | I visualizzatori e le copertine |
-| **Avanzate** | Log, opzioni grezze del motore, riavvio, ripristino e informazioni |
+| **Avanzate** | Log, opzioni grezze del motore, riavvio, ripristino, backup e informazioni |
 
 Una ricerca trova qualsiasi impostazione; i filtri Modificate e Richiedono riavvio restringono l'elenco, e ogni modifica si annulla e si ripete. Le opzioni grezze del motore sono un editor che controlla ogni riga mentre la scrivi. Le impostazioni lette solo all'avvio si applicano con **Riavvia player**, che mantiene la coda e la posizione.
 

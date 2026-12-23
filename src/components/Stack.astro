@@ -1,0 +1,50 @@
+---
+/* Two pictures of a project as a stack: the first large at the top, the second smaller, overlapping it lower down.
+   The front one casts a light shadow on the back one (.shot-back). Each opens the
+   project's set in the lightbox. */
+import { Image } from 'astro:assets';
+import type { OwnShot } from '../lib/showcase';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  /** the project's id, which names its lightbox set */
+  id: string;
+  title: string;
+  shots: OwnShot[];
+  sizes: string;
+  /** the large one on the right */
+  reverse?: boolean;
+  lang: Lang;
+}
+
+const { id, title, shots, sizes, reverse = false, lang } = Astro.props;
+const [a, b] = shots;
+const ar = (s: OwnShot) => s.src.width / s.src.height;
+// sizes in units of the box width; a tall picture is covered more, so every stack is about as tall as wide
+const A = 0.88;
+const B = 0.72;
+const aH = A / ar(a);
+const bH = B / ar(b);
+const bTop = Math.max(aH * 0.5, Math.min(aH * 0.82, 1.04 - bH));
+const boxH = Math.max(aH, bTop + bH);
+const place = [
+  `${reverse ? 'right' : 'left'}:0;top:0;width:${A * 100}%`,
+  `${reverse ? 'left' : 'right'}:0;top:${((bTop / boxH) * 100).toFixed(2)}%;width:${B * 100}%`,
+];
+---
+
+<figure class="comp stack" style={`aspect-ratio:1 / ${boxH.toFixed(4)};--stack-h:${boxH.toFixed(4)}`}>
+  {[a, b].map((s, i) => (
+    <button
+      type="button"
+      class:list={['shot', i === 0 && 'shot-back']}
+      data-lb={id}
+      data-lb-at={i}
+      aria-label={`${title}: ${s.view[lang]}`}
+      style={`${place[i]};aspect-ratio:${s.src.width} / ${s.src.height};z-index:${i + 1}`}
+    >
+      <Image src={s.src} alt={`${title}: ${s.view[lang]}`} widths={[640, 960, 1400]} sizes={sizes} class:list={[s.dark && 'dark:hidden']} />
+      {s.dark && <Image src={s.dark} alt={`${title}: ${s.view[lang]}`} widths={[640, 960, 1400]} sizes={sizes} class="hidden dark:block" />}
+    </button>
+  ))}
+</figure>

@@ -3,7 +3,7 @@ title: mpv_audio_kit
 tagline: Audio engine for Flutter, built on mpv and FFmpeg.
 summary: >-
   An audio player for Flutter apps that play a media library, from a server or from the device. It runs mpv 0.42
-  and FFmpeg 9 behind a typed Dart API: Jellyfin, Plex and Samba, live PCM as it arrives, 86 typed FFmpeg effects
+  and FFmpeg 9 behind a typed Dart API: Jellyfin, Plex and Samba, live PCM as it arrives, 88 typed FFmpeg effects
   and a live spectrum, waveform and loudness meter, on twelve platforms from phones and desktops to TVs, watches
   and the browser.
 kind: library
@@ -14,7 +14,8 @@ platforms: [Android, iOS, macOS, Windows, Linux, Web, Android TV, tvOS, Wear OS,
 stack: [Dart, Flutter, FFI, C, libmpv, FFmpeg, WebAssembly, Go]
 highlights:
   - One typed Dart API on twelve platforms, the browser included
-  - 86 FFmpeg effects with typed options, and a live spectrum, waveform and loudness scan
+  - 88 FFmpeg effects with typed options, and a live spectrum, waveform and loudness scan
+  - Waits for the network when a connection drops, then goes on from the same point
   - Live PCM input, URLs resolved when they play, and the system media controls
 logo: ../../assets/projects/mpv-audio-kit/mpv_audio_kit.png
 links:

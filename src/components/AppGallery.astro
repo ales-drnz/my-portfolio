@@ -26,6 +26,8 @@ const owner = (repo: string) => repo.split('/')[0];
 // at most three phones side by side, two stacked desktop shots
 const onCard = (a: GalleryApp) => a.shots.slice(0, a.kind === 'phone' ? 3 : 2);
 const ratio = (a: GalleryApp) => a.shots[0].src.width / a.shots[0].src.height;
+// the first n screens side by side at one height are this many heights wide (a tablet is wider than a phone)
+const sum = (a: GalleryApp, n: number) => onCard(a).slice(0, n).reduce((w, s) => w + s.src.width / s.src.height, 0);
 ---
 
 <div
@@ -59,7 +61,7 @@ const ratio = (a: GalleryApp) => a.shots[0].src.width / a.shots[0].src.height;
           </p>
           <p class="ag-note">{a.note}</p>
         </div>
-        <div class="ag-media" style={`--ar:${ratio(a).toFixed(4)};--n:${onCard(a).length}`}>
+        <div class="ag-media" style={`--ar:${ratio(a).toFixed(4)};--n:${onCard(a).length};--sum:${sum(a, 3).toFixed(4)};--sum2:${sum(a, 2).toFixed(4)}`}>
           {a.kind === 'phone' ? (
             <div class="ag-phones">
               {onCard(a).map((s) => (
@@ -343,27 +345,25 @@ const ratio = (a: GalleryApp) => a.shots[0].src.width / a.shots[0].src.height;
     gap: var(--pgap);
   }
   .ag-phone {
-    --fit: calc((100cqw - (var(--n) - 1) * var(--pgap) - var(--n) * 2 * var(--bezel)) / var(--n) / var(--ar));
+    --fit: calc((100cqw - (var(--n) - 1) * var(--pgap) - var(--n) * 2 * var(--bezel)) / var(--sum));
     display: block;
     height: min(calc(100cqh - 2 * var(--bezel)), var(--fit));
     width: auto;
     margin: var(--bezel);
     object-fit: cover;
-    border-radius: var(--r-box);
+    border-radius: var(--r-shot);
     background: var(--c-surface-2);
-    box-shadow: 0 30px 50px -24px rgb(0 0 0 / 0.55);
   }
   .is-framed .ag-phone {
     margin: 0;
     border-radius: 0;
     background: none;
-    box-shadow: none;
-    filter: drop-shadow(0 24px 24px rgb(0 0 0 / 0.3));
-    height: min(100cqh, calc((100cqw - (var(--n) - 1) * var(--pgap)) / var(--n) / var(--ar)));
+    height: min(100cqh, calc((100cqw - (var(--n) - 1) * var(--pgap)) / var(--sum)));
   }
   @container (max-width: 479px) {
     .ag-phone {
       --n: 2;
+      --sum: var(--sum2);
     }
     .ag-phone:nth-child(n + 3) {
       display: none;
@@ -381,9 +381,8 @@ const ratio = (a: GalleryApp) => a.shots[0].src.width / a.shots[0].src.height;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: var(--r-box);
+    border-radius: var(--r-shot);
     background: var(--c-surface-2);
-    box-shadow: 0 40px 60px -30px rgb(0 0 0 / 0.55);
   }
   /* a second screen peeks out behind the first, up and to the right */
   .ag-two .ag-shot {
@@ -395,6 +394,9 @@ const ratio = (a: GalleryApp) => a.shots[0].src.width / a.shots[0].src.height;
     bottom: auto;
     right: 0;
     top: 0;
+  }
+  .ag-two .ag-front {
+    box-shadow: var(--lift);
   }
 
   /* controls: in the flow right under the stage, so they never cover a screenshot. One narrow pill whatever the

@@ -31,9 +31,10 @@
   --c-disc: #ffffff;
   /* the mark, from the brand kit */
   --c-mark: #3e7a0e;
-  /* floating screenshots: a long soft shadow, no outline (the ring is kept empty for the rules that add it) */
-  --c-shadow: 0 46px 80px -38px rgb(17 19 24 / 0.42), 0 16px 30px -16px rgb(17 19 24 / 0.25);
-  --c-ring: 0 0 #0000;
+  /* over the picture under the pointer */
+  --shade: rgb(0 0 0 / 0.2);
+  /* under the front picture of a stack: soft and even, so all its edges read over the one behind */
+  --lift: 0 6px 32px rgb(17 19 24 / 0.2), 0 1px 6px rgb(17 19 24 / 0.08);
   color-scheme: light;
 }
 
@@ -56,8 +57,9 @@
   --c-ramp-4: #c6f432;
   --c-disc: #22252b;
   --c-mark: #c6f432;
-  --c-shadow: 0 50px 90px -40px rgb(0 0 0 / 0.85), 0 18px 36px -18px rgb(0 0 0 / 0.6);
-  --c-ring: 0 0 #0000;
+  /* over the picture under the pointer */
+  --shade: rgb(0 0 0 / 0.36);
+  --lift: 0 6px 36px rgb(0 0 0 / 0.55), 0 1px 6px rgb(0 0 0 / 0.3);
   color-scheme: dark;
 }
 
@@ -76,8 +78,11 @@
   --s-4: 32px;
   --s-5: 48px;
   --pad-x: 16px;
-  /* the corner of every box: screenshots, cards, panels. Icons, phone frames and pills keep their own */
-  --r-box: 6px;
+  /* a screenshot keeps the tight corner of a window, as in the packages' READMEs */
+  --r-shot: 6px;
+  /* the corner of every box (cards, panels) and of the packages' figures, as round as the packages' own pictures and a little
+     tighter on a phone. Icons, phone frames and pills keep their own */
+  --r-box: 16px;
 
   /* motion: three durations that grow with distance, entrances ease out, exits ease in at ~0.7x.
      Only transform and opacity travel; colour may fade; nothing moves on hover, press is the only scale. */
@@ -105,6 +110,7 @@
 @media (min-width: 1024px) {
   :root {
     --sec: 96px;
+    --r-box: 24px;
     --band: 128px;
     --s-5: 64px;
   }
@@ -112,8 +118,8 @@
 
 /* every box on the site shares one corner, --r-box: rounded-xl and rounded-2xl both use it */
 @theme {
-  --radius-xl: 6px;
-  --radius-2xl: 6px;
+  --radius-xl: var(--r-box);
+  --radius-2xl: var(--r-box);
   /* Tailwind's transition-* utilities take the same feedback timing as the rest of the site */
   --default-transition-duration: 120ms;
   --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
@@ -458,36 +464,43 @@ a {
   line-height: 1.35;
   color: var(--c-muted);
 }
-/* floating screenshots: absolutely placed in a box of fixed proportions, no frame around them */
+/* floating screenshots: absolutely placed in a box of fixed proportions, 
+   a light shadow under the front one */
 .comp {
   position: relative;
   margin: 0;
+}
+.stack .shot {
+  --r-shot: var(--r-box);
 }
 .comp .shot {
   position: absolute;
   display: block;
   padding: 0;
   border: 0;
-  border-radius: var(--r-box);
+  border-radius: var(--r-shot);
   overflow: hidden;
   background: var(--c-surface-2);
-  box-shadow: var(--c-shadow), var(--c-ring);
   cursor: zoom-in;
 }
-/* like .hover-card: a faint wash fades in over the picture, which itself never moves */
+/* the front picture casts a light shadow on the ones behind */
+.comp .shot:not(.shot-back) {
+  box-shadow: var(--lift);
+}
+/* the one under the pointer darkens, and the others stay as they are */
 .comp .shot::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: color-mix(in oklab, var(--c-fg) 6%, transparent);
-  opacity: 0;
-  transition: opacity var(--dur-1) var(--ease-out);
+  background-color: transparent;
+  transition: background-color var(--dur-2) var(--ease-out);
 }
-.comp .shot:hover::after,
-.comp .shot:focus-visible::after {
-  opacity: 1;
+@media (hover: hover) {
+  .comp .shot:hover::after {
+    background-color: var(--shade);
+  }
 }
 /* no display here: preflight makes images blocks, and dark:hidden must still be able to hide one */
 .comp .shot picture {

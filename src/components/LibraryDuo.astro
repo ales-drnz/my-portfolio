@@ -1,0 +1,124 @@
+---
+/* Two sibling libraries sharing one large space, half each: logo and name, tagline, figures, a stack of two
+   of its diagrams and the links. */
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Symbol from './Symbol.astro';
+import Icon from './Icon.astro';
+import Stack from './Stack.astro';
+import type { OwnShot } from '../lib/showcase';
+import { compact, type PubPackage, type Repo } from '../lib/data';
+import { t, localePath, type Lang } from '../lib/i18n';
+
+interface Props {
+  libs: { p: CollectionEntry<'projects'>; pkg: PubPackage | null; repo?: Repo; shots: OwnShot[] }[];
+  lang: Lang;
+}
+
+const { libs, lang } = Astro.props;
+const T = t(lang).home;
+const fmt = (n: number) => n.toLocaleString(t(lang).locale);
+const NONE = '—';
+---
+
+<section class="duo" aria-label={libs.map(({ p }) => p.data.title).join(', ')}>
+  <div class="wrap duo-grid">
+    {libs.map(({ p, pkg, repo, shots }, i) => (
+      <article id={p.id} class="duo-half" aria-labelledby={`duo-${p.id}`}>
+        <h2 id={`duo-${p.id}`} class="duo-title">
+          {p.data.logo && <Image src={p.data.logo} alt="" width={56} height={56} densities={[1, 2, 3]} class="duo-logo" style={`view-transition-name: logo-${p.id}`} />}
+          <span style={`view-transition-name: title-${p.id}`}>{p.data.title}</span>
+        </h2>
+        <p class="lede duo-lede">{p.data.tagline}</p>
+        <dl class="duo-figs">
+          <div><dt class="fig-l">{T.downloads30}</dt><dd class="fig-n"><Symbol name="download" fill size={32} trim class="fig-i" />{pkg ? compact(pkg.downloads30d) : NONE}</dd></div>
+          <div><dt class="fig-l">{T.likes}</dt><dd class="fig-n"><Symbol name="thumb_up" fill size={32} trim class="fig-i" />{pkg ? fmt(pkg.likes) : NONE}</dd></div>
+          <div><dt class="fig-l">{T.stars}</dt><dd class="fig-n"><Symbol name="star" fill size={32} trim class="fig-i" />{repo ? fmt(repo.stargazers_count) : NONE}</dd></div>
+        </dl>
+        <div class="duo-media">
+          <Stack id={p.id} title={p.data.title} shots={shots} reverse={i % 2 === 1} sizes="(min-width: 1344px) 500px, (min-width: 900px) 40vw, 80vw" lang={lang} />
+        </div>
+        <p class="duo-actions">
+          <a class="btn btn-primary" href={localePath(lang, `/projects/${p.id}`)}>{T.caseStudy} <Symbol name="arrow_forward" size={20} /></a>
+          {p.data.repo && <a class="btn btn-ghost" href={`https://github.com/ales-drnz/${p.data.repo}`} target="_blank" rel="noopener"><Icon name="github" size={16} /> GitHub</a>}
+          {p.data.package && <a class="btn btn-ghost" href={`https://pub.dev/packages/${p.data.package}`} target="_blank" rel="noopener"><Icon name="pubdev" size={16} /> pub.dev</a>}
+        </p>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .duo {
+    padding-block: var(--sec) 0;
+  }
+  .duo-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  @media (min-width: 900px) {
+    .duo-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .duo-half {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(20px, 3vw, 48px);
+    border-radius: var(--r-box);
+    background: var(--c-surface);
+  }
+  :global([data-theme='light']) .duo-half {
+    background: var(--c-surface-2);
+  }
+  .duo-title {
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    margin: 0;
+    font-size: clamp(28px, 8cqi, 44px);
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .duo-title span {
+    min-width: 0;
+  }
+  .duo-title :global(.duo-logo) {
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+    border-radius: 50%;
+  }
+  .duo-lede {
+    margin-top: var(--s-2);
+  }
+  .duo-figs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) clamp(20px, 7cqi, 48px);
+    margin: var(--s-4) 0 0;
+  }
+  .duo-figs > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+  .duo-figs dd {
+    margin: 0;
+  }
+  .duo-figs .fig-n {
+    font-size: clamp(22px, 6cqi, 32px);
+  }
+  .duo-media {
+    margin: clamp(32px, 8cqi, 48px) 0;
+  }
+  .duo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: auto 0 0;
+  }
+</style>

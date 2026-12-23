@@ -61,7 +61,7 @@ const statCols = ({ 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 5: 'sm:grid-cols-5
 <Base title={p.title} description={p.summary} image={ogImage?.src} lang={lang}>
   <article class="mx-auto max-w-5xl px-4 sm:px-6 pt-10 sm:pt-14">
     <a href={localePath(lang, `/#${homeAnchor}`)} data-back-home class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg transition-colors">
-      <Symbol name="arrow_back" size={16} /> {T.allWork}
+      <Symbol name="arrow_back" size={20} /> {T.allWork}
     </a>
 
     <!-- header: the home band's heading (logo beside the name, display-3), the lede, then the pills -->
@@ -76,7 +76,7 @@ const statCols = ({ 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 5: 'sm:grid-cols-5
           const mark = siteMark(l.url);
           return (
             <a href={l.url} target="_blank" rel="noopener" class:list={['btn', i === 0 ? 'btn-primary' : 'btn-ghost']}>
-              {mark && <Icon name={mark} size={16} />} {l.label} <Symbol name="arrow_outward" size={16} />
+              {mark && <Icon name={mark} size={16} />} {l.label} <Symbol name="arrow_outward" size={18} />
             </a>
           );
         })}
@@ -176,7 +176,7 @@ const statCols = ({ 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 5: 'sm:grid-cols-5
               {p.links.map((l) => (
                 <li>
                   <a href={l.url} target="_blank" rel="noopener" class="group flex items-center gap-1.5 text-muted hover:text-fg transition-colors">
-                    {l.label} <Symbol name="arrow_outward" size={14} class="text-subtle group-hover:text-fg" />
+                    {l.label} <Symbol name="arrow_outward" size={16} class="text-subtle group-hover:text-fg" />
                   </a>
                 </li>
               ))}
@@ -205,7 +205,7 @@ const statCols = ({ 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 5: 'sm:grid-cols-5
           <p class="mt-1 text-xl font-semibold tracking-tight"><span class="inline-block" style={`view-transition-name: title-${next.id}`}>{next.data.title}</span></p>
           <p class="mt-1 text-sm text-muted">{next.data.tagline}</p>
         </div>
-        <Symbol name="arrow_forward" size={22} class="shrink-0 text-subtle group-hover:text-fg transition-colors" />
+        <Symbol name="arrow_forward" size={24} class="shrink-0 text-subtle group-hover:text-fg transition-colors" />
       </a>
     )}
   </article>
@@ -252,13 +252,13 @@ const statCols = ({ 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 5: 'sm:grid-cols-5
     height: auto;
     margin: 0;
     vertical-align: middle;
+    /* icons, buttons and badges are drawn with their own corners: never crop them */
+    border-radius: 0;
   }
-  /* pictures and clips (not the small icons the README sizes itself) float like the home page's:
-     the same ring, a lighter shadow */
+  /* pictures and clips (not the small icons the README sizes itself) have a screenshot's corners; the drawn figures bring their own */
   .readme :global(img:not([width])),
   .readme :global(img[width$='%']) {
-    border-radius: 12px;
-    box-shadow: var(--c-ring), 0 24px 48px -32px rgb(17 19 24 / 0.35);
+    border-radius: var(--r-shot);
   }
   .readme :global(p:has(> img:only-child)),
   .readme :global(p:has(> picture:only-child)),
@@ -300,6 +300,16 @@ const statCols = ({ 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 5: 'sm:grid-cols-5
   }
   .readme :global(th) {
     border-bottom: 1px solid var(--c-border-strong);
+  }
+  .readme :global(td[valign='top']) {
+    vertical-align: top;
+  }
+  /* features two by two: one under the other on a phone */
+  @media (max-width: 639px) {
+    .readme :global(td[width='50%'][valign='top']) {
+      display: block;
+      width: 100%;
+    }
   }
   .readme :global(td[width='25%']) {
     width: 25%;

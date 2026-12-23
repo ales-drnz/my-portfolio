@@ -11,8 +11,8 @@ import RepoMeta from './RepoMeta.astro';
 import Icon from './Icon.astro';
 import BrandIcon from './BrandIcon.astro';
 import Mark from './Mark.astro';
-import Sparkline from './Sparkline.astro';
 import LibraryBand from './LibraryBand.astro';
+import LibraryDuo from './LibraryDuo.astro';
 import AppGallery from './AppGallery.astro';
 import Lightbox from './Lightbox.astro';
 import ContributionGraph from './ContributionGraph.astro';
@@ -114,7 +114,10 @@ const rest = projects.filter((p) => !ISLANDS[p.id] && !members.projects.has(p.id
 const libs = await Promise.all(
   rest
     .filter((p) => p.data.package)
-    .map(async (p) => ({ p, pkg: await getPackage(p.data.package!) })),
+    .map(async (p) => {
+      const [pkg, repo] = await Promise.all([getPackage(p.data.package!), p.data.repo ? getRepo(p.data.repo) : undefined]);
+      return { p, pkg, repo, shots: OWN_SHOTS[p.id] ?? [] };
+    }),
 );
 // the tool cards show only name and tagline, so they need no GitHub data
 const tools = rest.filter((p) => !p.data.package).map((p) => ({ p }));
@@ -291,10 +294,10 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
               {b.appRepo && <RepoMeta stars={b.appRepo.stargazers_count} forks={b.appRepo.forks_count} lang={lang} />}
             </p>
             <figure class="comp studio-comp" style="aspect-ratio: 16 / 8.4">
-              <button type="button" class="shot" data-lb={studio.id} data-lb-at="2" aria-label={`${studio.data.title}: ${studioShots[2].view[lang]}`} style={`right:0;top:0;width:42%;aspect-ratio:${studioShots[2].src.width} / ${studioShots[2].src.height};z-index:1`}>
+              <button type="button" class="shot shot-back" data-lb={studio.id} data-lb-at="2" aria-label={`${studio.data.title}: ${studioShots[2].view[lang]}`} style={`right:0;top:0;width:42%;aspect-ratio:${studioShots[2].src.width} / ${studioShots[2].src.height};z-index:1`}>
                 <Image src={studioShots[2].src} alt={`${studio.data.title}: ${studioShots[2].view[lang]}`} widths={[480, 800, 1200]} sizes="(min-width: 1344px) 470px, 42vw" />
               </button>
-              <button type="button" class="shot" data-lb={studio.id} data-lb-at="1" aria-label={`${studio.data.title}: ${studioShots[1].view[lang]}`} style={`left:0;top:39%;width:42%;aspect-ratio:${studioShots[1].src.width} / ${studioShots[1].src.height};z-index:2`}>
+              <button type="button" class="shot shot-back" data-lb={studio.id} data-lb-at="1" aria-label={`${studio.data.title}: ${studioShots[1].view[lang]}`} style={`left:0;top:39%;width:42%;aspect-ratio:${studioShots[1].src.width} / ${studioShots[1].src.height};z-index:2`}>
                 <Image src={studioShots[1].src} alt={`${studio.data.title}: ${studioShots[1].view[lang]}`} widths={[480, 800, 1200]} sizes="(min-width: 1344px) 470px, 42vw" />
               </button>
               <button type="button" class="shot" data-lb={studio.id} data-lb-at="0" aria-label={`${studio.data.title}: ${studioShots[0].view[lang]}`} style={`left:21%;top:14%;width:58%;aspect-ratio:${studioShots[0].src.width} / ${studioShots[0].src.height};z-index:3`}>
@@ -309,7 +312,7 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
               </button>
             </figure>
             <p class="studio-actions">
-              <a class="btn btn-primary" href={caseStudy(studio.id)}>{H.caseStudy} <Symbol name="arrow_forward" size={18} /></a>
+              <a class="btn btn-primary" href={caseStudy(studio.id)}>{H.caseStudy} <Symbol name="arrow_forward" size={20} /></a>
               <button type="button" class="btn btn-ghost" data-lb={studio.id} data-lb-at="0"><Symbol name="photo_library" size={18} /> {H.viewScreens(studioShots.length)}</button>
               {studio.data.repo && <a class="btn btn-ghost" href={`https://github.com/ales-drnz/${studio.data.repo}`} target="_blank" rel="noopener"><Icon name="github" size={16} /> GitHub</a>}
             </p>
@@ -319,33 +322,14 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
     </Fragment>
   ))}
 
+  <!-- ===================== MY WORK: the two media server clients, half each ===================== -->
+  {libs.length > 0 && <LibraryDuo libs={libs} lang={lang} />}
+
   <!-- ===================== MY WORK: the calm part ===================== -->
-  {(libs.length > 0 || tools.length > 0) && (
+  {(tools.length > 0 || moreRepos.length > 0) && (
     <section id="more" class="calm" aria-labelledby="more-title">
       <div class="wrap">
         <h2 id="more-title" class="title-3 calm-title">{H.more}</h2>
-
-        {libs.length > 0 && (
-          <ul class="libs">
-            {libs.map(({ p, pkg }) => (
-              <li id={p.id}>
-                <a class="lib-row" href={caseStudy(p.id)}>
-                  {p.data.logo && <Image src={p.data.logo} alt="" width={40} height={40} densities={[1, 2, 3]} class="lib-row-logo" style={`view-transition-name: logo-${p.id}`} />}
-                  <span class="lib-row-main">
-                    <span class="lib-row-name">{p.data.title}{pkg?.version && <span>v{pkg.version}</span>}</span>
-                    <span class="lib-row-tag">{p.data.tagline}</span>
-                  </span>
-                  {pkg && (
-                    <span class="lib-row-dl">
-                      {pkg.weekly.length > 4 && <Sparkline values={pkg.weekly.slice(-26)} width={72} height={28} label={T.project.weekly} class="lib-row-spark" />}
-                      <span><b>{compact(pkg.downloads30d)}</b><small>{H.stats.per30}</small></span>
-                    </span>
-                  )}
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
 
         {tools.length > 0 && (
           <div class="tools">
@@ -738,78 +722,6 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
   .calm-title {
     margin-top: 0;
   }
-  .libs {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    margin: var(--s-4) 0 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--c-border);
-  }
-  @media (min-width: 768px) {
-    .libs {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 24px;
-    }
-  }
-  .lib-row {
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--s-2);
-    padding: var(--s-3) 0;
-    border-bottom: 1px solid var(--c-border);
-  }
-  .lib-row :global(.lib-row-logo) {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    object-fit: contain;
-  }
-  .lib-row-main {
-    min-width: 0;
-  }
-  .lib-row-name {
-    display: block;
-    font-weight: 600;
-  }
-  .lib-row:hover .lib-row-name {
-    color: var(--c-accent);
-  }
-  .lib-row-name span {
-    margin-left: var(--s-1);
-    font: 12px var(--font-mono);
-    color: var(--c-subtle);
-  }
-  .lib-row-tag {
-    display: block;
-    margin-top: 2px;
-    font-size: 14px;
-    color: var(--c-muted);
-  }
-  .lib-row-dl {
-    display: flex;
-    align-items: center;
-    gap: var(--s-2);
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
-  .lib-row-dl b {
-    display: block;
-    font-size: 22px;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.03em;
-  }
-  .lib-row-dl small {
-    font-size: 12px;
-    color: var(--c-subtle);
-  }
-  @media (max-width: 479px) {
-    .lib-row-dl :global(.lib-row-spark) {
-      display: none;
-    }
-  }
   .tools {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -829,26 +741,25 @@ const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr)
     aspect-ratio: 16 / 10;
     padding: 0;
     border: 0;
-    border-radius: var(--r-box);
+    border-radius: var(--r-shot);
     overflow: hidden;
     background: var(--c-surface-2);
-    box-shadow: var(--c-shadow), var(--c-ring);
     cursor: zoom-in;
   }
-  /* the same wash as the screenshots, fading in over a picture that doesn't move */
+  /* darkens under the pointer, like the stacked pictures */
   .tool-pic::after {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    background: color-mix(in oklab, var(--c-fg) 6%, transparent);
-    opacity: 0;
-    transition: opacity var(--dur-1) var(--ease-out);
+    background-color: transparent;
+    transition: background-color var(--dur-2) var(--ease-out);
   }
-  .tool-pic:hover::after,
-  .tool-pic:focus-visible::after {
-    opacity: 1;
+  @media (hover: hover) {
+    .tool-pic:hover::after {
+      background-color: var(--shade);
+    }
   }
   .tool-pic :global(img) {
     width: 100%;

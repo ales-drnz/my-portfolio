@@ -60,6 +60,8 @@ export function prepareReadme(text: string, repo: string, clips: Record<string, 
   });
   // shield badges, one per line
   md = md.replace(/^\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)[ \t]*\n/gm, '');
+  // the same badges as pictures of the repo (imgs/figures/badge_*.svg), in a paragraph of their own
+  md = md.replace(/^<p>\n(?:<a [^>]*>(?:<picture>)?<img [^>]*\/badge_\w+\.svg"[^>]*>(?:<\/picture>)?<\/a>\n)+<\/p>\n+/gm, '');
 
   // links and pictures that point inside the repo (code blocks are left as they are)
   const abs = (u: string, raw: boolean) => (isRelative(u) ? (raw ? RAW(repo) : BLOB(repo)) + u.replace(/^\.\//, '') : u);

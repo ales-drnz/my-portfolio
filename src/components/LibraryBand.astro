@@ -1,12 +1,13 @@
 ---
 /* One of my flagship libraries as a full-bleed band: the copy (logo and name, tagline, figures, downloads chart,
-   the repo that builds its native library, boxed) beside a floating composition of its diagrams. */
+   the repo that builds its native library, boxed) beside a stack of two of its diagrams. */
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import DownloadsChart from './DownloadsChart.astro';
 import Symbol from './Symbol.astro';
 import RepoMeta from './RepoMeta.astro';
 import Icon from './Icon.astro';
+import Stack from './Stack.astro';
 import type { Island } from '../lib/islands';
 import type { OwnShot } from '../lib/showcase';
 import { compact, type PubPackage, type Repo } from '../lib/data';
@@ -18,7 +19,7 @@ interface Props {
   repo?: Repo;
   pkg: PubPackage | null;
   builtOn: Repo[];
-  /** the two screens of the composition: [back, front] by position, from OWN_SHOTS */
+  /** from OWN_SHOTS: the first two are the band's pictures */
   shots: OwnShot[];
   /** media on the left, copy on the right */
   reverse?: boolean;
@@ -34,16 +35,6 @@ const p = project.data;
 const fmt = (n: number) => n.toLocaleString(t(lang).locale);
 const headingId = `band-${project.id}`;
 
-// the composition: the first screen large at the top, the second smaller and overlapping it lower down.
-// Sizes are in units of the box width; the box is as tall as the two need, with no empty margin.
-const [a, b] = shots;
-const ar = (s: OwnShot) => s.src.width / s.src.height;
-const A = { w: reverse ? 0.86 : 0.88 };
-const B = { w: reverse ? 0.7 : 0.72 };
-const aH = A.w / ar(a);
-const bTop = aH * (reverse ? 0.86 : 0.82);
-const boxH = Math.max(aH, bTop + B.w / ar(b));
-const pct = (v: number) => `${((v / boxH) * 100).toFixed(2)}%`;
 ---
 
 <section id={id} class:list={['lib-band', surface && 'lib-surface', reverse && 'lib-rev']} aria-labelledby={headingId}>
@@ -91,34 +82,15 @@ const pct = (v: number) => `${((v / boxH) * 100).toFixed(2)}%`;
       )}
 
       <p class="lib-actions">
-        <a class="btn btn-primary" href={localePath(lang, `/projects/${project.id}`)}>{T.caseStudy} <Symbol name="arrow_forward" size={18} /></a>
+        <a class="btn btn-primary" href={localePath(lang, `/projects/${project.id}`)}>{T.caseStudy} <Symbol name="arrow_forward" size={20} /></a>
         {p.repo && <a class="btn btn-ghost" href={`https://github.com/ales-drnz/${p.repo}`} target="_blank" rel="noopener"><Icon name="github" size={16} /> GitHub</a>}
         {p.package && <a class="btn btn-ghost" href={`https://pub.dev/packages/${p.package}`} target="_blank" rel="noopener"><Icon name="pubdev" size={16} /> pub.dev</a>}
       </p>
     </div>
 
-    <figure class="comp lib-media" style={`aspect-ratio:1 / ${boxH.toFixed(4)}`}>
-      <button
-        type="button"
-        class="shot"
-        data-lb={project.id}
-        data-lb-at="0"
-        aria-label={`${p.title}: ${a.view[lang]}`}
-        style={`${reverse ? 'right' : 'left'}:0;top:0;width:${A.w * 100}%;aspect-ratio:${a.src.width} / ${a.src.height};z-index:1`}
-      >
-        <Image src={a.src} alt={`${p.title}: ${a.view[lang]}`} widths={[640, 960, 1400]} sizes="(min-width: 1024px) 40vw, 92vw" />
-      </button>
-      <button
-        type="button"
-        class="shot"
-        data-lb={project.id}
-        data-lb-at="1"
-        aria-label={`${p.title}: ${b.view[lang]}`}
-        style={`${reverse ? 'left' : 'right'}:0;top:${pct(bTop)};width:${B.w * 100}%;aspect-ratio:${b.src.width} / ${b.src.height};z-index:2`}
-      >
-        <Image src={b.src} alt={`${p.title}: ${b.view[lang]}`} widths={[480, 800, 1200]} sizes="(min-width: 1024px) 32vw, 72vw" />
-      </button>
-    </figure>
+    <div class="lib-media">
+      <Stack id={project.id} title={p.title} shots={shots} reverse={reverse} sizes="(min-width: 1024px) 44vw, 88vw" lang={lang} />
+    </div>
   </div>
 </section>
 
@@ -155,24 +127,33 @@ const pct = (v: number) => `${((v / boxH) * 100).toFixed(2)}%`;
   }
   @media (min-width: 1024px) {
     .lib-grid {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: 24px;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: clamp(40px, 5vw, 80px);
       align-items: center;
     }
     .lib-copy {
-      grid-column: 1 / span 5;
       max-width: none;
     }
-    .lib-media {
-      grid-column: 7 / span 6;
+    .lib-rev .lib-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     }
     .lib-rev .lib-copy {
-      grid-column: 8 / span 5;
+      grid-column: 2;
       grid-row: 1;
     }
     .lib-rev .lib-media {
-      grid-column: 1 / span 6;
+      grid-column: 1;
       grid-row: 1;
+    }
+  }
+  /* the stack is as wide as its column, but always leaves the same air above and below under the header */
+  @media (min-width: 1024px) {
+    .lib-media :global(.stack) {
+      width: min(100%, calc((calc(var(--svh, 1svh) * 100) - 56px - 2 * clamp(32px, calc(var(--svh, 1svh) * 8), 96px)) / var(--stack-h)));
+      margin-left: auto;
+    }
+    .lib-rev .lib-media :global(.stack) {
+      margin-inline: 0 auto;
     }
   }
   /* the logo sits beside the name, sized to its cap height */

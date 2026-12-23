@@ -14,7 +14,7 @@ stack: [Dart, FFI, C, libsmb2, OpenSSL, Go]
 highlights:
   - One connection per worker isolate, each call sent to the least busy one
   - Reconnects for every caller and repeats the call when that is safe
-  - SMB3 encryption with AES-GCM, typed NT status errors and reads with no extra copies
+  - SMB3 signing and encryption, copies made by the server, and directory changes as they happen
 logo: ../../assets/projects/dart-smb2/dart_smb2.png
 links:
   - { label: GitHub, url: 'https://github.com/ales-drnz/dart_smb2' }
