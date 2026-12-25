@@ -1,5 +1,5 @@
 ---
-source: f942a34f23af
+source: 1e1e80a087a8
 ---
 
 <picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_smb2/main/imgs/figures/banner.svg" width="100%" alt="dart_smb2. Condivisioni di file SMB2 e SMB3 per Dart e Flutter."></picture>
@@ -43,7 +43,7 @@ final entries = await pool.listDirectory('Night Ferry');
 </td>
 <td width="50%" valign="top">
 <h3><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_smb2/main/imgs/figures/icon_4.svg" width="28" align="absmiddle" alt=""></picture> Stream con lettura anticipata</h3>
-<p><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_smb2/main/imgs/figures/feature_4.svg" width="100%" alt="streamFile a blocchi di 4 MiB: mentre il tuo listener gestisce un blocco, i due successivi vengono letti in anticipo. Mentre è in pausa non parte nessuna nuova lettura"></picture></p>
+<p><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_smb2/main/imgs/figures/feature_4.svg" width="100%" alt="streamFile a blocchi di 4 MiB, il primo di 960 KiB al massimo: mentre il tuo listener gestisce un blocco, i due successivi vengono letti in anticipo. Mentre è in pausa non parte nessuna nuova lettura"></picture></p>
 <p><code>streamFile</code> resta due blocchi avanti rispetto al tuo listener, e non invia nuove letture mentre è in pausa.</p>
 </td>
 </tr>
@@ -68,7 +68,7 @@ final entries = await pool.listDirectory('Night Ferry');
 
 ```yaml
 dependencies:
-  dart_smb2: ^0.7.2
+  dart_smb2: ^0.7.7
 ```
 
 Richiede Dart 3.10 o successivo, e Flutter 3.47 o successivo in un'app Flutter. La prima build scarica libsmb2 e ne verifica lo SHA-256.
@@ -176,7 +176,7 @@ try {
 }
 ```
 
-Ogni errore ha lo stesso `type` su ogni piattaforma. Quando una connessione cade, il pool si riconnette e ripete una volta una lettura o un elenco, mentre gli altri worker vanno avanti. Vedi [Errors and cancellation](https://pub.dev/documentation/dart_smb2/latest/topics/Errors%20and%20cancellation-topic.html).
+Ogni errore ha lo stesso `type` su ogni piattaforma. Quando una connessione cade, il pool si riconnette e ripete una volta una lettura o un elenco, mentre gli altri worker vanno avanti. Un download, uno stream o la lettura di un file aperto aspettano anche il ritorno della rete, 30 secondi per impostazione predefinita. Vedi [Errors and cancellation](https://pub.dev/documentation/dart_smb2/latest/topics/Errors%20and%20cancellation-topic.html).
 
 ---
 
@@ -184,7 +184,7 @@ Ogni errore ha lo stesso `type` su ogni piattaforma. Quando una connessione cade
 
 | Piattaforma&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Cosa dichiara l'app |
 | :--- | :--- |
-| <picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_smb2/main/imgs/figures/os_android.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;Android | `android.permission.INTERNET` nel manifest |
+| <picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_smb2/main/imgs/figures/os_android.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;Android | `android.permission.INTERNET` nel manifest. Un'app con target SDK 37 chiede all'utente anche `android.permission.ACCESS_LOCAL_NETWORK` |
 | <picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_smb2/main/imgs/figures/os_apple.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;iOS, tvOS | `NSLocalNetworkUsageDescription` in `Info.plist` |
 | <picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_smb2/main/imgs/figures/os_apple.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;macOS | `com.apple.security.network.client` in entrambi i file di entitlements |
 | <picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_smb2/main/imgs/figures/os_harmonyos.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;HarmonyOS | `ohos.permission.INTERNET` in `module.json5`. Si compila con [Flutter-OH](https://gitcode.com/CPF-Flutter/flutter_flutter) 3.41.9 o successivo |
@@ -204,8 +204,9 @@ Windows e Linux non richiedono nulla. Gli user define vanno sotto `hooks: user_d
 ## Limiti
 
 - Da SMB 2.0.2 a 3.1.1, senza SMB1. L'accesso è NTLM, senza Kerberos.
-- Il pool di default apre cinque connessioni. Se il server ne accetta meno, `connect` fallisce: passa un `workers` più basso.
-- Dopo una riconnessione un file viene riaperto dal suo percorso. Se nel frattempo qualcuno lo ha sostituito, la lettura prosegue nel nuovo file.
+- Il pool di default apre cinque connessioni. Se il server ne accetta meno, il pool lavora con quelle che ha.
+- Dopo una riconnessione un file viene riaperto dal suo percorso. Se nel frattempo qualcuno lo ha sostituito, la chiamata fallisce con `io`. Un file sovrascritto sul posto conta come lo stesso, e così può essere per uno eliminato e ricreato, se il server gli assegna l'id di quello vecchio.
+- Un upload non aspetta il ritorno della rete: fallisce, e lo fai ripartire tu.
 - Niente web, dove Dart non ha `dart:ffi`.
 
 ---
@@ -238,13 +239,13 @@ I quattro pacchetti hanno lo stesso stile e funzionano anche da soli. Insieme po
 
 ## Storico delle stelle
 
-<a href="https://star-history.com/#ales-drnz/mpv_audio_kit&ales-drnz/dart_smb2&ales-drnz/dart_jellyfin&ales-drnz/dart_plex&Date"><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_smb2/main/imgs/figures/stars.svg" width="100%" alt="Stelle su GitHub al 23-12-2026: mpv_audio_kit 49, dart_smb2 10, dart_jellyfin 2, dart_plex 1"></picture></a>
+<a href="https://star-history.com/#ales-drnz/mpv_audio_kit&ales-drnz/dart_smb2&ales-drnz/dart_jellyfin&ales-drnz/dart_plex&Date"><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_smb2/main/imgs/figures/stars.svg" width="100%" alt="Stelle su GitHub al 25-12-2026: mpv_audio_kit 50, dart_smb2 10, dart_jellyfin 2, dart_plex 1"></picture></a>
 
 ---
 
 ## Licenza
 
-BSD-3-Clause. La [libsmb2](https://github.com/sahlberg/libsmb2) inclusa ([libsmb2-r21](https://github.com/ales-drnz/dart_smb2/releases/tag/libsmb2-r21)), di Ronnie Sahlberg, è LGPL-2.1, con la libcrypto di OpenSSL (Apache-2.0) collegata. [NOTICE](https://github.com/ales-drnz/dart_smb2/blob/HEAD/NOTICE) indica cosa deve includere la tua app.
+BSD-3-Clause. La [libsmb2](https://github.com/sahlberg/libsmb2) inclusa ([libsmb2-r26](https://github.com/ales-drnz/dart_smb2/releases/tag/libsmb2-r26)), di Ronnie Sahlberg, è LGPL-2.1, con la libcrypto di OpenSSL (Apache-2.0) collegata. [NOTICE](https://github.com/ales-drnz/dart_smb2/blob/HEAD/NOTICE) indica cosa deve includere la tua app.
 
 Samba è un marchio della Software Freedom Conservancy, e Windows un marchio di Microsoft. dart_smb2 non è affiliato a nessuno dei due.
 

@@ -59,7 +59,7 @@ const readmes = defineCollection({
     name: 'readmes',
     async load({ store, renderMarkdown, logger }) {
       store.clear();
-      // the GIF demos the site has as MP4s, by name
+      // the animated demos the site has as AVIFs, by name
       const clips = Object.fromEntries(
         readdirSync('public/media', { recursive: true, encoding: 'utf8' })
           .filter((f) => f.endsWith('.avif'))
