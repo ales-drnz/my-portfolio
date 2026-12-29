@@ -13,7 +13,7 @@ rebuilds and deploys it to GitHub Pages on every push and once a night.
 - `src/content/readme-it/*.md` — the Italian READMEs; `source` names the README version they were made from, and an outdated one falls back to English with a build warning
 - `src/lib/data.ts` — build-time GitHub / pub.dev fetching, memoized and failure-tolerant
 - `src/lib/site.ts` — name, socials, education, languages
-- `src/lib/islands.ts` — each featured package with its reference app and the other projects that use it
+- `src/lib/islands.ts` — each featured package with my apps built on it and the other projects that use it
 - `src/lib/showcase.ts` — screenshots of my own projects for the home bands and the lightbox
 - `src/lib/shapes.ts` — the Material shapes as CSS polygons with matching points, so one can turn into another
 - `src/components/` — UI components (Astro only, no client-side framework)
@@ -23,7 +23,7 @@ rebuilds and deploys it to GitHub Pages on every push and once a night.
 
 ## Adding a project
 
-1. Put images in `src/assets/projects/<slug>/` (clips go in `public/media/<slug>/`).
+1. Put images in `src/assets/projects/<slug>/` (clips go in `public/media/<slug>/`, named as in the README, with a `-dark` one beside them if there is).
 2. Create `src/content/projects/<slug>.mdx`, following an existing one; its `repo` gives the page its README.
 3. Translate the README into `src/content/readme-it/<slug>.md` (the build prints the hash to put in `source`).
 4. List its screens in `src/lib/showcase.ts` to show them on the home page.

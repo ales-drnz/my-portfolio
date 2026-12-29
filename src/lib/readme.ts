@@ -47,7 +47,8 @@ const isRelative = (u: string) => !/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(u) && 
 /**
  * The README minus what the page already shows (its title, the line under it, the shield badges),
  * with links into the repo made absolute and GIF and WebP demos swapped for the site's own AVIF copies.
- * @param clips basename (no extension) → public path of an animated AVIF, e.g. playback → /media/mpv-audio-kit/playback.avif
+ * @param clips basename (no extension) → public path of an animated AVIF, e.g. playback → /media/mpv-studio/playback.avif;
+ *   with a <name>-dark beside it, that one is shown while the site is dark
  */
 export function prepareReadme(text: string, repo: string, clips: Record<string, string> = {}): PreparedReadme {
   let md = text.replace(/\r\n/g, '\n');
@@ -83,10 +84,12 @@ export function prepareReadme(text: string, repo: string, clips: Record<string, 
   // GIF and WebP demos: the site's animated AVIF copy (a fraction of the size) where the browser takes it, the README's own elsewhere.
   // Pictures, not video: no browser shows a play button or a bar on them
   const clip = (url: string, alt: string) => {
-    const avif = clips[url.split('/').pop()!.replace(/\.(?:gif|webp)$/i, '')];
-    return avif
-      ? `<picture><source srcset="${avif}" type="image/avif"><img src="${url}" width="100%" alt="${alt.replace(/"/g, '&quot;')}"></picture>`
-      : null;
+    const name = url.split('/').pop()!.replace(/\.(?:gif|webp)$/i, '');
+    const picture = (avif: string, theme = '') =>
+      `<picture${theme}><source srcset="${avif}" type="image/avif"><img src="${url}" width="100%" alt="${alt.replace(/"/g, '&quot;')}"></picture>`;
+    const [light, dark] = [clips[name], clips[`${name}-dark`]];
+    if (!light) return null;
+    return dark ? picture(light, ' class="dark:hidden"') + picture(dark, ' class="hidden dark:block"') : picture(light);
   };
   // a picture that holds only the demo gives way whole, so that none ends up inside another
   md = md.replace(/<picture>(<img\b[^>]*\bsrc="[^"]+\.(?:gif|webp)"[^>]*>)<\/picture>|<img\b[^>]*\bsrc="[^"]+\.(?:gif|webp)"[^>]*>/gi, (m) =>

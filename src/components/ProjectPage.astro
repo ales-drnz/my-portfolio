@@ -327,8 +327,19 @@ const stats = [
       gap: 24px;
     }
   }
-  .readme :global(td[width='25%']) {
-    width: 25%;
+  /* phone screens in a row, all the same width */
+  .readme :global(tbody:has(td:is([width='25%'], [width='33%']))) {
+    display: block;
+  }
+  .readme :global(tr:has(td:is([width='25%'], [width='33%']))) {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: clamp(8px, 2.5vw, 20px);
+  }
+  .readme :global(td:is([width='25%'], [width='33%'])) {
+    width: auto;
+    padding: 0;
   }
   .readme :global(details) {
     margin: var(--s-3) 0;

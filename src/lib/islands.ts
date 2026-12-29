@@ -1,6 +1,6 @@
 /* ------------------------------------------------------------
    Islands: a featured package on the home page together with
-   what belongs to it. The reference app built on it, the repo
+   what belongs to it. My apps built on it, the repo
    that builds its native library (both in the package's band),
    and other people's projects that depend on it (in the
    "built with" section, apart from my own work).
@@ -60,8 +60,8 @@ export interface UsedBy {
 }
 
 export interface Island {
-  /** case-study id of the reference app built on the package */
-  app?: string;
+  /** case-study ids of my apps built on the package, each in a band of its own after it: the reference app first */
+  apps?: string[];
   /** own repos that build the package's native library */
   builtOn: string[];
   /** short line under the native build repo's name */
@@ -97,7 +97,7 @@ export const OTHER_USED_BY: { pkg: string; usedBy: UsedBy[] }[] = [
 /** keyed by the package's case-study id */
 export const ISLANDS: Record<string, Island> = {
   'mpv-audio-kit': {
-    app: 'mpv-studio',
+    apps: ['mpv-studio', 'flumael'],
     builtOn: ['libmpv-scripts'],
     buildNote: note('libmpv and FFmpeg, audio only, built for every platform.', 'libmpv e FFmpeg, solo audio, compilati per ogni piattaforma.'),
     usedBy: [
@@ -420,6 +420,6 @@ export const ISLANDS: Record<string, Island> = {
 
 /** project ids and repo names that live inside an island */
 export const islandMembers = () => ({
-  projects: new Set(Object.values(ISLANDS).flatMap((i) => (i.app ? [i.app] : []))),
+  projects: new Set(Object.values(ISLANDS).flatMap((i) => i.apps ?? [])),
   repos: new Set(Object.values(ISLANDS).flatMap((i) => i.builtOn)),
 });

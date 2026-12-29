@@ -1,0 +1,122 @@
+---
+/* An app of mine in a band of its own, centred: its name, its platforms, and three of its screens one over the
+   other, with the front one moving. */
+import type { CollectionEntry } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import Actions from './Actions.astro';
+import Clip from './Clip.astro';
+import RepoMeta from './RepoMeta.astro';
+import type { getRepo } from '../lib/data';
+import type { OwnShot } from '../lib/showcase';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  repo?: Awaited<ReturnType<typeof getRepo>>;
+  /** at least three: the first is in front */
+  shots: OwnShot[];
+  lang: Lang;
+}
+
+const { project, repo, shots, lang } = Astro.props;
+const p = project.data;
+const title = (s: OwnShot) => `${p.title}: ${s.view[lang]}`;
+const still = async (src: Parameters<typeof getImage>[0]['src'] | undefined) =>
+  src ? (await getImage({ src, width: 1400, format: 'webp' })).src : undefined;
+
+// the clip of each theme, over its first frame, in sight until the clip has loaded
+const clips: { clip: string; poster?: string; class?: string }[] = [];
+if (p.coverClip) {
+  clips.push({ clip: p.coverClip, poster: await still(p.coverPoster ?? p.cover), class: p.coverClipDark && 'contents dark:hidden' });
+  if (p.coverClipDark) clips.push({ clip: p.coverClipDark, poster: await still(p.coverPosterDark ?? p.coverDark), class: 'hidden dark:contents' });
+}
+const place = ['left:21%;top:14%;width:58%', 'left:0;top:39%;width:42%', 'right:0;top:0;width:42%'];
+const ratio = (s: OwnShot) => `aspect-ratio:${s.src.width} / ${s.src.height}`;
+// back to front
+const stack = [2, 1, 0];
+---
+
+{shots.length >= 3 && (
+  <section id={project.id} class="studio" aria-labelledby={`band-${project.id}`} data-opens>
+    <div class="wrap">
+      <h2 id={`band-${project.id}`} class="display-2 named studio-title">
+        {p.logo && <Image src={p.logo} alt="" width={80} height={80} densities={[1, 2, 3]} />}
+        <span>{p.title}</span>
+      </h2>
+      <p class="lede studio-lede">{p.tagline}</p>
+      <p class="studio-platforms">
+        {p.platforms.map((pl) => <span>{pl}</span>)}
+        {repo && <RepoMeta stars={repo.stargazers_count} forks={repo.forks_count} lang={lang} />}
+      </p>
+      <figure class="comp studio-comp" style="aspect-ratio: 16 / 8.4">
+        {stack.map((n) => {
+          const s = shots[n];
+          const front = n === 0;
+          const widths = front ? [640, 960, 1400] : [480, 800, 1200];
+          const sizes = front ? '(min-width: 1344px) 640px, 58vw' : '(min-width: 1344px) 470px, 42vw';
+          return (
+            <button type="button" class:list={['shot', !front && 'shot-back']} data-lb={project.id} data-lb-at={n} aria-label={title(s)} style={`${place[n]};${ratio(s)};z-index:${3 - n}`}>
+              {front && clips.length > 0 ? (
+                clips.map((c) => (
+                  <span class={c.class}>
+                    <img src={c.poster} alt={p.coverAlt ?? ''} loading="lazy" decoding="async" />
+                    <Clip src={c.clip} />
+                  </span>
+                ))
+              ) : (
+                <>
+                  <Image src={s.src} alt={title(s)} widths={widths} sizes={sizes} class:list={[s.dark && 'dark:hidden']} />
+                  {s.dark && <Image src={s.dark} alt={title(s)} widths={widths} sizes={sizes} class="hidden dark:block" />}
+                </>
+              )}
+            </button>
+          );
+        })}
+      </figure>
+      <div class="studio-actions"><Actions project={project} screens={shots.length} center lang={lang} /></div>
+    </div>
+  </section>
+)}
+
+<style>
+  .studio {
+    padding-block: var(--band);
+    text-align: center;
+  }
+  .studio-title {
+    justify-content: center;
+    gap: 0.25em;
+  }
+  .studio-title :global(img) {
+    border-radius: 0.2em;
+  }
+  .studio-lede {
+    margin-top: var(--s-2);
+  }
+  .studio-platforms {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: var(--s-3) 0 0;
+  }
+  .studio-platforms > span:not(.repo-meta) {
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: var(--c-surface-2);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .studio-platforms :global(.repo-meta) {
+    margin-left: 8px;
+  }
+  .studio-comp {
+    max-width: 1100px;
+    margin: var(--s-5) auto 0;
+  }
+  .studio-actions {
+    margin-top: var(--s-5);
+  }
+</style>

@@ -8,7 +8,7 @@ Un player audio per la tua musica, ovunque sia: su un server multimediale, su un
 
 <p><a href="https://ales-drnz.github.io/mpv_studio/"><picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/link_try_it.svg" width="212" alt="Provala nel browser"></picture></a><a href="https://github.com/ales-drnz/mpv_studio/releases/latest"><picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/link_download.svg" width="136" alt="Scarica"></picture></a><a href="https://github.com/ales-drnz/mpv_studio/blob/HEAD/doc/guide.md"><picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/link_guide.svg" width="107" alt="Guida"></picture></a><a href="https://github.com/ales-drnz/mpv_studio/blob/HEAD/CHANGELOG.md"><picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/link_changelog.svg" width="140" alt="Changelog"></picture></a></p>
 
-<a href="https://ales-drnz.github.io/mpv_studio/"><picture><source srcset="/media/mpv-audio-kit/playback.avif" type="image/avif"><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/playback.webp" width="100%" alt="In riproduzione su un desktop: la copertina, la forma d'onda con i capitoli, lo spettro e i misuratori"></picture></a>
+<a href="https://ales-drnz.github.io/mpv_studio/"><picture><source srcset="/media/mpv-studio/playback.avif" type="image/avif"><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/playback.webp" width="100%" alt="In riproduzione su un desktop: la copertina, la forma d'onda con i capitoli, lo spettro e i misuratori"></picture></a>
 
 ---
 
@@ -82,19 +82,19 @@ Nel browser non ci sono Samba, la scelta delle cartelle e i server su semplice `
 
 ### <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/title_library_music.svg" width="28" align="absmiddle" alt=""></picture> Libreria
 
-<picture><source srcset="/media/mpv-audio-kit/stream.avif" type="image/avif"><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/stream.webp" width="100%" alt="La Libreria: gli album di un server Jellyfin a griglia, con il filtro lossless attivo"></picture>
+<picture><source srcset="/media/mpv-studio/stream.avif" type="image/avif"><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/stream.webp" width="100%" alt="La Libreria: gli album di un server Jellyfin a griglia, con il filtro lossless attivo"></picture>
 
 Ogni server conserva la propria ricerca, il proprio ordine e la propria qualità, e sa cosa hai ascoltato. In una condivisione Samba sfogli le cartelle.
 
 ### <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/title_tune.svg" width="28" align="absmiddle" alt=""></picture> Effetti
 
-<picture><source srcset="/media/mpv-audio-kit/effects.avif" type="image/avif"><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/effects.webp" width="100%" alt="La pagina Effetti: una catena del segnale a sinistra, lo stadio scelto al centro, i misuratori a destra"></picture>
+<picture><source srcset="/media/mpv-studio/effects.avif" type="image/avif"><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/effects.webp" width="100%" alt="La pagina Effetti: una catena del segnale a sinistra, lo stadio scelto al centro, i misuratori a destra"></picture>
 
 Trascina un nodo sullo spettro in tempo reale, confronta una catena con il suo bypass allo stesso loudness, ascolta una banda da sola, annulla qualsiasi modifica. Salva con un nome le catene che ti piacciono.
 
 ### <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/title_memory.svg" width="28" align="absmiddle" alt=""></picture> Motore
 
-<picture><source srcset="/media/mpv-audio-kit/engine.avif" type="image/avif"><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/engine.webp" width="100%" alt="La pagina Motore: frequenza di uscita, buffer e CPU, il percorso del segnale con il suo verdetto, la cache nel tempo e l'analisi del brano"></picture>
+<picture><source srcset="/media/mpv-studio/engine.avif" type="image/avif"><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/engine.webp" width="100%" alt="La pagina Motore: frequenza di uscita, buffer e CPU, il percorso del segnale con il suo verdetto, la cache nel tempo e l'analisi del brano"></picture>
 
 Cosa sta facendo il motore adesso: il formato a ogni passaggio, la cache e la rete su un unico asse temporale, il loudness del file.
 
@@ -102,10 +102,10 @@ Cosa sta facendo il motore adesso: il formato a ogni passaggio, la cache e la re
 
 <table>
 <tr>
-<td width="25%"><picture><source srcset="/media/mpv-audio-kit/mobile-playback.avif" type="image/avif"><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/mobile-playback.webp" width="100%" alt="In riproduzione su un telefono"></picture></td>
-<td width="25%"><picture><source srcset="/media/mpv-audio-kit/mobile-stream.avif" type="image/avif"><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/mobile-stream.webp" width="100%" alt="La Libreria su un telefono"></picture></td>
-<td width="25%"><picture><source srcset="/media/mpv-audio-kit/mobile-queue.avif" type="image/avif"><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/mobile-queue.webp" width="100%" alt="La Coda su un telefono"></picture></td>
-<td width="25%"><picture><source srcset="/media/mpv-audio-kit/mobile-effects.avif" type="image/avif"><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/mobile-effects.webp" width="100%" alt="Gli Effetti su un telefono"></picture></td>
+<td width="25%"><picture><source srcset="/media/mpv-studio/mobile-playback.avif" type="image/avif"><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/mobile-playback.webp" width="100%" alt="In riproduzione su un telefono"></picture></td>
+<td width="25%"><picture><source srcset="/media/mpv-studio/mobile-stream.avif" type="image/avif"><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/mobile-stream.webp" width="100%" alt="La Libreria su un telefono"></picture></td>
+<td width="25%"><picture><source srcset="/media/mpv-studio/mobile-queue.avif" type="image/avif"><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/mobile-queue.webp" width="100%" alt="La Coda su un telefono"></picture></td>
+<td width="25%"><picture><source srcset="/media/mpv-studio/mobile-effects.avif" type="image/avif"><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/mobile-effects.webp" width="100%" alt="Gli Effetti su un telefono"></picture></td>
 </tr>
 </table>
 

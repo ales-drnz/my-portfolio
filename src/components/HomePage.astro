@@ -1,22 +1,21 @@
 ---
-/* The home page as a run of full-bleed bands: the hero, my flagship libraries and their reference app, a calm
+/* The home page as a run of full-bleed bands: the hero, my flagship libraries and the apps built on them, a calm
    part with the rest of my work, other developers' apps in their own band, then
    education, activity, upstream contributions and contact. Numbers are fetched at build time. */
 import { MARK } from '../lib/brand';
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Clip from './Clip.astro';
 import Symbol from './Symbol.astro';
 import { circle, COOKIE, morph } from '../lib/shapes';
 import RepoMeta from './RepoMeta.astro';
 import Figure from './Figure.astro';
-import Actions from './Actions.astro';
 import Halves from './Halves.astro';
 import SignalPath from './SignalPath.astro';
 import Icon from './Icon.astro';
 import BrandIcon from './BrandIcon.astro';
 import Mark from './Mark.astro';
 import LibraryBand from './LibraryBand.astro';
+import StudioBand from './StudioBand.astro';
 import AppRows from './AppRows.astro';
 import Lightbox from './Lightbox.astro';
 import ContributionGraph from './ContributionGraph.astro';
@@ -99,21 +98,25 @@ const stats: { value: string; unit?: string; label: string; href: string; icon: 
 const lead = [stats[0], stats[4]];
 const follow = [stats[1], stats[2], stats[3], stats[5]];
 
-/* ---------- my work: library bands, their reference apps, then the rest ---------- */
+/* ---------- my work: library bands, the apps built on them, then the rest ---------- */
 const members = islandMembers();
 const bands = await Promise.all(
   projects
     .filter((p) => ISLANDS[p.id])
     .map(async (project) => {
       const island = ISLANDS[project.id];
-      const app = island.app ? byId(island.app) : undefined;
-      const [repo, pkg, appRepo] = await Promise.all([
+      const [repo, pkg, apps] = await Promise.all([
         project.data.repo ? getRepo(project.data.repo) : undefined,
         project.data.package ? getPackage(project.data.package) : null,
-        app?.data.repo ? getRepo(app.data.repo) : undefined,
+        Promise.all(
+          (island.apps ?? [])
+            .map(byId)
+            .filter((app) => app !== undefined)
+            .map(async (app) => ({ app, repo: app.data.repo ? await getRepo(app.data.repo) : undefined })),
+        ),
       ]);
       const builtOn = island.builtOn.map((n) => repos.find((r) => r.name === n)).filter((r) => r !== undefined);
-      return { project, island, repo, pkg, app, appRepo, builtOn };
+      return { project, island, repo, pkg, apps, builtOn };
     }),
 );
 const rest = projects.filter((p) => !ISLANDS[p.id] && !members.projects.has(p.id));
@@ -130,13 +133,6 @@ const tools = rest.filter((p) => !p.data.package).map((p) => ({ p, shots: OWN_SH
 // anything public on GitHub that no section covers yet
 const covered = new Set([...projects.flatMap((p) => [p.data.repo, ...p.data.alsoCovers]), ...members.repos].filter(Boolean));
 const moreRepos = own.filter((r) => !covered.has(r.name)).sort((a, b) => b.stargazers_count - a.stargazers_count);
-
-const studioBand = bands.find((b) => b.app);
-const studio = studioBand?.app;
-const studioShots = studio ? (OWN_SHOTS[studio.id] ?? []) : [];
-// the clip's first frame, in sight until the clip has loaded
-const studioPosterSrc = studio?.data.coverPoster ?? studio?.data.cover;
-const studioPoster = studioPosterSrc ? await getImage({ src: studioPosterSrc, width: 1400, format: 'webp' }) : null;
 
 /* ---------- other developers' apps ---------- */
 const { apps, perPackage } = await getCatalogue(lang);
@@ -218,7 +214,7 @@ const onTop = topPRs?.[0] === 'sahlberg/libsmb2' ? byId('dart-smb2') : undefined
     </div>
   </section>
 
-  <!-- ===================== MY WORK: library bands and the reference app ===================== -->
+  <!-- ===================== MY WORK: library bands and the apps built on them ===================== -->
   {bands.map((b, i) => (
     <Fragment>
       <LibraryBand
@@ -232,40 +228,7 @@ const onTop = topPRs?.[0] === 'sahlberg/libsmb2' ? byId('dart-smb2') : undefined
         reverse={i % 2 === 1}
         lang={lang}
       />
-      {b === studioBand && studio && studioShots.length >= 3 && (
-        <section id={studio.id} class="studio" aria-labelledby="band-studio" data-opens>
-          <div class="wrap">
-            <h2 id="band-studio" class="display-2 named studio-title">
-              {studio.data.logo && <Image src={studio.data.logo} alt="" width={80} height={80} densities={[1, 2, 3]} />}
-              <span>{studio.data.title}</span>
-            </h2>
-            <p class="lede studio-lede">{studio.data.tagline}</p>
-            <p class="studio-platforms">
-              {studio.data.platforms.map((pl) => <span>{pl}</span>)}
-              {b.appRepo && <RepoMeta stars={b.appRepo.stargazers_count} forks={b.appRepo.forks_count} lang={lang} />}
-            </p>
-            <figure class="comp studio-comp" style="aspect-ratio: 16 / 8.4">
-              <button type="button" class="shot shot-back" data-lb={studio.id} data-lb-at="2" aria-label={`${studio.data.title}: ${studioShots[2].view[lang]}`} style={`right:0;top:0;width:42%;aspect-ratio:${studioShots[2].src.width} / ${studioShots[2].src.height};z-index:1`}>
-                <Image src={studioShots[2].src} alt={`${studio.data.title}: ${studioShots[2].view[lang]}`} widths={[480, 800, 1200]} sizes="(min-width: 1344px) 470px, 42vw" />
-              </button>
-              <button type="button" class="shot shot-back" data-lb={studio.id} data-lb-at="1" aria-label={`${studio.data.title}: ${studioShots[1].view[lang]}`} style={`left:0;top:39%;width:42%;aspect-ratio:${studioShots[1].src.width} / ${studioShots[1].src.height};z-index:2`}>
-                <Image src={studioShots[1].src} alt={`${studio.data.title}: ${studioShots[1].view[lang]}`} widths={[480, 800, 1200]} sizes="(min-width: 1344px) 470px, 42vw" />
-              </button>
-              <button type="button" class="shot" data-lb={studio.id} data-lb-at="0" aria-label={`${studio.data.title}: ${studioShots[0].view[lang]}`} style={`left:21%;top:14%;width:58%;aspect-ratio:${studioShots[0].src.width} / ${studioShots[0].src.height};z-index:3`}>
-                {studio.data.coverClip && studioPoster ? (
-                  <>
-                    <img src={studioPoster.src} alt={studio.data.coverAlt ?? ''} loading="lazy" decoding="async" />
-                    <Clip src={studio.data.coverClip} />
-                  </>
-                ) : (
-                  <Image src={studioShots[0].src} alt={`${studio.data.title}: ${studioShots[0].view[lang]}`} widths={[640, 960, 1400]} sizes="(min-width: 1344px) 640px, 58vw" />
-                )}
-              </button>
-            </figure>
-            <div class="studio-actions"><Actions project={studio} screens={studioShots.length} center lang={lang} /></div>
-          </div>
-        </section>
-      )}
+      {b.apps.map(({ app, repo }) => <StudioBand project={app} repo={repo} shots={OWN_SHOTS[app.id] ?? []} lang={lang} />)}
     </Fragment>
   ))}
 
@@ -537,48 +500,6 @@ const onTop = topPRs?.[0] === 'sahlberg/libsmb2' ? byId('dart-smb2') : undefined
     font-variant-numeric: tabular-nums;
     color: var(--c-subtle);
   }
-  /* ---------- MPV Studio, centred ---------- */
-  .studio {
-    padding-block: var(--band);
-    text-align: center;
-  }
-  .studio-title {
-    justify-content: center;
-    gap: 0.25em;
-  }
-  .studio-title :global(img) {
-    border-radius: 0.2em;
-  }
-  .studio-lede {
-    margin-top: var(--s-2);
-  }
-  .studio-platforms {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    margin: var(--s-3) 0 0;
-  }
-  .studio-platforms > span:not(.repo-meta) {
-    padding: 6px 12px;
-    border-radius: 10px;
-    background: var(--c-surface-2);
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.4;
-  }
-  .studio-platforms :global(.repo-meta) {
-    margin-left: 8px;
-  }
-  .studio-comp {
-    max-width: 1100px;
-    margin: var(--s-5) auto 0;
-  }
-  .studio-actions {
-    margin-top: var(--s-5);
-  }
-
   /* ---------- the calm part ---------- */
   .clients {
     padding-top: var(--sec);

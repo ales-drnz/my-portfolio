@@ -1,7 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fetchReadme, prepareReadme, readmeHash, lazyImages } from './lib/readme';
 
 const projects = defineCollection({
@@ -34,6 +34,9 @@ const projects = defineCollection({
       coverClip: z.string().optional(),
       /** the clip's first frame, the still for browsers without animated AVIF (cover stays the page's image) */
       coverPoster: image().optional(),
+      /** the clip and its first frame in a dark theme */
+      coverClipDark: z.string().optional(),
+      coverPosterDark: image().optional(),
       links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
     }),
 });
@@ -59,12 +62,13 @@ const readmes = defineCollection({
     name: 'readmes',
     async load({ store, renderMarkdown, logger }) {
       store.clear();
-      // the animated demos the site has as AVIFs, by name
-      const clips = Object.fromEntries(
-        readdirSync('public/media', { recursive: true, encoding: 'utf8' })
-          .filter((f) => f.endsWith('.avif'))
-          .map((f) => [f.split('/').pop()!.replace(/\.avif$/, ''), `/media/${f}`]),
-      );
+      // the animated demos the site has as AVIFs, by name: each project's are in the folder with its name
+      const clipsOf = (id: string) =>
+        Object.fromEntries(
+          (existsSync(`public/media/${id}`) ? readdirSync(`public/media/${id}`) : [])
+            .filter((f) => f.endsWith('.avif'))
+            .map((f) => [f.replace(/\.avif$/, ''), `/media/${id}/${f}`]),
+        );
       const dir = 'src/content/projects';
       const repos = readdirSync(dir)
         .filter((f) => f.endsWith('.mdx'))
@@ -76,7 +80,7 @@ const readmes = defineCollection({
         repos.map(async ({ id, repo }) => {
           const text = await fetchReadme(repo);
           if (!text) return logger.warn(`README of ${repo} not available, ${id} shows its tagline only`);
-          const { subtitle, markdown } = prepareReadme(text, repo, clips);
+          const { subtitle, markdown } = prepareReadme(text, repo, clipsOf(id));
           const rendered = await renderMarkdown(markdown);
           store.set({
             id,

@@ -47,6 +47,13 @@ export const OWN_SHOTS: Record<string, OwnShot[]> = {
     shot('mpv-audio-kit/console-poster.jpg', 'console', 'console'),
     shot('mpv-audio-kit/stream-poster.jpg', 'stream', 'stream'),
   ],
+  flumael: [
+    shot('flumael/home.png', 'home', 'home', 'flumael/home-dark.png'),
+    shot('flumael/lyrics.png', 'lyrics', 'testo', 'flumael/lyrics-dark.png'),
+    shot('flumael/library.png', 'library', 'libreria', 'flumael/library-dark.png'),
+    shot('flumael/friends.png', 'friends', 'amici', 'flumael/friends-dark.png'),
+    shot('flumael/album.png', 'album', 'album', 'flumael/album-dark.png'),
+  ],
   'dart-smb2': [
     shot('dart-smb2/fig-architecture.png', 'architecture', 'architettura', 'dart-smb2/fig-architecture-dark.png'),
     shot('dart-smb2/fig-reconnect.png', 'reconnect', 'riconnessione', 'dart-smb2/fig-reconnect-dark.png'),
