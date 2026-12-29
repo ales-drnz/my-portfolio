@@ -1,0 +1,214 @@
+---
+// share of code per language across all my repos, as horizontal bars read left to right, each with its
+// share and its size written out. The long tail folds into "Other"
+import BrandIcon, { type BrandKey } from './BrandIcon.astro';
+import { t, type Lang } from '../lib/i18n';
+import type { LanguageShare } from '../lib/data';
+
+interface Props {
+  languages: LanguageShare[];
+  lang: Lang;
+  /** languages shown before the rest is folded into "Other" */
+  top?: number;
+}
+
+const { languages, lang, top = 6 } = Astro.props;
+const T = t(lang).code;
+
+// GitHub linguist names → simple-icons logos
+const LOGOS: Record<string, BrandKey> = {
+  Dart: 'siDart',
+  'C++': 'siCplusplus',
+  C: 'siC',
+  Python: 'siPython',
+  Shell: 'siGnubash',
+  CMake: 'siCmake',
+  Go: 'siGo',
+  QML: 'siQt',
+  TypeScript: 'siTypescript',
+  JavaScript: 'siJavascript',
+  Swift: 'siSwift',
+  Kotlin: 'siKotlin',
+  Svelte: 'siSvelte',
+  Astro: 'siAstro',
+  CSS: 'siCss',
+  HTML: 'siHtml5',
+  MDX: 'siMdx',
+  Ruby: 'siRuby',
+  GLSL: 'siOpengl',
+  Dockerfile: 'siDocker',
+};
+
+
+const shown = languages.slice(0, top);
+const tail = languages.slice(top);
+const rest = tail.reduce((s, l) => s + l.share, 0);
+const rows = [
+  ...shown.map((l) => ({ ...l, other: false })),
+  ...(rest > 0 ? [{ name: T.other, share: rest, bytes: tail.reduce((s, l) => s + l.bytes, 0), other: true }] : []),
+];
+// the track is the whole of the code: each bar is its language's share of it
+const total = languages.reduce((s, l) => s + l.bytes, 0);
+
+const pct = (share: number) =>
+  `${(share * 100).toLocaleString(t(lang).locale, { maximumFractionDigits: 1, minimumFractionDigits: share < 0.1 ? 1 : 0 })}%`;
+
+const size = (bytes: number) =>
+  new Intl.NumberFormat(t(lang).locale, { style: 'unit', unit: bytes >= 1e6 ? 'megabyte' : 'kilobyte', maximumFractionDigits: 1 }).format(
+    bytes >= 1e6 ? bytes / 1e6 : bytes / 1e3,
+  );
+---
+
+{
+  rows.length > 0 && (
+    <figure class="code-languages">
+      <figcaption class="cl-head">
+        <p class="cl-title">{T.title}</p>
+        <p class="cl-total tabular-nums">{T.size(size(total))}</p>
+      </figcaption>
+      <ol class="cl-bars" aria-label={T.title}>
+        {rows.map((r, i) => (
+          <li class:list={['cl-row', { 'is-other': r.other }]} style={`--i:${i}`} aria-label={T.row(r.name, pct(r.share))}>
+            <span class="cl-name" aria-hidden="true">
+              <span class="cl-logo">{r.other ? <span class="cl-more">•••</span> : LOGOS[r.name] && <BrandIcon name={LOGOS[r.name]} size={20} />}</span>
+              <span class="truncate">{r.name}</span>
+            </span>
+            <span class="cl-track" aria-hidden="true">
+              <span class="cl-bar" style={`--w:${(r.share * 100).toFixed(2)}%`} />
+            </span>
+            <span class="cl-val tabular-nums" aria-hidden="true">{pct(r.share)}</span>
+            <span class="cl-size tabular-nums" aria-hidden="true">{size(r.bytes)}</span>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  )
+}
+
+<style>
+  .code-languages {
+    margin: 0;
+    padding: var(--s-3);
+    border-radius: var(--r-box);
+    background: var(--c-surface);
+  }
+  .cl-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-2);
+    margin-bottom: var(--s-2);
+  }
+  .cl-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .cl-total {
+    margin: 0;
+    font: 500 11px var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--c-subtle);
+  }
+  .cl-bars {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* logo and name, the bar on a soft track, the share, the size: names and bars line up from row to row */
+  .cl-row {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr) 3.75rem;
+    align-items: center;
+    gap: var(--s-2);
+    padding: 8px 0;
+    font-size: 15px;
+    transition: opacity var(--dur-2) var(--ease-out);
+  }
+  @media (min-width: 640px) {
+    .cl-row {
+      grid-template-columns: 9rem minmax(0, 1fr) 4rem 5rem;
+    }
+  }
+  /* pointing at a row lifts it, the others step back */
+  .cl-bars:has(.cl-row:hover) .cl-row:not(:hover) {
+    opacity: 0.4;
+  }
+  .cl-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    color: var(--c-fg);
+  }
+  .cl-logo {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+  }
+  .cl-track {
+    display: block;
+    height: 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--c-fg) 7%, transparent);
+    overflow: clip;
+  }
+  .cl-bar {
+    display: block;
+    width: max(var(--w), 10px);
+    height: 100%;
+    border-radius: 999px;
+    background: var(--c-accent);
+    transform-origin: left;
+  }
+  .cl-more {
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--c-subtle);
+  }
+  .is-other .cl-name {
+    color: var(--c-muted);
+  }
+  .is-other .cl-bar {
+    background: var(--c-subtle);
+  }
+  .cl-val {
+    text-align: right;
+    font-weight: 600;
+    color: var(--c-fg);
+  }
+  .cl-size {
+    display: none;
+    text-align: right;
+    font-size: 13px;
+    color: var(--c-subtle);
+  }
+  @media (min-width: 640px) {
+    .cl-size {
+      display: block;
+    }
+  }
+  /* the bars grow from the left as the block scrolls into view, one row a moment after the one above */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .cl-bar {
+        animation: cl-grow linear both;
+      }
+      .cl-row .cl-bar {
+        animation-timeline: view();
+        animation-range: entry calc(20px + var(--i) * 14px) entry calc(180px + var(--i) * 14px);
+      }
+    }
+  }
+  @keyframes cl-grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+</style>

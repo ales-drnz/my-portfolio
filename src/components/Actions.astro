@@ -1,0 +1,29 @@
+---
+/* A project's links on the home page: its page, its screens, the repo, pub.dev. */
+import type { CollectionEntry } from 'astro:content';
+import Symbol from './Symbol.astro';
+import Icon from './Icon.astro';
+import { t, localePath, type Lang } from '../lib/i18n';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  /** how many screens the lightbox has of it, for a project without diagrams */
+  screens?: number;
+  center?: boolean;
+  /** narrower pills while its column is */
+  tight?: boolean;
+  lang: Lang;
+}
+
+const { project, screens = 0, center = false, tight = false, lang } = Astro.props;
+const T = t(lang).home;
+const p = project.data;
+const btn = (kind: string) => ['btn', kind, tight && 'btn-tight'];
+---
+
+<p class:list={['btn-group', center && 'is-center']}>
+  <a class:list={btn('btn-primary')} href={localePath(lang, `/projects/${project.id}`)}>{T.caseStudy} <Symbol name="arrow_forward" size={20} /></a>
+  {screens > 0 && <button type="button" class:list={btn('btn-ghost')} data-lb={project.id} data-lb-at="0"><Symbol name="photo_library" size={18} /> {T.viewScreens(screens)}</button>}
+  {p.repo && <a class:list={btn('btn-ghost')} href={`https://github.com/ales-drnz/${p.repo}`} target="_blank" rel="noopener"><Icon name="github" size={16} /> GitHub</a>}
+  {p.package && <a class:list={btn('btn-ghost')} href={`https://pub.dev/packages/${p.package}`} target="_blank" rel="noopener"><Icon name="pubdev" size={16} /> pub.dev</a>}
+</p>

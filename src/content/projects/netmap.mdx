@@ -1,0 +1,23 @@
+---
+title: Netmap
+tagline: A live map and dashboard for a ZeroTier network.
+summary: >-
+  A read-only page for the members of a private ZeroTier network managed with ZTNET. It shows who is connected,
+  how, and how well: a map of every device around the hub, direct or relayed links with their latency, 24-hour
+  availability, what changed and when, and the services you can reach inside the network.
+kind: tool
+order: 7
+repo: netmap
+platforms: [Docker (amd64, arm64), Node.js 22+]
+stack: [Flutter, Dart, TypeScript, Node.js, Docker, ZeroTier]
+highlights:
+  - Connection status in plain words, with the technical details right under it
+  - DNS, routes and addresses followed from the controller to the hub
+  - The ZTNET token and members' public IPs never reach the browser
+logo: ../../assets/projects/netmap/netmap-logo.png
+cover: ../../assets/projects/netmap/home.png
+coverDark: ../../assets/projects/netmap/home-dark.png
+coverAlt: Netmap's map, the hub joined to one lane per state, beside the panel saying "Through a relay"
+links:
+  - { label: GitHub, url: 'https://github.com/ales-drnz/netmap' }
+---

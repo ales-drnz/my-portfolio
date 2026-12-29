@@ -1,0 +1,351 @@
+---
+/* One signal from my libraries to other people's apps: how many there are, each library in its own shape and as large
+   as its share, the stars they have between them. The line runs once, when the path comes into the window, and every
+   shape opens as it is reached. Pressing a library keeps only its apps in the carousels below (AppRows). */
+import Symbol from './Symbol.astro';
+import { circle, libraryShape, morph } from '../lib/shapes';
+import { compact } from '../lib/data';
+import { t, type Lang } from '../lib/i18n';
+
+interface Props {
+  total: number;
+  stars: number;
+  nodes: { pkg: string; count: number }[];
+  lang: Lang;
+}
+
+const { total, stars, nodes, lang } = Astro.props;
+const S = t(lang).home.showcase;
+const most = Math.max(...nodes.map((n) => n.count));
+const disc = morph(circle, 0);
+---
+
+<div class="signal">
+  <div class="sp" data-opens-at="0.7" style={`--disc:${disc}`}>
+    <p class="sp-total"><b>{total}</b><span>{S.depend}</span></p>
+    <ul class="sp-nodes">
+      <svg class="sp-wave" aria-hidden="true"><path /></svg>
+      {nodes.map((n, i) => {
+        const shape = libraryShape(n.pkg);
+        return (
+          <li style={`--share:${Math.sqrt(n.count / most).toFixed(4)};--at:${((i + 0.6) / (nodes.length + 0.6)).toFixed(3)};--shape:${morph(shape, 1)};--closed:${morph(shape, 0.45)}`}>
+            <span class="sp-spot">
+              <button type="button" class="sp-node" data-filter={n.pkg} aria-pressed="false" aria-label={`${n.count} ${S.on(n.pkg)}`}>{n.count}</button>
+            </span>
+            <span class="sp-name" aria-hidden="true">{n.pkg}</span>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="sp-end"><span class="sp-stars"><Symbol name="star" fill size={40} /><b>{compact(stars)}</b></span><span>{S.starsBetween}</span></p>
+  </div>
+</div>
+
+<style>
+  .signal {
+    container-type: inline-size;
+    margin-top: var(--s-5);
+  }
+  .sp {
+    /* one pixel of the drawing at its full width of 1296 */
+    --u: clamp(0.55px, calc(100cqi / 1296), 1px);
+    --zone: calc(var(--u) * 184);
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--c-muted);
+  }
+  p {
+    margin: 0;
+  }
+  b {
+    font-weight: 700;
+    line-height: 1;
+    color: var(--c-fg);
+    font-variant-numeric: tabular-nums;
+  }
+  .sp-total,
+  .sp-end {
+    flex: none;
+    display: grid;
+    grid-template-rows: var(--zone) minmax(44px, auto);
+    justify-items: center;
+    align-items: start;
+    row-gap: 16px;
+  }
+  .sp-total {
+    width: calc(var(--u) * 208);
+  }
+  .sp-total b {
+    align-self: center;
+    font-size: calc(var(--u) * 168);
+    letter-spacing: -0.05em;
+  }
+  .sp-end {
+    width: calc(var(--u) * 170);
+  }
+  .sp-stars {
+    align-self: center;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp-stars :global(svg) {
+    width: calc(var(--u) * 40);
+    height: calc(var(--u) * 40);
+    color: var(--c-accent);
+  }
+  .sp-stars b {
+    font-size: calc(var(--u) * 52);
+    font-variant-numeric: normal;
+    letter-spacing: -0.03em;
+  }
+  .sp-nodes {
+    flex: 1;
+    display: flex;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    --size: calc(var(--u) * (72 + 96 * var(--share)));
+    flex: calc(72 + 96 * var(--share)) 1 0;
+    display: grid;
+    grid-template-rows: var(--zone) minmax(44px, auto);
+    row-gap: 16px;
+    justify-items: center;
+    min-width: 0;
+  }
+  .sp-spot {
+    display: grid;
+    place-items: center;
+  }
+  .sp-node {
+    position: relative;
+    isolation: isolate;
+    width: var(--size);
+    height: var(--size);
+    font-size: calc(var(--size) * 0.36);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--c-fg);
+    cursor: pointer;
+    transition: transform var(--spring-default-t) var(--spring-default);
+  }
+  .sp-node:focus-visible {
+    border-radius: 50%;
+  }
+  /* the shape: a disc until the signal arrives, closing up when pressed, turned a little under the pointer */
+  .sp-node::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--c-tint);
+    clip-path: var(--shape);
+    transition:
+      clip-path var(--spring-default-t) var(--spring-default),
+      transform var(--spring-default-t) var(--spring-default);
+  }
+  @media (hover: hover) {
+    .sp-node:hover::before {
+      background: var(--c-tint-strong);
+      transform: rotate(0.2rad);
+    }
+  }
+  .sp-node[aria-pressed='true'] {
+    color: var(--c-on-accent);
+  }
+  .sp-node[aria-pressed='true']::before {
+    background: var(--c-accent);
+    transform: rotate(0.2rad);
+  }
+  .sp-node:active {
+    transform: scale(0.56);
+  }
+  .sp-node:active::before {
+    clip-path: var(--closed);
+  }
+  .sp-name {
+    align-self: center;
+    font: 500 13px/1.5 var(--font-mono);
+    color: var(--c-fg);
+  }
+  li:has([aria-pressed='true']) .sp-name {
+    font-weight: 600;
+    color: var(--c-accent);
+  }
+  .sp-wave {
+    position: absolute;
+    left: calc(var(--u) * 214);
+    top: 0;
+    width: calc(100% - var(--u) * 390);
+    height: var(--zone);
+    overflow: visible;
+  }
+  .sp-wave path {
+    fill: none;
+    stroke: var(--c-accent);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* ---------- the signal travels once ---------- */
+  .is-waiting .sp-wave {
+    visibility: hidden;
+  }
+  .is-waiting .sp-node {
+    transform: scale(0.2);
+  }
+  .is-waiting .sp-node::before {
+    clip-path: var(--disc);
+  }
+  .is-opening .sp-wave {
+    animation: sp-run 1300ms var(--ease-out) backwards;
+  }
+  .is-opening .sp-node {
+    animation: sp-grow var(--spring-default-t) var(--spring-default) calc(var(--at) * 1300ms) backwards;
+  }
+  .is-opening .sp-node::before {
+    animation: sp-open var(--spring-default-t) var(--spring-default) calc(var(--at) * 1300ms) backwards;
+  }
+  @keyframes sp-run {
+    from {
+      clip-path: inset(-12px 100% -12px -12px);
+    }
+    to {
+      clip-path: inset(-12px);
+    }
+  }
+  @keyframes sp-run-down {
+    from {
+      clip-path: inset(-12px -12px 100% -12px);
+    }
+    to {
+      clip-path: inset(-12px);
+    }
+  }
+  @keyframes sp-grow {
+    from {
+      transform: scale(0.2);
+    }
+  }
+  @keyframes sp-open {
+    from {
+      clip-path: var(--disc);
+    }
+  }
+  /* ---------- a phone: the path goes down ---------- */
+  @media (max-width: 767px) {
+    .sp {
+      --lane: 104px;
+      flex-direction: column;
+      align-items: stretch;
+      text-align: left;
+      font-size: 14px;
+    }
+    .sp-total {
+      display: block;
+      justify-items: start;
+      width: auto;
+    }
+    .sp-total b {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 112px;
+      line-height: 0.9;
+    }
+    .sp-nodes {
+      position: relative;
+      flex-direction: column;
+      gap: 28px;
+      padding: 48px 0 40px;
+    }
+    li {
+      --size: calc(56px + 48px * var(--share));
+      flex: none;
+      grid-template: auto / var(--lane) minmax(0, 1fr);
+      gap: 20px;
+      align-items: center;
+      justify-items: start;
+    }
+    .sp-spot {
+      width: 100%;
+    }
+    .sp-name {
+      font-size: 14px;
+    }
+    .sp-wave {
+      left: 0;
+      top: 14px;
+      width: var(--lane);
+      height: calc(100% - 14px);
+    }
+    .is-opening .sp-wave {
+      animation-name: sp-run-down;
+    }
+    .sp-end {
+      width: auto;
+      grid-template: auto auto / var(--lane) minmax(0, 1fr);
+      gap: 4px 20px;
+      justify-items: start;
+    }
+    .sp-stars {
+      display: contents;
+    }
+    .sp-stars :global(svg) {
+      grid-row: 1 / 3;
+      place-self: center;
+      width: 44px;
+      height: 44px;
+    }
+    .sp-stars b {
+      font-size: 40px;
+    }
+    .sp-end > span:last-child {
+      grid-column: 2;
+    }
+  }
+</style>
+
+<script>
+  // the wave as Material draws progress, as long as the path is, calm at both ends
+  function draw(svg: SVGSVGElement) {
+    const { clientWidth: w, clientHeight: h } = svg;
+    const down = h > w;
+    const end = down ? h : w;
+    const mid = (down ? w : h) / 2;
+    if (!end) return;
+    let d = '';
+    for (let s = 0; ; s = Math.min(s + 3, end)) {
+      const calm = Math.max(0, Math.min(1, Math.min(s, end - s) / 40));
+      const off = (mid + 6 * calm * Math.sin((s * Math.PI) / 20)).toFixed(1);
+      d += `${s ? 'L' : 'M'}${down ? `${off} ${s.toFixed(1)}` : `${s.toFixed(1)} ${off}`}`;
+      if (s >= end) break;
+    }
+    svg.firstElementChild!.setAttribute('d', d);
+  }
+  let watch: ResizeObserver | undefined;
+  document.addEventListener('astro:page-load', () => {
+    watch?.disconnect();
+    const svg = document.querySelector<SVGSVGElement>('.sp-wave');
+    if (!svg) return;
+    watch = new ResizeObserver(() => draw(svg));
+    watch.observe(svg);
+    // pressing a library again lets every app back in; the carousels listen for it
+    const nodes = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    for (const node of nodes)
+      node.addEventListener('click', () => {
+        const on = node.getAttribute('aria-pressed') !== 'true';
+        for (const n of nodes) n.setAttribute('aria-pressed', String(on && n === node));
+        document.dispatchEvent(new CustomEvent('apps:filter', { detail: on ? node.dataset.filter : undefined }));
+      });
+  });
+</script>

@@ -1,0 +1,36 @@
+---
+import Symbol from './Symbol.astro';
+import { SITE } from '../lib/site';
+import { t, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const T = t(Astro.props.lang);
+---
+
+<!-- the address is assembled in the browser so it never appears in the HTML -->
+<button type="button" data-copy-email={SITE.emailParts.join('|')} data-copied={T.copied} class="btn btn-primary">
+  <Symbol name="mail" size={18} />
+  <span data-label>{T.copyEmail}</span>
+</button>
+
+<script>
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy-email]');
+    if (!btn) return;
+    const [user, domainA, domainB] = btn.dataset.copyEmail!.split('|');
+    const addr = `${user}.${domainA}@${domainB}`;
+    const label = btn.querySelector<HTMLElement>('[data-label]')!;
+    navigator.clipboard
+      .writeText(addr)
+      .then(() => {
+        label.dataset.idle ??= label.textContent!;
+        label.textContent = btn.dataset.copied!;
+        clearTimeout(Number(label.dataset.timer));
+        label.dataset.timer = String(window.setTimeout(() => (label.textContent = label.dataset.idle!), 1600));
+      })
+      .catch(() => (location.href = `mailto:${addr}`));
+  });
+</script>

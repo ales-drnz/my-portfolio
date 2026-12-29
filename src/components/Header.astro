@@ -1,0 +1,351 @@
+---
+/* Material's floating toolbar, above every page: at the top of a wide window with all the sections, at the foot of a
+   narrow one, under the thumb, with the section in view and the others one tap away. On the home page a pill marks the
+   section in view and slides to the next on a spring. */
+import Symbol from './Symbol.astro';
+import Mark from './Mark.astro';
+import { t, localePath, switchPath, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const T = t(lang);
+const other: Lang = lang === 'en' ? 'it' : 'en';
+
+// in the order of the home page
+const nav = [
+  { id: 'work', label: T.nav.work },
+  { id: 'more', label: T.nav.tools },
+  { id: 'built-with', label: T.nav.builtWith },
+  { id: 'education', label: T.nav.education },
+  { id: 'activity', label: T.nav.activity },
+  { id: 'open-source', label: T.nav.openSource },
+  { id: 'contact', label: T.nav.contact },
+];
+---
+
+<header class="bar-place" data-header>
+  <nav id="site-menu" class="bar menu" aria-label={T.nav.menu} hidden>
+    <ul>
+      {nav.map((n) => <li><a href={localePath(lang, `/#${n.id}`)} data-section={n.id}>{n.label}</a></li>)}
+    </ul>
+  </nav>
+
+  <div class="bar">
+    <a href={localePath(lang, '/')} class="bar-mark" data-home aria-label="Home"><Mark size={40} disc /></a>
+
+    <nav class="sections" aria-label="Main">
+      <span class="pill" aria-hidden="true"></span>
+      {nav.map((n) => <a href={localePath(lang, `/#${n.id}`)} data-section={n.id}>{n.label}</a>)}
+    </nav>
+    <span class="rule" aria-hidden="true"></span>
+
+    <button type="button" class="menu-btn" data-menu-toggle aria-expanded="false" aria-controls="site-menu">
+      <Symbol name="menu" size={20} class="i-menu" /><Symbol name="close" size={20} class="i-close" />
+      <span class="menu-label" data-menu-label={T.nav.menu}>{T.nav.menu}</span>
+    </button>
+
+    <a class="rbtn bar-lang" href={switchPath(Astro.url, other)} hreflang={other} lang={other} data-lang-switch title={T.switchLang} aria-label={`${other.toUpperCase()}, ${T.switchLang}`}>{other.toUpperCase()}</a>
+    <button type="button" class="rbtn" data-theme-toggle aria-label={T.themeToggle}>
+      <Symbol name="light_mode" size={20} class="hidden dark:block" />
+      <Symbol name="dark_mode" size={20} class="dark:hidden" />
+    </button>
+  </div>
+</header>
+
+<style>
+  .bar-place {
+    position: fixed;
+    z-index: 40;
+    inset: auto 0 calc(12px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 12px;
+    pointer-events: none;
+    view-transition-name: bar;
+    transition: transform var(--spring-default-t) var(--spring-default);
+    --ground-hover: color-mix(in srgb, var(--c-fg) 8%, transparent);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    border-radius: 28px;
+    background: var(--c-bar);
+    box-shadow: var(--lift);
+    pointer-events: auto;
+  }
+  /* out of the way of an enlarged picture */
+  :global(html:has(dialog.lb[open]:not(.is-closing))) .bar-place {
+    transform: translateY(96px);
+  }
+  .bar-mark {
+    flex: none;
+    margin-right: 8px;
+    border-radius: 50%;
+  }
+  .bar-mark:focus-visible {
+    border-radius: 50%;
+  }
+  .bar-lang {
+    font: 500 13px var(--font-mono);
+    letter-spacing: 0.05em;
+  }
+  .bar .rbtn {
+    border-radius: 20px;
+  }
+  .sections,
+  .rule {
+    display: none;
+  }
+  /* ---------- a wide window: every section, and the pill on the one in view ---------- */
+  @media (min-width: 1024px) {
+    .bar-place {
+      inset: calc(12px + env(safe-area-inset-top)) 0 auto;
+    }
+    :global(html:has(dialog.lb[open]:not(.is-closing))) .bar-place {
+      transform: translateY(-96px);
+    }
+    .sections {
+      position: relative;
+      display: flex;
+    }
+    .rule {
+      display: block;
+      width: 1px;
+      height: 24px;
+      margin-inline: 8px;
+      background: var(--c-border-strong);
+    }
+    .menu,
+    .menu-btn {
+      display: none;
+    }
+  }
+  .sections a {
+    position: relative;
+    height: 40px;
+    padding-inline: 12px;
+    border-radius: 99px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 40px;
+    white-space: nowrap;
+    color: var(--c-muted);
+  }
+  .sections a:focus-visible {
+    border-radius: 99px;
+  }
+  @media (min-width: 1200px) {
+    .sections a {
+      padding-inline: 16px;
+    }
+  }
+  @media (hover: hover) {
+    .sections a:hover {
+      color: var(--c-fg);
+      background: var(--ground-hover);
+    }
+  }
+  .sections a[aria-current] {
+    color: var(--c-on-accent);
+    background: none;
+  }
+  .pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--w, 0px);
+    height: 40px;
+    border-radius: 20px;
+    background: var(--c-accent);
+    transform: translateX(var(--x, 0px)) scale(0);
+    transition:
+      transform var(--spring-default-t) var(--spring-default),
+      width var(--spring-default-t) var(--spring-default);
+  }
+  .sections:has([aria-current]) .pill {
+    transform: translateX(var(--x, 0px)) scale(1);
+  }
+  /* where it is when the page opens is not a movement */
+  .sections.is-placing .pill {
+    transition: none;
+  }
+  /* ---------- a narrow one: the section in view on the button that opens the others ---------- */
+  .menu-btn {
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    margin-right: 8px;
+    padding: 0 16px 0 12px;
+    border-radius: 99px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--c-on-accent);
+    background: var(--c-accent);
+    cursor: pointer;
+  }
+  .menu-btn:focus-visible {
+    border-radius: 99px;
+  }
+  .menu-label {
+    overflow: hidden;
+    white-space: nowrap;
+    text-align: left;
+    transition: width var(--dur-2) var(--ease-out);
+  }
+  .menu-btn[aria-expanded='false'] :global(.i-close),
+  .menu-btn[aria-expanded='true'] :global(.i-menu) {
+    display: none;
+  }
+  @media (max-width: 1023px) {
+    .menu-btn {
+      display: flex;
+    }
+    .menu:not([hidden]) {
+      display: block;
+      width: 264px;
+      max-height: calc(100dvh - 100px);
+      overflow-y: auto;
+      transform-origin: 50% 100%;
+      animation: menu-grow var(--spring-fast-t) var(--spring-fast);
+    }
+  }
+  @keyframes menu-grow {
+    from {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+  }
+  .menu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .menu a {
+    display: block;
+    height: 48px;
+    padding-inline: 20px;
+    border-radius: 99px;
+    font-weight: 500;
+    line-height: 48px;
+    white-space: nowrap;
+    transition: none;
+  }
+  .menu a:focus-visible {
+    border-radius: 99px;
+    outline-offset: -2px;
+  }
+  @media (hover: hover) {
+    .menu a:hover {
+      background: var(--ground-hover);
+    }
+  }
+  .menu a[aria-current] {
+    color: var(--c-on-accent);
+    background: var(--c-accent);
+  }
+</style>
+
+<script>
+  let page = new AbortController();
+
+  function setup() {
+    page.abort();
+    page = new AbortController();
+    const signal = page.signal;
+    const header = document.querySelector<HTMLElement>('[data-header]');
+    if (!header) return;
+
+    header.querySelector('[data-theme-toggle]')!.addEventListener(
+      'click',
+      () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem('theme', next);
+        } catch {}
+      },
+      { signal },
+    );
+
+    // the menu of a narrow window: a link, Escape, a click outside or a wider window close it
+    const btn = header.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
+    const menu = header.querySelector<HTMLElement>('#site-menu')!;
+    const open = (on: boolean) => {
+      menu.hidden = !on;
+      btn.setAttribute('aria-expanded', String(on));
+    };
+    btn.addEventListener('click', () => open(menu.hasAttribute('hidden')), { signal });
+    menu.addEventListener('click', (e) => (e.target as Element).closest('a') && open(false), { signal });
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && !menu.hidden && (open(false), btn.focus()), { signal });
+    document.addEventListener('click', (e) => !menu.hidden && !(e.target as Element).closest('.bar') && open(false), { signal });
+    matchMedia('(min-width: 1024px)').addEventListener('change', (m) => m.matches && open(false), { signal });
+
+    // on the home page, mark the section in view: the last one whose top has passed a line 30% down the window
+    const bar = header.querySelector<HTMLElement>('.sections')!;
+    const label = header.querySelector<HTMLElement>('[data-menu-label]')!;
+    const links = [...header.querySelectorAll<HTMLAnchorElement>('[data-section]')];
+    const sections = [...bar.querySelectorAll<HTMLAnchorElement>('[data-section]')]
+      .map((a) => document.getElementById(a.dataset.section!))
+      .filter((s): s is HTMLElement => s !== null);
+    if (!sections.length) return;
+    let current: string | undefined;
+    const place = () => {
+      const on = bar.querySelector<HTMLElement>('[aria-current]');
+      if (!on || !on.offsetWidth) return;
+      bar.style.setProperty('--x', `${on.offsetLeft}px`);
+      bar.style.setProperty('--w', `${on.offsetWidth}px`);
+    };
+    const write = (text: string) => {
+      const was = label.offsetWidth;
+      label.style.width = '';
+      label.textContent = text;
+      const now = label.offsetWidth;
+      if (!was || was === now) return;
+      label.style.width = `${was}px`;
+      void label.offsetWidth;
+      label.style.width = `${now}px`;
+    };
+    const set = (id: string | undefined) => {
+      if (id === current) return;
+      current = id;
+      for (const a of links) a.dataset.section === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+      place();
+      write(links.find((a) => a.dataset.section === id)?.textContent ?? label.dataset.menuLabel!);
+    };
+    // a link pressed is marked at once and held while the page scrolls to it, so the pill does not stop at every
+    // section on the way
+    let held = false;
+    let settle = 0;
+    const holdUntilStill = () => {
+      clearTimeout(settle);
+      settle = window.setTimeout(() => ((held = false), mark()), 200);
+    };
+    for (const a of links)
+      a.addEventListener('click', () => ((held = true), set(a.dataset.section), holdUntilStill()), { signal });
+    signal.addEventListener('abort', () => clearTimeout(settle));
+    let frame = 0;
+    const mark = () => {
+      frame = 0;
+      if (held) return;
+      const line = parseFloat(getComputedStyle(document.body).paddingTop) + innerHeight * 0.3;
+      let now: string | undefined;
+      for (const s of sections) if (s.getBoundingClientRect().top <= line) now = s.id;
+      // at the very bottom the last section is the one in view, however short
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) now = sections[sections.length - 1].id;
+      set(now);
+    };
+    addEventListener('scroll', () => (held ? holdUntilStill() : (frame ||= requestAnimationFrame(mark))), { passive: true, signal });
+    addEventListener('resize', place, { signal });
+    document.fonts?.ready.then(() => !signal.aborted && place());
+    bar.classList.add('is-placing');
+    mark();
+    requestAnimationFrame(() => requestAnimationFrame(() => bar.classList.remove('is-placing')));
+  }
+  document.addEventListener('astro:page-load', setup);
+</script>

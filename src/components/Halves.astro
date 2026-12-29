@@ -1,0 +1,112 @@
+---
+/* Projects in cards of half the width each: the media server clients on a ground, the tools inside an outline. */
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Figure from './Figure.astro';
+import Actions from './Actions.astro';
+import Stack from './Stack.astro';
+import type { OwnShot } from '../lib/showcase';
+import { compact, type PubPackage, type Repo } from '../lib/data';
+import { t, type Lang } from '../lib/i18n';
+
+interface Props {
+  items: { p: CollectionEntry<'projects'>; pkg?: PubPackage | null; repo?: Repo; shots: OwnShot[] }[];
+  /** the headings' level */
+  as?: 'h2' | 'h3';
+  lang: Lang;
+}
+
+const { items, as: H = 'h2', lang } = Astro.props;
+const T = t(lang).home;
+const fmt = (n?: number) => n?.toLocaleString(t(lang).locale) ?? '—';
+---
+
+<div class="halves">
+  {items.map(({ p, pkg, repo, shots }, i) => {
+    const lib = !!p.data.package;
+    return (
+      <div id={p.id} class="half-place"><article class:list={['half', lib && 'is-lib']} aria-labelledby={`half-${p.id}`} data-opens>
+        <H id={`half-${p.id}`} class="named half-name">
+          {p.data.logo && <Image src={p.data.logo} alt="" width={56} height={56} densities={[1, 2, 3]} class:list={[p.data.logoPixel && 'logo-pixel']} />}
+          <span>{p.data.title}</span>
+        </H>
+        <p class="lede half-lede">{p.data.tagline}</p>
+        {lib && (
+          <dl class="half-figs">
+            <Figure icon="download" value={pkg ? compact(pkg.downloads30d) : '—'} label={T.downloads30} />
+            <Figure icon="thumb_up" value={fmt(pkg?.likes)} label={T.likes} />
+            <Figure icon="star" value={fmt(repo?.stargazers_count)} label={T.stars} />
+          </dl>
+        )}
+        {shots.length > 1 && (
+          <div class="half-media">
+            <Stack id={p.id} title={p.data.title} shots={shots} screens={!lib} reverse={i % 2 === 1} sizes="(min-width: 1344px) 500px, (min-width: 900px) 40vw, 80vw" lang={lang} />
+          </div>
+        )}
+        <div class="half-actions"><Actions project={p} screens={lib ? 0 : shots.length} lang={lang} /></div>
+      </article></div>
+    );
+  })}
+</div>
+
+<style>
+  .halves {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  @media (min-width: 900px) {
+    .halves {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /* the anchor stays put while the card rises into place */
+  .half-place {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .half {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(20px, 3vw, 48px);
+    border: 1px solid var(--c-border-strong);
+    border-radius: var(--r-box);
+  }
+  .half.is-lib {
+    border: 0;
+    background: var(--c-band);
+  }
+  .half-name {
+    gap: 0.3em;
+    font-size: clamp(28px, 8cqi, 44px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .half-name :global(img) {
+    width: 1.1em;
+    height: 1.1em;
+  }
+  .half:not(.is-lib) .half-name :global(img) {
+    border-radius: 12px;
+  }
+  .half-lede {
+    margin-top: 16px;
+  }
+  .half-figs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px clamp(20px, 7cqi, 48px);
+    margin: 32px 0 0;
+  }
+  .half-figs :global(.fig-n) {
+    font-size: clamp(22px, 6cqi, 32px);
+  }
+  .half-media {
+    margin-block: clamp(32px, 8cqi, 48px);
+  }
+  .half-actions {
+    margin-top: auto;
+  }
+</style>

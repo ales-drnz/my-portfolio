@@ -1,0 +1,41 @@
+---
+/* A looping clip (animated AVIF) over its still, inside a positioned box: the still stays in sight while the clip
+   downloads, and the clip fades in over it only once it is whole, so it never stalls or shows an empty box.
+   With reduced motion it is neither shown nor downloaded. */
+interface Props {
+  src: string;
+}
+const { src } = Astro.props;
+---
+
+<img class="clip" src={src} alt="" loading="lazy" decoding="async" draggable="false" />
+
+<style is:global>
+  img.clip {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 400ms var(--ease-out);
+  }
+  img.clip.is-on {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    img.clip {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    for (const img of document.querySelectorAll<HTMLImageElement>('img.clip')) {
+      const on = () => img.classList.add('is-on');
+      if (img.complete && img.naturalWidth) on();
+      else img.addEventListener('load', on, { once: true });
+    }
+  });
+</script>

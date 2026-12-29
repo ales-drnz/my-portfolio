@@ -1,0 +1,217 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE, SOCIALS } from '../lib/site';
+import { LANGS, t, langFromUrl, switchPath, type Lang } from '../lib/i18n';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  lang?: Lang;
+}
+
+const { lang = langFromUrl(Astro.url), title, image = SITE.ogImage } = Astro.props;
+const T = t(lang);
+const description = Astro.props.description ?? T.description;
+const fullTitle = title ? `${title} · ${SITE.name}` : SITE.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site).href;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {LANGS.map((l) => <link rel="alternate" hreflang={l} href={new URL(switchPath(Astro.url, l), Astro.site)} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(switchPath(Astro.url, 'en'), Astro.site)} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#17191d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f2f2ef" media="(prefers-color-scheme: light)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={T.locale.replace('-', '_')} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    {image === SITE.ogImage && <meta property="og:image:width" content="1200" />}
+    {image === SITE.ogImage && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@ales_drnz" />
+
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: SITE.name,
+      url: SITE.url,
+      image: new URL(SITE.avatar, Astro.site).href,
+      sameAs: SOCIALS.filter((s) => s.id !== 'discord').map((s) => s.url),
+    })} />
+
+    <!-- the screen's height, measured once: sizes that follow it stay put while a browser's address bar
+         slides in and out (Firefox on iPhone resizes the page all the way, so svh moves with it there).
+         Measured again only when the width changes, as on turning the phone -->
+    <script is:inline>
+      (function () {
+        let w = 0, h = 0;
+        const apply = () => document.documentElement.style.setProperty('--svh', h + 'px');
+        const measure = () => {
+          if (innerWidth === w) return;
+          w = innerWidth;
+          h = innerHeight / 100;
+          apply();
+        };
+        measure();
+        addEventListener('resize', measure);
+        document.addEventListener('astro:after-swap', apply);
+      })();
+    </script>
+
+    <!-- the home page's opening, once a visit: on a first load of / or /it/ with no section asked for, never
+         with reduced motion. The class has to be there before the first paint, or the hero would flash in
+         whole and then vanish to be animated -->
+    <script is:inline>
+      try {
+        const nav = performance.getEntriesByType('navigation')[0];
+        if (
+          /^\/(it\/?)?$/.test(location.pathname) && !location.hash && (!nav || nav.type === 'navigate') &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('intro')
+        ) {
+          sessionStorage.setItem('intro', '1');
+          document.documentElement.classList.add('intro');
+        }
+      } catch {}
+    </script>
+
+    <!-- set the theme before first paint to avoid a flash -->
+    <script is:inline>
+      (function () {
+        const apply = () => {
+          let t = null;
+          try { t = localStorage.getItem('theme'); } catch {}
+          if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = t;
+        };
+        apply();
+        document.addEventListener('astro:after-swap', apply);
+
+        // Back and Forward put the page where it was at once. The router restores the scroll with a plain
+        // scrollTo during the swap, which html's scroll-behavior: smooth would animate from the top, and a
+        // touch or an image settling mid-way stopped it early. Smooth comes back once the page has loaded,
+        // for the in-page links.
+        document.addEventListener('astro:before-swap', (e) => {
+          e.newDocument.documentElement.style.scrollBehavior = 'auto';
+        });
+        document.addEventListener('astro:page-load', () => {
+          requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.style.removeProperty('scroll-behavior')));
+        });
+      })();
+    </script>
+
+    <ClientRouter />
+  </head>
+  <body class="min-h-[calc(var(--svh,1svh)*100)] flex flex-col pt-(--nav-top) pb-(--nav-bottom)">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 bg-surface px-3 py-2 rounded-md">
+      {T.skip}
+    </a>
+    <Header lang={lang} />
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+
+    <script>
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+      // section entrances: each block rises into place once, the first time it scrolls into view;
+      // siblings follow 40ms apart, at most four steps. Anything already on screen (or above it, after a
+      // back navigation) shows at once, and reduced motion skips all of it.
+      const REVEAL = [
+        '.lib-copy',
+        '.lib-media',
+        '.studio .wrap > *',
+        '.half',
+        '#more .calm-title',
+        '.showcase-head > :not(.signal)',
+        '.car',
+        '.sec-head',
+        '.sec-body',
+        '.contact-inner > *',
+      ].join(',');
+      let reveal: IntersectionObserver | undefined;
+      document.addEventListener('astro:page-load', () => {
+        reveal?.disconnect();
+        if (reduced.matches) return;
+        const items = [...document.querySelectorAll<HTMLElement>(REVEAL)];
+        // where the browser can tie an animation to scrolling, each block fades and rises with the page itself:
+        // no line it has to cross, nothing hidden below one; the CSS does the rest
+        if (CSS.supports('animation-timeline: view()')) {
+          for (const el of items) {
+            el.dataset.rv = '';
+            el.dataset.rvIn = 'scroll';
+          }
+          document.documentElement.classList.add('reveal');
+          return;
+        }
+        reveal = new IntersectionObserver(
+          (entries) => {
+            // the stagger counts only the blocks entering together, per container
+            const step = new Map<Element, number>();
+            for (const { target, isIntersecting } of entries) {
+              if (!isIntersecting) continue;
+              const el = target as HTMLElement;
+              reveal!.unobserve(el);
+              const parent = el.parentElement!;
+              const i = step.get(parent) ?? 0;
+              step.set(parent, i + 1);
+              el.style.setProperty('--rv-delay', `${Math.min(i, 4) * 40}ms`);
+              el.dataset.rvIn = 'anim';
+            }
+          },
+          { rootMargin: '0px 0px -10% 0px' },
+        );
+        for (const el of items) {
+          el.dataset.rv = '';
+          if (el.getBoundingClientRect().top < innerHeight) el.dataset.rvIn = 'now';
+          else reveal.observe(el);
+        }
+        document.documentElement.classList.add('reveal');
+      });
+      // a block that keyboard focus reaches shows at once: Tab scrolls the next link just into view, often into
+      // the bottom 10% the observer leaves out, and it would stay focused but invisible until the page moved
+      document.addEventListener('focusin', (e) => {
+        const el = (e.target as Element).closest?.<HTMLElement>('[data-rv]:not([data-rv-in])');
+        if (!el) return;
+        reveal?.unobserve(el);
+        el.dataset.rvIn = 'now';
+      });
+    </script>
+    <script>
+      import '../scripts/transition';
+      import '../scripts/opening-shape';
+    </script>
+    <!-- GoatCounter: privacy-friendly, no cookies. Counted manually so client-side navigations register too. -->
+    <script is:inline>
+      window.goatcounter = { no_onload: true };
+      let gcLast = null;
+      const gcCount = () => {
+        if (!window.goatcounter.count || gcLast === location.pathname) return;
+        gcLast = location.pathname;
+        window.goatcounter.count({ path: location.pathname });
+      };
+      document.addEventListener('astro:page-load', gcCount);
+    </script>
+    <script is:inline data-goatcounter="https://ales-drnz.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="gcCount()"></script>
+  </body>
+</html>

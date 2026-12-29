@@ -1,0 +1,133 @@
+---
+/* Weekly downloads of one package: the last 26 weeks as bars, the last 10 in the accent. Kept to one label
+   and the latest week's count on the right; pointing at a bar reads that week out in place of the label. */
+import { t, type Lang } from '../lib/i18n';
+
+interface Props {
+  /** weekly downloads, oldest → newest */
+  weekly: number[];
+  lang: Lang;
+  class?: string;
+}
+
+const { lang, class: className } = Astro.props;
+const T = t(lang).home.chart;
+const fmt = (n: number) => n.toLocaleString(t(lang).locale);
+
+const weekly = Astro.props.weekly.slice(-26);
+const wmax = Math.max(1, ...weekly);
+const barH = (v: number) => `${((v / wmax) * 100).toFixed(2)}%`;
+---
+
+{
+  weekly.length > 1 && (
+    <figure class:list={['dl-chart', className]} data-chart data-label={T.weekly}>
+      <div class="dl-head">
+        <figcaption class="dl-readout" aria-live="polite">{T.weekly}</figcaption>
+        <span class="dl-now">
+          {T.weeksAgo(0)} <b>{fmt(weekly[weekly.length - 1])}</b>
+        </span>
+      </div>
+      <div class="dl-bars" role="img" aria-label={T.weekly}>
+        {weekly.map((v, i) => (
+          <span class="hit" data-text={T.downloadsIn(T.weeksAgo(weekly.length - 1 - i), fmt(v))}>
+            <span class:list={['bar', i >= weekly.length - 10 && 'hot']} style={`height:${barH(v)}`} />
+          </span>
+        ))}
+      </div>
+    </figure>
+  )
+}
+
+<style>
+  .dl-chart {
+    margin: 0;
+  }
+  .dl-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    min-height: 28px;
+  }
+  .dl-readout {
+    font: 12px var(--font-mono);
+    color: var(--c-muted);
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .dl-now {
+    font: 12px var(--font-mono);
+    color: var(--c-muted);
+    white-space: nowrap;
+  }
+  .dl-now b {
+    margin-left: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--c-accent);
+    font-variant-numeric: tabular-nums;
+  }
+  /* plain boxes rather than a stretched drawing, so the corners stay round at any width */
+  .dl-bars {
+    display: flex;
+    /* a page can make it shorter on short screens */
+    height: var(--bars-h, 96px);
+    margin-top: 12px;
+  }
+  /* the whole column answers the pointer, not just its bar */
+  .hit {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: flex-end;
+    padding-inline: 2px;
+    cursor: crosshair;
+  }
+  .hit:first-child {
+    padding-left: 0;
+  }
+  .hit:last-child {
+    padding-right: 0;
+  }
+  .bar {
+    width: 100%;
+    min-height: 3px;
+    /* a full half circle on top, whatever the bar's width */
+    border-radius: 999px 999px 0 0;
+    background: color-mix(in srgb, var(--c-fg) 16%, transparent);
+    transition: background-color var(--dur-1) var(--ease-out);
+  }
+  .bar.hot {
+    background: var(--c-accent);
+  }
+  .bar.sel {
+    background: var(--c-fg);
+  }
+</style>
+
+<script>
+  // point at a bar to read that week
+  function setup() {
+    document.querySelectorAll<HTMLElement>('[data-chart]').forEach((el) => {
+      if (el.dataset.ready) return;
+      el.dataset.ready = '1';
+      const out = el.querySelector<HTMLElement>('.dl-readout')!;
+      const bars = [...el.querySelectorAll<HTMLElement>('.bar')];
+      el.querySelectorAll<HTMLElement>('.hit').forEach((hit, i) => {
+        hit.addEventListener('pointerenter', () => {
+          bars.forEach((b, j) => b.classList.toggle('sel', j === i));
+          out.textContent = hit.dataset.text ?? '';
+        });
+      });
+      el.querySelector('.dl-bars')!.addEventListener('pointerleave', () => {
+        bars.forEach((b) => b.classList.remove('sel'));
+        out.textContent = el.dataset.label ?? '';
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', setup);
+</script>

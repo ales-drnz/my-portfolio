@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import Symbol from '../components/Symbol.astro';
+---
+
+<Base title="Not found">
+  <section class="mx-auto max-w-[calc(528px+2*var(--pad-x))] px-(--pad-x) pt-24 text-center">
+    <p class="font-mono text-sm text-accent">404</p>
+    <h1 class="mt-3 text-4xl/[1.1] font-semibold tracking-tight">This page doesn't exist.</h1>
+    <div class="mt-8 rounded-xl bg-surface p-4 text-left font-mono text-sm">
+      <p><span class="text-accent">❯</span> cd <span data-path></span></p>
+      <p class="text-muted">cd: no such file or directory</p>
+    </div>
+    <a href="/" class="btn btn-primary mt-8"><Symbol name="arrow_back" size={20} /> Back home</a>
+  </section>
+  <script>
+    document.addEventListener('astro:page-load', () => {
+      const el = document.querySelector('[data-path]');
+      if (el) el.textContent = location.pathname;
+    });
+  </script>
+</Base>

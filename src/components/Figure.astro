@@ -1,0 +1,37 @@
+---
+/* A figure with its icon, over its label. Goes in a <dl>. */
+import Symbol from './Symbol.astro';
+
+interface Props {
+  icon: string;
+  value: string;
+  unit?: string;
+  label: string;
+  href?: string;
+  class?: string;
+}
+const { icon, value, unit, label, href, class: className } = Astro.props;
+const out = href && !href.startsWith('#');
+---
+
+<div class:list={['fig', className]}>
+  <dt class="fig-l">{href ? <a href={href} target={out ? '_blank' : undefined} rel={out ? 'noopener' : undefined}>{label}</a> : label}</dt>
+  <dd class="fig-n"><Symbol name={icon} fill size={32} trim class="fig-i" />{value}{unit && <small>{unit}</small>}</dd>
+</div>
+
+<style is:global>
+  .fig {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+  .fig dd {
+    margin: 0;
+  }
+  @media (hover: hover) {
+    .fig a:hover {
+      color: var(--c-fg);
+    }
+  }
+</style>

@@ -1,0 +1,396 @@
+---
+import { getEntry, render, type CollectionEntry } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Sparkline from './Sparkline.astro';
+import Symbol from './Symbol.astro';
+import Icon from './Icon.astro';
+import { getRepo, getPackage, compact, timeAgo } from '../lib/data';
+import { getProjects } from '../lib/projects';
+import { ISLANDS } from '../lib/islands';
+import { symbolPaths } from '../lib/symbols';
+import { t, localePath, type Lang } from '../lib/i18n';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+  lang: Lang;
+}
+
+const { project, next, lang } = Astro.props;
+const T = t(lang).project;
+const p = project.data;
+// "All work" opens the home page on this project (the first library band is #work)
+const firstBand = (await getProjects(lang)).find((q) => ISLANDS[q.id])?.id;
+const homeAnchor = project.id === firstBand ? 'work' : project.id;
+// the body is the repo's README, as on pub.dev; on /it/ its translation, while it matches that README
+const readme = await getEntry('readmes', project.id);
+const readmeIt = lang === 'it' ? await getEntry('readmesIt', project.id) : undefined;
+const translated = !!readme && !!readmeIt && readmeIt.data.source === readme.data.hash;
+if (lang === 'it' && readme && !translated) {
+  console.warn(`[readme] ${project.id}: ${readmeIt ? 'the Italian translation is of an older README' : 'no Italian translation'}, /it/ shows the English README (source: ${readme?.data.hash})`);
+}
+const body = translated ? readmeIt : readme;
+const { Content, headings } = body ? await render(body) : { Content: null, headings: [] };
+const subtitle = (translated ? readmeIt!.data.subtitle : readme?.data.subtitle) ?? p.tagline;
+const repoUrl = p.repo ? `https://github.com/ales-drnz/${p.repo}` : undefined;
+// the case study's own sections, for the table of contents: only worth it from three up
+const toc = headings.filter((h) => h.depth === 2);
+const showToc = toc.length >= 3;
+const [repo, pkg] = await Promise.all([p.repo ? getRepo(p.repo) : undefined, p.package ? getPackage(p.package) : null]);
+const ogSource = p.cover ?? p.logo;
+const ogImage = ogSource ? await getImage({ src: ogSource, width: p.cover ? 1200 : 512, format: 'png' }) : null;
+// topics as pub.dev shows them (the pubspec's), else the GitHub repo's
+const topics = pkg?.topics.length ? pkg.topics : (repo?.topics ?? []);
+const topicUrl = (topic: string) => (pkg?.topics.length ? `https://pub.dev/packages?q=topic%3A${topic}` : `https://github.com/topics/${topic}`);
+
+// GitHub and pub.dev links carry their mark, as on the home page
+const siteMark = (url: string) =>
+  url.startsWith('https://github.com/') ? ('github' as const) : url.startsWith('https://pub.dev/') ? ('pubdev' as const) : undefined;
+
+// the disclosures' own chevron, from the icon family
+const chevron = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">${symbolPaths('chevron_right')}</svg>`)}`;
+const facts = [
+  { label: T.type, value: t(lang).kind[p.kind][0].toUpperCase() + t(lang).kind[p.kind].slice(1) },
+  { label: T.platforms, value: p.platforms.join(', ') },
+  pkg?.version && { label: T.latest, value: `v${pkg.version}` },
+  repo && { label: T.lastPush, value: timeAgo(repo.pushed_at, lang) },
+].filter(Boolean) as { label: string; value: string }[];
+// the live figures: stars and forks from GitHub, likes, points and downloads from pub.dev. In a box of their own from
+// three up, in a line under the buttons when there are only the repo's two
+const stats = [
+  ...(repo ? [
+    { icon: 'star', fill: true, color: 'text-star', label: T.stars, value: String(repo.stargazers_count) },
+    { icon: 'call_split', color: 'text-subtle', label: T.forks, value: String(repo.forks_count) },
+  ] : []),
+  ...(pkg ? [
+    { icon: 'thumb_up', fill: true, color: 'text-accent', label: T.likes, value: String(pkg.likes) },
+    { icon: 'verified', fill: true, color: 'text-ok', label: T.points, value: pkg.points != null ? `${pkg.points}/${pkg.maxPoints}` : '—' },
+    { icon: 'download', color: 'text-subtle', label: T.downloads, value: compact(pkg.downloads30d), weekly: pkg.weekly.slice(-26) },
+  ] : []),
+] as { icon: string; fill?: boolean; color: string; label: string; value: string; weekly?: number[] }[];
+---
+
+<Base title={p.title} description={p.summary} image={ogImage?.src} lang={lang}>
+  <article class="mx-auto max-w-5xl px-4 sm:px-6 pt-10 sm:pt-14">
+    <a href={localePath(lang, `/#${homeAnchor}`)} data-back-home class="btn btn-small btn-ghost">
+      <Symbol name="arrow_back" size={20} /> {T.allWork}
+    </a>
+
+    <!-- header: the home band's heading, the lede, then the pills; they come in one after the other as the page opens -->
+    <header class="pj-head">
+      <h1 class:list={['display-3 named entering', p.kind === 'library' ? 'is-round' : 'is-tile']} style="--i:0">
+        {p.logo && <Image src={p.logo} alt="" width={64} height={64} densities={[1, 2, 3]} loading="eager" class:list={[p.logoPixel && 'logo-pixel']} />}
+        <span>{p.title}</span>
+      </h1>
+      <p class="lede pj-lede entering" style="--i:1">{subtitle}</p>
+      <p class="pj-actions btn-group entering" style="--i:2">
+        {p.links.slice(0, 2).map((l, i) => {
+          const mark = siteMark(l.url);
+          return (
+            <a href={l.url} target="_blank" rel="noopener" class:list={['btn', i === 0 ? 'btn-primary' : 'btn-ghost']}>
+              {mark && <Icon name={mark} size={16} />} {l.label} <Symbol name="arrow_outward" size={18} />
+            </a>
+          );
+        })}
+      </p>
+    </header>
+
+    <!-- live stats -->
+    {stats.length > 0 && stats.length < 3 ? (
+      <dl class="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+        {stats.map((x) => (
+          <div class="flex items-center gap-1.5">
+            <Symbol name={x.icon} fill={x.fill} size={18} class={x.color} />
+            <dt class="order-1 text-sm text-muted">{x.label}</dt>
+            <dd class="text-lg/6 font-semibold tabular-nums">{x.value}</dd>
+          </div>
+        ))}
+      </dl>
+    ) : stats.length > 0 && (
+      <dl class="mt-10 grid grid-cols-2 sm:flex rounded-2xl bg-surface overflow-hidden">
+        {stats.map((x, i) => (
+          <div class:list={['relative overflow-hidden p-4 sm:p-5 sm:flex-1 min-w-0', i === stats.length - 1 && i % 2 === 0 && 'col-span-2']}>
+            <dt class="relative z-10 text-xs text-subtle flex items-center gap-1.5"><Symbol name={x.icon} fill={x.fill} size={14} class={x.color} /> <span class="truncate">{x.label}</span></dt>
+            <dd class="relative z-10 mt-1 text-2xl font-semibold tabular-nums">{x.value}</dd>
+            {x.weekly && x.weekly.length > 4 && <Sparkline edge values={x.weekly} width={200} height={40} label={T.weekly} class="absolute inset-x-0 bottom-0 h-1/2 w-full" />}
+          </div>
+        ))}
+      </dl>
+    )}
+
+    <!-- below 1024px: the sections in a disclosure above the text -->
+    {showToc && (
+      <details class="toc-mobile lg:hidden mt-6 rounded-2xl bg-surface">
+        <summary class="flex items-center gap-2 px-5 py-4 text-sm font-medium cursor-pointer">
+          <Symbol name="toc" size={18} class="text-subtle" /> {T.onThisPage} <span class="ml-auto font-mono text-xs text-subtle tabular-nums">{toc.length}</span>
+          <Symbol name="keyboard_arrow_down" size={18} class="toc-chev text-subtle" />
+        </summary>
+        <ol class="px-3 pb-3 text-sm">
+          {toc.map((h) => <li><a href={`#${h.slug}`} class="block px-2 py-2 rounded-lg text-muted hover:text-fg">{h.text}</a></li>)}
+        </ol>
+      </details>
+    )}
+
+    <!-- body + sidebar -->
+    <div class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_240px]">
+      <div style={`--chevron:url("${chevron}")`} class="prose-custom readme min-w-0">
+        {Content ? (
+          <Content />
+        ) : (
+          <>
+            <p>{p.summary}</p>
+            {repoUrl && <p><a href={repoUrl} target="_blank" rel="noopener">{T.readOnGitHub}</a></p>}
+          </>
+        )}
+      </div>
+
+      <aside class="hidden lg:block">
+        <div class:list={['space-y-8 text-sm', !showToc && 'lg:sticky lg:top-[calc(var(--nav-top)+24px)]']}>
+          <dl class="space-y-4">
+            {facts.map((f) => (
+              <div>
+                <dt class="text-xs text-subtle">{f.label}</dt>
+                <dd class="mt-0.5 text-fg">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {topics.length > 0 && (
+            <div>
+              <p class="text-xs text-subtle mb-2">{T.topics}</p>
+              <div class="flex flex-wrap gap-1.5">
+                {topics.map((tp) => <a href={topicUrl(tp)} target="_blank" rel="noopener" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-surface-2 text-accent hover:text-fg">#{tp}</a>)}
+              </div>
+            </div>
+          )}
+          <div>
+            <p class="text-xs text-subtle mb-2">{T.stack}</p>
+            <div class="flex flex-wrap gap-1.5">
+              {p.stack.map((s) => <span class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-surface-2 text-muted">{s}</span>)}
+            </div>
+          </div>
+          <div>
+            <p class="text-xs text-subtle mb-2">{T.links}</p>
+            <ul class="space-y-1.5">
+              {p.links.map((l) => (
+                <li>
+                  <a href={l.url} target="_blank" rel="noopener" class="group flex items-center gap-1.5 text-muted hover:text-fg transition-colors">
+                    {l.label} <Symbol name="arrow_outward" size={16} class="text-subtle group-hover:text-fg" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        {showToc && (
+          <nav class="toc hidden lg:block sticky top-[calc(var(--nav-top)+24px)] mt-10 text-sm" aria-label={T.onThisPage} data-toc>
+            <p class="text-xs text-subtle mb-2">{T.onThisPage}</p>
+            <ol class="space-y-0.5 -ml-2.5">
+              {toc.map((h) => (
+                <li><a href={`#${h.slug}`} data-toc-link={h.slug} class="toc-link block w-fit px-2.5 py-1 rounded-lg text-muted hover:text-fg hover:bg-surface-2">{h.text}</a></li>
+              ))}
+            </ol>
+          </nav>
+        )}
+      </aside>
+    </div>
+
+    <!-- next -->
+    {next.id !== project.id && (
+      <a href={localePath(lang, `/projects/${next.id}`)} class="hover-card group mt-20 flex items-center gap-5 rounded-2xl bg-surface p-6 sm:p-8">
+        {next.data.logo && <Image src={next.data.logo} alt="" width={56} height={56} densities={[1, 2, 3]} class:list={['size-12 sm:size-14 shrink-0 object-contain', next.data.kind === 'library' ? 'rounded-full' : 'rounded-[12px]', next.data.logoPixel && 'logo-pixel']} />}
+        <div class="min-w-0 mr-auto">
+          <p class="text-xs text-subtle">{T.next}</p>
+          <p class="mt-1 text-xl font-semibold tracking-tight">{next.data.title}</p>
+          <p class="mt-1 text-sm text-muted">{next.data.tagline}</p>
+        </div>
+        <Symbol name="arrow_forward" size={24} class="shrink-0 text-subtle group-hover:text-fg transition-colors" />
+      </a>
+    )}
+  </article>
+</Base>
+
+
+<style>
+  .pj-head {
+    margin-top: var(--s-4);
+  }
+  .is-round :global(img) {
+    border-radius: 0.45em;
+  }
+  .is-tile :global(img) {
+    border-radius: 0.2em;
+  }
+  .pj-lede {
+    margin-top: var(--s-2);
+  }
+  .pj-actions {
+    margin-top: var(--s-4);
+  }
+  /* ---------- the README, as GitHub lays it out, in the site's type ---------- */
+  .readme :global(img) {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+    margin: 0;
+    vertical-align: middle;
+    /* icons, buttons and badges are drawn with their own corners: never crop them */
+    border-radius: 0;
+  }
+  /* pictures and clips (not the small icons the README sizes itself) have a screenshot's corners; the drawn figures bring their own */
+  .readme :global(img:not([width])),
+  .readme :global(img[width$='%']) {
+    border-radius: var(--r-shot);
+  }
+  .readme :global(p:has(> img:only-child)),
+  .readme :global(p:has(> picture:only-child)),
+  .readme :global(p:has(> picture.dark\:hidden:first-child)),
+  .readme :global([align='center']) {
+    margin-block: var(--s-4);
+    text-align: center;
+  }
+  .readme :global(h4) {
+    margin: 1.5rem 0 0.5rem;
+    font-weight: 600;
+    color: var(--c-fg);
+  }
+  .readme :global(hr) {
+    margin: var(--s-5) 0;
+    border: 0;
+    border-top: 1px solid var(--c-border);
+  }
+  /* tables: GitHub's icon-and-text rows without borders, data tables with a rule under each row */
+  .readme :global(table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+  .readme :global(td),
+  .readme :global(th) {
+    vertical-align: middle;
+  }
+  /* the README sizes these icons itself; a shrink-to-fit cell must not squeeze them to nothing */
+  .readme :global(td img[width]:not([width$='%'])) {
+    max-width: none;
+  }
+  .readme :global(td:has(> img:only-child)),
+  .readme :global(td:has(> a:only-child > img)) {
+    width: 1%;
+    padding-right: 16px;
+  }
+  .readme :global(thead + tbody tr) {
+    border-top: 1px solid var(--c-border);
+  }
+  .readme :global(th) {
+    border-bottom: 1px solid var(--c-border-strong);
+  }
+  .readme :global(td[valign='top']) {
+    vertical-align: top;
+  }
+  .readme :global(table:not(:has(thead))) {
+    font-size: 16px;
+    line-height: 1.75;
+  }
+  .readme :global(table:has(thead)) {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .readme :global(tr > :last-child) {
+    padding-right: 0;
+  }
+  /* what opens or closes a block sits on its edge */
+  .readme > :global(:first-child),
+  .readme :global(td > :first-child) {
+    margin-top: 0 !important;
+  }
+  .readme :global(td > :last-child) {
+    margin-bottom: 0;
+  }
+  /* features two by two: one under the other on a phone */
+  .readme :global(table:has(td[width='50%'])),
+  .readme :global(tbody:has(td[width='50%'])),
+  .readme :global(tr:has(td[width='50%'])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .readme :global(tbody:has(td[width='50%']) > tr:empty) {
+    display: none;
+  }
+  .readme :global(td[width='50%']) {
+    width: auto;
+    padding: 0;
+  }
+  @media (min-width: 640px) {
+    .readme :global(tr:has(td[width='50%'])) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+  .readme :global(td[width='25%']) {
+    width: 25%;
+  }
+  .readme :global(details) {
+    margin: var(--s-3) 0;
+  }
+  .readme :global(summary) {
+    list-style: none;
+    display: flex;
+    gap: 6px;
+    cursor: pointer;
+    color: var(--c-fg);
+    font-weight: 500;
+  }
+  .readme :global(summary::-webkit-details-marker) {
+    display: none;
+  }
+  .readme :global(summary)::before {
+    content: '';
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 5px;
+    background: currentColor;
+    mask: var(--chevron) center / contain no-repeat;
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+  .readme :global(details[open] > summary)::before {
+    transform: rotate(90deg);
+  }
+</style>
+<style>
+  .toc-link { transition: none; }
+  .toc-link[aria-current='true'] { color: var(--c-fg); background: var(--c-surface-2); }
+  .toc-mobile summary { list-style: none; }
+  .toc-mobile summary::-webkit-details-marker { display: none; }
+  .toc-mobile[open] :global(.toc-chev) { transform: rotate(180deg); }
+</style>
+
+<script>
+  // the section in view is marked in the table of contents, by the same rule as the bar on the home page:
+  // the last heading whose top has passed a line 30% down the room under the bar
+  let page = new AbortController();
+  document.addEventListener('astro:page-load', () => {
+    page.abort();
+    page = new AbortController();
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+    if (!links.length) return;
+    const heads = links.map((a) => document.getElementById(a.dataset.tocLink!)).filter((h): h is HTMLElement => !!h);
+    let frame = 0;
+    const mark = () => {
+      frame = 0;
+      const line = parseFloat(getComputedStyle(document.body).paddingTop) + innerHeight * 0.3;
+      let cur: string | undefined;
+      for (const h of heads) if (h.getBoundingClientRect().top <= line) cur = h.id;
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = heads[heads.length - 1].id;
+      links.forEach((a) => (a.dataset.tocLink === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    };
+    addEventListener('scroll', () => (frame ||= requestAnimationFrame(mark)), { passive: true, signal: page.signal });
+    // a choice in the disclosure closes it
+    document.querySelector('.toc-mobile')?.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a')) (e.currentTarget as HTMLDetailsElement).open = false;
+    }, { signal: page.signal });
+    mark();
+  });
+</script>
+

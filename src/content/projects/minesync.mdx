@@ -1,0 +1,23 @@
+---
+title: MineSync
+tagline: One Minecraft server, shared between friends on a ZeroTier network.
+summary: >-
+  A self-hosted hub keeps a group's Minecraft servers, vanilla or modded, with their whole history. Whoever wants to
+  play presses Play: the desktop app downloads what changed, runs the server on that PC and saves back to the hub
+  while everyone plays. The others join over a private ZeroTier network, with no accounts or passwords.
+kind: tool
+order: 8
+repo: minesync
+platforms: [Docker (amd64, arm64), Windows, macOS, Linux]
+stack: [Flutter, Dart, Docker, ZeroTier, ZTNET, Modrinth]
+highlights:
+  - One host at a time, with a lock that shows when a host stops answering
+  - Saved every few minutes without stopping the game, and every save is a version
+  - Server mods from Modrinth, and the player pack ready for the launcher
+logo: ../../assets/projects/minesync/minesync.png
+cover: ../../assets/projects/minesync/light.png
+coverDark: ../../assets/projects/minesync/home.png
+coverAlt: The MineSync app's home, with every server, who is hosting and the address to join, and the latest activity
+links:
+  - { label: GitHub, url: 'https://github.com/ales-drnz/minesync' }
+---

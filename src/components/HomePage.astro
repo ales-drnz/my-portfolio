@@ -1,0 +1,986 @@
+---
+/* The home page as a run of full-bleed bands: the hero, my flagship libraries and their reference app, a calm
+   part with the rest of my work, other developers' apps in their own band, then
+   education, activity, upstream contributions and contact. Numbers are fetched at build time. */
+import { MARK } from '../lib/brand';
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Clip from './Clip.astro';
+import Symbol from './Symbol.astro';
+import { circle, COOKIE, morph } from '../lib/shapes';
+import RepoMeta from './RepoMeta.astro';
+import Figure from './Figure.astro';
+import Actions from './Actions.astro';
+import Halves from './Halves.astro';
+import SignalPath from './SignalPath.astro';
+import Icon from './Icon.astro';
+import BrandIcon from './BrandIcon.astro';
+import Mark from './Mark.astro';
+import LibraryBand from './LibraryBand.astro';
+import AppRows from './AppRows.astro';
+import Lightbox from './Lightbox.astro';
+import ContributionGraph from './ContributionGraph.astro';
+import CodeLanguages from './CodeLanguages.astro';
+import CopyEmail from './CopyEmail.astro';
+import EducationTimeline from './EducationTimeline.astro';
+import Languages from './Languages.astro';
+import { SITE, SOCIALS, education, languages } from '../lib/site';
+const discord = SOCIALS.find((s) => s.id === 'discord')!;
+import { getProjects } from '../lib/projects';
+import { ISLANDS, USED_BY_LIST, islandMembers } from '../lib/islands';
+import { big, getCatalogue, lightboxSets } from '../lib/catalogue';
+import { OWN_SHOTS, type LightboxShot } from '../lib/showcase';
+import { t, localePath, type Lang } from '../lib/i18n';
+import {
+  getRepos,
+  getRepo,
+  getPackage,
+  getPackages,
+  getContributions,
+  getUpstreamPRs,
+  getResolvedIssues,
+  getCodeLanguages,
+  compact,
+} from '../lib/data';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const T = t(lang);
+const H = T.home;
+// the headline in two lines of three words, each word fading up on its own during the opening (<em> takes the accent)
+let accent = false;
+const words = H.headline.match(/<\/?em>|[^\s<>]+/g)!.flatMap((w) => (w[0] === '<' ? ((accent = w === '<em>'), []) : [{ w, accent }]));
+const headline = [words.slice(0, 3), words.slice(3)];
+const fmt = (n: number) => n.toLocaleString(T.locale);
+const caseStudy = (id: string) => localePath(lang, `/projects/${id}`);
+
+const HIDDEN_REPOS = new Set([SITE.handle, 'my-portfolio', 'svg-icons', 'vocem-overlay', 'picture_kit']);
+
+const projects = await getProjects(lang);
+const byId = (id: string) => projects.find((p) => p.id === id);
+
+const [repos, packages, contrib, prs, resolvedIssues, codeLanguages] = await Promise.all([
+  getRepos(),
+  getPackages(projects.flatMap((p) => (p.data.package ? [p.data.package] : []))),
+  getContributions(),
+  getUpstreamPRs(),
+  getResolvedIssues(),
+  getCodeLanguages(),
+]);
+
+/* ---------- hero figures ---------- */
+const own = repos.filter((r) => !r.fork && !r.archived && !HIDDEN_REPOS.has(r.name));
+const totalStars = own.reduce((s, r) => s + r.stargazers_count, 0);
+const totalForks = own.reduce((s, r) => s + r.forks_count, 0);
+const downloads30d = packages.reduce((s, p) => s + p.downloads30d, 0);
+const totalLikes = packages.reduce((s, p) => s + p.likes, 0);
+// a source that didn't answer at build time shows a dash, as the bands do, never a zero
+const NONE = '—';
+const gh = own.length > 0;
+const pub = packages.length > 0;
+const stats: { value: string; unit?: string; label: string; href: string; icon: string }[] = [
+  { value: pub ? compact(downloads30d) : NONE, unit: pub ? H.stats.per30 : undefined, label: H.stats.downloads, href: SOCIALS[1].url, icon: 'download' },
+  { value: pub ? fmt(totalLikes) : NONE, label: H.stats.likes, href: SOCIALS[1].url, icon: 'thumb_up' },
+  { value: gh ? fmt(totalStars) : NONE, label: H.stats.stars, href: 'https://github.com/ales-drnz?tab=repositories&sort=stargazers', icon: 'star' },
+  { value: gh ? fmt(totalForks) : NONE, label: H.stats.forks, href: 'https://github.com/ales-drnz?tab=repositories', icon: 'call_split' },
+  { value: fmt(prs.length), label: H.stats.prs, href: '#open-source', icon: 'merge' },
+  {
+    value: resolvedIssues === null ? NONE : fmt(resolvedIssues),
+    label: H.stats.issues,
+    href: 'https://github.com/issues?q=user%3Aales-drnz+type%3Aissue+is%3Aclosed+reason%3Acompleted+-author%3Aales-drnz',
+    icon: 'task_alt',
+  },
+];
+
+// the two that say most lead, the others follow
+const lead = [stats[0], stats[4]];
+const follow = [stats[1], stats[2], stats[3], stats[5]];
+
+/* ---------- my work: library bands, their reference apps, then the rest ---------- */
+const members = islandMembers();
+const bands = await Promise.all(
+  projects
+    .filter((p) => ISLANDS[p.id])
+    .map(async (project) => {
+      const island = ISLANDS[project.id];
+      const app = island.app ? byId(island.app) : undefined;
+      const [repo, pkg, appRepo] = await Promise.all([
+        project.data.repo ? getRepo(project.data.repo) : undefined,
+        project.data.package ? getPackage(project.data.package) : null,
+        app?.data.repo ? getRepo(app.data.repo) : undefined,
+      ]);
+      const builtOn = island.builtOn.map((n) => repos.find((r) => r.name === n)).filter((r) => r !== undefined);
+      return { project, island, repo, pkg, app, appRepo, builtOn };
+    }),
+);
+const rest = projects.filter((p) => !ISLANDS[p.id] && !members.projects.has(p.id));
+const libs = await Promise.all(
+  rest
+    .filter((p) => p.data.package)
+    .map(async (p) => {
+      const [pkg, repo] = await Promise.all([getPackage(p.data.package!), p.data.repo ? getRepo(p.data.repo) : undefined]);
+      return { p, pkg, repo, shots: OWN_SHOTS[p.id] ?? [] };
+    }),
+);
+// the tool cards show no figures, so they need no GitHub data
+const tools = rest.filter((p) => !p.data.package).map((p) => ({ p, shots: OWN_SHOTS[p.id] ?? [] }));
+// anything public on GitHub that no section covers yet
+const covered = new Set([...projects.flatMap((p) => [p.data.repo, ...p.data.alsoCovers]), ...members.repos].filter(Boolean));
+const moreRepos = own.filter((r) => !covered.has(r.name)).sort((a, b) => b.stargazers_count - a.stargazers_count);
+
+const studioBand = bands.find((b) => b.app);
+const studio = studioBand?.app;
+const studioShots = studio ? (OWN_SHOTS[studio.id] ?? []) : [];
+// the clip's first frame, in sight until the clip has loaded
+const studioPosterSrc = studio?.data.coverPoster ?? studio?.data.cover;
+const studioPoster = studioPosterSrc ? await getImage({ src: studioPosterSrc, width: 1400, format: 'webp' }) : null;
+
+/* ---------- other developers' apps ---------- */
+const { apps, perPackage } = await getCatalogue(lang);
+const totalApps = apps.length;
+const starsBetween = apps.reduce((n, a) => n + a.stars, 0);
+
+/* ---------- lightbox sets: every app's screens, and each of my projects ---------- */
+const sets: Record<string, LightboxShot[]> = await lightboxSets(apps, lang);
+for (const [id, shots] of Object.entries(OWN_SHOTS)) {
+  const p = byId(id);
+  if (!p) continue;
+  const repo = p.data.repo ? await getRepo(p.data.repo) : undefined;
+  sets[id] = await Promise.all(
+    shots.map(async (s, i) => ({
+      src: await big(s.src),
+      dark: s.dark ? await big(s.dark) : undefined,
+      figure: s.figure,
+      portrait: s.src.height > s.src.width,
+      framed: false,
+      alt: `${p.data.title}: ${s.view[lang]}`,
+      view: s.view[lang],
+      name: p.data.title,
+      href: caseStudy(p.id),
+      link: H.caseStudy,
+      stars: repo ? fmt(repo.stargazers_count) : undefined,
+      note: p.data.tagline,
+      i: i + 1,
+      n: shots.length,
+    })),
+  );
+}
+
+/* ---------- upstream PRs, grouped by repository ---------- */
+const prGroups = Object.entries(prs.reduce<Record<string, typeof prs>>((acc, pr) => ((acc[pr.repo] ??= []).push(pr), acc), {})).sort(
+  (a, b) => b[1].length - a[1].length,
+);
+// the project most of them went to, and the library of mine that stands on it
+const [topPRs, ...otherPRs] = prGroups;
+const onTop = topPRs?.[0] === 'sahlberg/libsmb2' ? byId('dart-smb2') : undefined;
+---
+
+<Base lang={lang}>
+  <!-- ===================== HERO ===================== -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <!-- the first screen: who, headline, links and figures, centred in the room under the header -->
+      <div class="hero-intro">
+      <!-- the opening, once a visit: the mark draws itself here, then flies into its place beside the name -->
+      <svg class="intro-sig" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <!-- the colour fills the letter as one circle growing from its bottom right corner (the foot of the stem) -->
+          <mask id="sig-ink" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+            <circle class="sig-ink" cx="74.4" cy="76.5" r="80" fill="#fff" />
+          </mask>
+        </defs>
+        <circle class="sig-disc" cx="50" cy="50" r="50" />
+        <g mask="url(#sig-ink)"><path class="sig-fill" transform={MARK.fit} d={MARK.path} fill-rule="evenodd" /></g>
+        <path class="sig-line" pathLength="1" transform={MARK.fit} d={MARK.path} fill-rule="evenodd" />
+      </svg>
+      <p class="hero-who"><Mark size={28} disc class="rounded-full hero-mark" /> {H.who}</p>
+      <h1 id="hero-title" class="display-1 hero-title">
+        {headline.map((line, l) => (
+          <><span class="hero-line">{line.map(({ w, accent }, i) => <><span class:list={['hw', accent && 'is-accent']} style={`--i:${l * 3 + i}`}>{w}</span>{' '}</>)}</span>{' '}</>
+        ))}
+      </h1>
+      <p class="lede hero-sub">{H.sub}</p>
+      <div class="hero-cta btn-group is-center">
+        <CopyEmail lang={lang} />
+        <a class="btn btn-ghost" href={SOCIALS[0].url} target="_blank" rel="noopener"><Icon name="github" size={16} /> GitHub</a>
+        <a class="btn btn-ghost" href={discord.url} target="_blank" rel="noopener"><Icon name="discord" size={16} /> Discord</a>
+        <a class="btn btn-ghost" href={SOCIALS[1].url} target="_blank" rel="noopener"><Icon name="pubdev" size={16} /> pub.dev</a>
+      </div>
+
+      <dl class="hero-figs">
+        {lead.map((f) => <Figure {...f} class="is-lead" />)}
+        {follow.map((f) => <Figure {...f} />)}
+      </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MY WORK: library bands and the reference app ===================== -->
+  {bands.map((b, i) => (
+    <Fragment>
+      <LibraryBand
+        id={i === 0 ? 'work' : b.project.id}
+        project={b.project}
+        island={b.island}
+        repo={b.repo}
+        pkg={b.pkg}
+        builtOn={b.builtOn}
+        shots={OWN_SHOTS[b.project.id] ?? []}
+        reverse={i % 2 === 1}
+        lang={lang}
+      />
+      {b === studioBand && studio && studioShots.length >= 3 && (
+        <section id={studio.id} class="studio" aria-labelledby="band-studio" data-opens>
+          <div class="wrap">
+            <h2 id="band-studio" class="display-2 named studio-title">
+              {studio.data.logo && <Image src={studio.data.logo} alt="" width={80} height={80} densities={[1, 2, 3]} />}
+              <span>{studio.data.title}</span>
+            </h2>
+            <p class="lede studio-lede">{studio.data.tagline}</p>
+            <p class="studio-platforms">
+              {studio.data.platforms.map((pl) => <span>{pl}</span>)}
+              {b.appRepo && <RepoMeta stars={b.appRepo.stargazers_count} forks={b.appRepo.forks_count} lang={lang} />}
+            </p>
+            <figure class="comp studio-comp" style="aspect-ratio: 16 / 8.4">
+              <button type="button" class="shot shot-back" data-lb={studio.id} data-lb-at="2" aria-label={`${studio.data.title}: ${studioShots[2].view[lang]}`} style={`right:0;top:0;width:42%;aspect-ratio:${studioShots[2].src.width} / ${studioShots[2].src.height};z-index:1`}>
+                <Image src={studioShots[2].src} alt={`${studio.data.title}: ${studioShots[2].view[lang]}`} widths={[480, 800, 1200]} sizes="(min-width: 1344px) 470px, 42vw" />
+              </button>
+              <button type="button" class="shot shot-back" data-lb={studio.id} data-lb-at="1" aria-label={`${studio.data.title}: ${studioShots[1].view[lang]}`} style={`left:0;top:39%;width:42%;aspect-ratio:${studioShots[1].src.width} / ${studioShots[1].src.height};z-index:2`}>
+                <Image src={studioShots[1].src} alt={`${studio.data.title}: ${studioShots[1].view[lang]}`} widths={[480, 800, 1200]} sizes="(min-width: 1344px) 470px, 42vw" />
+              </button>
+              <button type="button" class="shot" data-lb={studio.id} data-lb-at="0" aria-label={`${studio.data.title}: ${studioShots[0].view[lang]}`} style={`left:21%;top:14%;width:58%;aspect-ratio:${studioShots[0].src.width} / ${studioShots[0].src.height};z-index:3`}>
+                {studio.data.coverClip && studioPoster ? (
+                  <>
+                    <img src={studioPoster.src} alt={studio.data.coverAlt ?? ''} loading="lazy" decoding="async" />
+                    <Clip src={studio.data.coverClip} />
+                  </>
+                ) : (
+                  <Image src={studioShots[0].src} alt={`${studio.data.title}: ${studioShots[0].view[lang]}`} widths={[640, 960, 1400]} sizes="(min-width: 1344px) 640px, 58vw" />
+                )}
+              </button>
+            </figure>
+            <div class="studio-actions"><Actions project={studio} screens={studioShots.length} center lang={lang} /></div>
+          </div>
+        </section>
+      )}
+    </Fragment>
+  ))}
+
+  <!-- ===================== MY WORK: the two media server clients, half each ===================== -->
+  {libs.length > 0 && <div class="wrap clients"><Halves items={libs} lang={lang} /></div>}
+
+  <!-- ===================== MY WORK: the calm part ===================== -->
+  {(tools.length > 0 || moreRepos.length > 0) && (
+    <section id="more" class="calm" aria-labelledby="more-title">
+      <div class="wrap">
+        <h2 id="more-title" class="display-3 calm-title">{H.more}</h2>
+
+        {tools.length > 0 && (
+          <div class="tools"><Halves items={tools} as="h3" lang={lang} /></div>
+        )}
+
+        {moreRepos.length > 0 && (
+          <div class="more-repos">
+            <p class="eyebrow">{H.alsoOnGitHub}</p>
+            <ul>
+              {moreRepos.map((r) => (
+                <li>
+                  <a href={r.html_url} target="_blank" rel="noopener">{r.name}</a>
+                  {r.description && <span>{r.description}</span>}
+                  <RepoMeta language={r.language} stars={r.stargazers_count} forks={r.forks_count} lang={lang} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  <!-- ===================== OTHERS' APPS (not mine) ===================== -->
+  {apps.length > 0 && (
+    <section id="built-with" class="showcase" aria-labelledby="showcase-title">
+      <div class="wrap showcase-head">
+        <h2 id="showcase-title" class="display-2 showcase-title">{H.showcase.title}</h2>
+        <p class="lede showcase-lede">{H.showcase.lede}</p>
+        <SignalPath total={totalApps} stars={starsBetween} nodes={perPackage} lang={lang} />
+      </div>
+
+      <AppRows apps={apps} lang={lang} />
+      <p class="rows-foot"><a class="btn btn-ghost" href={USED_BY_LIST} target="_blank" rel="noopener"><Icon name="github" size={16} /> {T.apps.github} <span class="foot-n">{fmt(totalApps)}</span></a></p>
+    </section>
+  )}
+
+  <!-- ===================== EDUCATION ===================== -->
+  <section id="education" class="sec" aria-labelledby="education-title">
+    <div class="wrap sec-grid">
+      <header class="sec-head">
+        <h2 id="education-title" class="title-3">{T.education.title}</h2>
+      </header>
+      <div class="sec-body">
+        <EducationTimeline entries={education(lang)} lang={lang} />
+        <div class="sec-after">
+          <Languages languages={languages(lang)} lang={lang} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ACTIVITY ===================== -->
+  <section id="activity" class="sec" aria-labelledby="activity-title">
+    <div class="wrap sec-grid">
+      <header class="sec-head">
+        <h2 id="activity-title" class="title-3">{T.activity.title}</h2>
+        <p class="sec-lead">{T.activity.lead}</p>
+        <p class="sec-aside"><b class="display-2">{fmt(contrib.total)}</b><span class="fig-l">{T.graph.contributions}</span></p>
+      </header>
+      <div class="sec-body activity-graph">
+        <ContributionGraph days={contrib.days} total={contrib.total} lang={lang} />
+        {codeLanguages.length > 0 && <CodeLanguages languages={codeLanguages} lang={lang} />}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== UPSTREAM ===================== -->
+  {prGroups.length > 0 && (
+    <section id="open-source" class="sec" aria-labelledby="open-source-title">
+      <div class="wrap sec-grid">
+        <header class="sec-head">
+          <h2 id="open-source-title" class="title-3">{T.upstream.title}</h2>
+          <p class="sec-lead">{T.upstream.lead}</p>
+        </header>
+        <div class="sec-body">
+          {[topPRs, ...otherPRs].map(([repo, list], g) => {
+            const group = (
+              <div class="pr">
+                <p class="pr-repo">
+                  <a href={list[0].repoUrl} target="_blank" rel="noopener">
+                    {list[0].avatar && <img src={list[0].avatar} alt="" width="20" height="20" loading="lazy" />}
+                    <span>{repo}</span>
+                    <BrandIcon name={list[0].host === 'gitlab' ? 'siGitlab' : 'siGithub'} size={12} class="pr-host" />
+                  </a>
+                  <span class="pr-count">{T.upstream.merged(list.length)}</span>
+                </p>
+                <ul>
+                  {list.slice(0, g ? 4 : 6).map((pr) => (
+                    <li>
+                      <a href={pr.url} target="_blank" rel="noopener"><Symbol name="merge" size={16} class="pr-icon" /> <span>{pr.title}</span></a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+            return g ? group : (
+              <div class="pr-lead">
+                {onTop && (
+                  <a class="pr-under" href={caseStudy(onTop.id)}>
+                    {onTop.data.logo && <Image src={onTop.data.logo} alt="" width={36} height={36} densities={[1, 2, 3]} />}
+                    <span>{T.upstream.under(onTop.data.title)}</span>
+                  </a>
+                )}
+                {group}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- ===================== CONTACT ===================== -->
+  <section id="contact" class="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <div class="contact-rule">
+      <div class="contact-inner opening-shape" data-opens-at="0.55" style={`--shape:${morph(COOKIE, 1)};--disc:${morph(circle, 0)}`}>
+        <h2 id="contact-title" class="display-1 contact-title">{T.contact.title}</h2>
+        <p class="lede contact-lede">{T.contact.lead}</p>
+        <div class="contact-cta btn-group is-center">
+          <CopyEmail lang={lang} />
+          <a class="btn btn-ghost" href={SOCIALS[2].url} target="_blank" rel="noopener"><Icon name="linkedin" size={16} /> LinkedIn</a>
+        </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <Lightbox sets={sets} lang={lang} />
+</Base>
+
+<script>
+  // the opening (styles at the end of this file): aim the mark's flight at its place beside the name, end it
+  // at once on a click, a key or a scroll, and tidy up when it is over
+  document.addEventListener('astro:page-load', () => {
+    const root = document.documentElement;
+    if (!root.classList.contains('intro')) return;
+    const sig = document.querySelector<SVGSVGElement>('.intro-sig');
+    const mark = document.querySelector<SVGSVGElement>('.hero-mark');
+    const end = () => {
+      root.classList.remove('intro');
+      for (const type of INPUT) removeEventListener(type, end, true);
+      clearTimeout(timer);
+    };
+    const INPUT = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+    for (const type of INPUT) addEventListener(type, end, { capture: true, passive: true });
+    const timer = setTimeout(end, 2700);
+    // nothing to show when the page opens further down (the browser put it back where it was)
+    if (!sig || !mark || scrollY > 40) return end();
+    // measured while the mark still sits in the middle, before it starts to fly; again once the fonts have
+    // settled the name's width, if there is still time
+    const aim = () => {
+      const t = Number(sig.getAnimations()[0]?.currentTime ?? 0);
+      if (t > 950) return;
+      const a = sig.getBoundingClientRect();
+      const b = mark.getBoundingClientRect();
+      sig.style.setProperty('--sig-dx', `${b.left + b.width / 2 - (a.left + a.width / 2)}px`);
+      sig.style.setProperty('--sig-dy', `${b.top + b.height / 2 - (a.top + a.height / 2)}px`);
+      sig.style.setProperty('--sig-s', `${b.width / a.width}`);
+    };
+    aim();
+    document.fonts?.ready.then(aim);
+  });
+</script>
+
+<style>
+  /* ---------- hero ---------- */
+  .hero {
+    text-align: center;
+  }
+  /* svh, so a phone's collapsing toolbar does not make it jump. The whole first screen, figures included, fits beside
+     the bar on any screen: type and spacing follow
+     the height as well as the width (svh), so a short laptop window or a phone shrinks them too */
+  .hero-intro {
+    min-height: calc(var(--svh, 1svh) * 100 - var(--nav-top) - var(--nav-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-block: clamp(16px, calc(var(--svh, 1svh) * 4), 64px);
+  }
+  .hero-who {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 14px;
+    color: var(--c-muted);
+  }
+  .hero-title {
+    margin: clamp(10px, calc(var(--svh, 1svh) * 2.4), 32px) 0 0;
+    font-size: clamp(34px, min(8.4vw, calc(var(--svh, 1svh) * 13)), 128px);
+    /* a touch looser than display-1: the descenders (the p of Open) show whole and need room over the next line */
+    line-height: 1.06;
+    word-spacing: 0.03em;
+  }
+  .hero-line {
+    display: block;
+    text-wrap: wrap;
+  }
+  .hw.is-accent {
+    color: var(--c-accent);
+  }
+  .hero-sub {
+    max-width: 520px;
+    margin: clamp(10px, calc(var(--svh, 1svh) * 2.4), 32px) auto 0;
+  }
+  .hero-cta {
+    margin-top: clamp(14px, calc(var(--svh, 1svh) * 3.4), 48px);
+  }
+  /* the figures: two lead, four follow, all on one line's foot */
+  .hero-figs {
+    --num: clamp(28px, 2.9vw, 42px);
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 3fr)) repeat(4, minmax(0, 2fr));
+    align-items: end;
+    margin: clamp(16px, calc(var(--svh, 1svh) * 4.6), 64px) 0 0;
+  }
+  .hero-figs :global(.fig-n) {
+    font-size: calc(var(--num) * 0.72);
+  }
+  .hero-figs :global(.is-lead .fig-n) {
+    font-size: calc(var(--num) * 1.45);
+  }
+  @media (max-width: 767px) {
+    .hero-sub {
+      font-size: 16px;
+    }
+    .hero-cta :global(.btn) {
+      --h: 40px;
+      padding: 0 16px;
+      font-size: 14px;
+    }
+    .hero-figs {
+      --num: clamp(21px, 6vw, 28px);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      row-gap: 18px;
+    }
+    .hero-figs :global(.fig) {
+      align-self: start;
+    }
+    .hero-figs :global(.is-lead) {
+      grid-column: span 2;
+    }
+    .hero-figs :global(.is-lead .fig-n) {
+      font-size: calc(var(--num) * 1.5);
+    }
+    .hero-figs :global(.fig-n) {
+      font-size: calc(var(--num) * 0.8);
+    }
+    .hero-figs :global(.fig:not(.is-lead) .fig-l) {
+      font-size: 11px;
+    }
+  }
+  .foot-n {
+    font-variant-numeric: tabular-nums;
+    color: var(--c-subtle);
+  }
+  /* ---------- MPV Studio, centred ---------- */
+  .studio {
+    padding-block: var(--band);
+    text-align: center;
+  }
+  .studio-title {
+    justify-content: center;
+    gap: 0.25em;
+  }
+  .studio-title :global(img) {
+    border-radius: 0.2em;
+  }
+  .studio-lede {
+    margin-top: var(--s-2);
+  }
+  .studio-platforms {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: var(--s-3) 0 0;
+  }
+  .studio-platforms > span:not(.repo-meta) {
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: var(--c-surface-2);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .studio-platforms :global(.repo-meta) {
+    margin-left: 8px;
+  }
+  .studio-comp {
+    max-width: 1100px;
+    margin: var(--s-5) auto 0;
+  }
+  .studio-actions {
+    margin-top: var(--s-5);
+  }
+
+  /* ---------- the calm part ---------- */
+  .clients {
+    padding-top: var(--sec);
+  }
+  .calm {
+    padding-block: var(--sec);
+  }
+  .tools {
+    margin-top: var(--s-5);
+  }
+  .more-repos {
+    margin-top: var(--s-5);
+  }
+  .more-repos .eyebrow {
+    font-size: 12px;
+  }
+  .more-repos ul {
+    margin: var(--s-2) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--c-border);
+  }
+  .more-repos li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px var(--s-2);
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--c-border);
+    font-size: 14px;
+  }
+  .more-repos a {
+    font-weight: 600;
+  }
+  .more-repos li > span:not(.repo-meta) {
+    color: var(--c-muted);
+  }
+
+  /* ---------- others' apps: same theme as the rest, set apart by a rule ---------- */
+  .showcase {
+    padding-block: var(--band);
+    border-top: 1px solid var(--c-border);
+  }
+  .showcase-head {
+    text-align: center;
+    margin-bottom: var(--s-5);
+  }
+  .showcase-title {
+    max-width: 9.6em;
+    margin: 0 auto;
+  }
+  .showcase-lede {
+    margin-top: var(--s-3);
+  }
+  .rows-foot {
+    margin: var(--s-5) 0 0;
+    text-align: center;
+  }
+
+  /* ---------- calm sections: a 4 / 8 split of the 12 columns, ruled from each other ---------- */
+  .sec {
+    padding-top: var(--sec);
+  }
+  /* the rule between sections spans the content column, not the gutters */
+  .sec + .sec .sec-grid {
+    position: relative;
+    padding-top: var(--sec);
+  }
+  .sec + .sec .sec-grid::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: var(--pad-x);
+    right: var(--pad-x);
+    border-top: 1px solid var(--c-border);
+  }
+  .sec-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-4);
+  }
+  @media (min-width: 1024px) {
+    .sec-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 24px;
+    }
+    .sec-head {
+      grid-column: 1 / span 4;
+    }
+    .sec-body {
+      grid-column: 5 / span 8;
+    }
+  }
+  .sec-head h2 {
+    margin-top: 0;
+  }
+  .sec-lead {
+    margin: var(--s-2) 0 0;
+    max-width: 330px;
+    color: var(--c-muted);
+  }
+  .sec-aside {
+    margin: var(--s-2) 0 0;
+  }
+  .sec-aside b {
+    display: block;
+    color: var(--c-accent);
+  }
+  .sec-aside .fig-l {
+    margin-top: 0;
+  }
+  .sec-after {
+    margin-top: var(--s-5);
+  }
+  .activity-graph {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  /* the project most of them went to on a ground of its own, the others in two ruled columns */
+  #open-source .sec-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 24px;
+  }
+  .pr-lead {
+    margin-bottom: 32px;
+    padding: 20px;
+    border-radius: var(--r-box);
+    background: var(--c-band);
+  }
+  .pr-under {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .pr-under :global(img) {
+    flex: none;
+    border-radius: 50%;
+  }
+  .pr {
+    min-width: 0;
+  }
+  .sec-body > .pr {
+    padding-block: 24px;
+    border-bottom: 1px solid var(--c-border);
+  }
+  .sec-body > .pr:nth-child(2) {
+    padding-top: 0;
+  }
+  /* no rule under the last row: the section's own border closes it */
+  .sec-body > .pr:last-child {
+    border-bottom: 0;
+  }
+  @media (min-width: 768px) {
+    #open-source .sec-body {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pr-lead {
+      grid-column: 1 / -1;
+      padding: 28px;
+    }
+    .pr-under {
+      font-size: 20px;
+    }
+    .sec-body > .pr:nth-child(3) {
+      padding-top: 0;
+    }
+    .sec-body > .pr:nth-child(even):nth-last-child(2) {
+      border-bottom: 0;
+    }
+  }
+  .pr-repo {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    font: 13px var(--font-mono);
+  }
+  .pr-repo a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .pr-repo a span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pr-under:hover,
+  .pr-repo a:hover span {
+    color: var(--c-accent);
+  }
+  .pr-repo img {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    flex: none;
+  }
+  .pr-repo :global(.pr-host) {
+    flex: none;
+    opacity: 0.7;
+  }
+  .pr-count {
+    flex: none;
+    color: var(--c-accent);
+  }
+  .pr ul {
+    margin: var(--s-2) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+  }
+  .pr li a {
+    display: flex;
+    align-items: center;
+    gap: var(--s-1);
+    padding: 3px 0;
+    color: var(--c-muted);
+  }
+  .pr li a:hover {
+    color: var(--c-fg);
+  }
+  .pr li a span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  .pr li :global(.pr-icon) {
+    flex: none;
+    color: var(--c-accent);
+  }
+
+  /* ---------- contact ---------- */
+  .contact {
+    padding-top: var(--sec);
+    text-align: center;
+  }
+  .contact-rule {
+    padding-block: var(--sec);
+    border-top: 1px solid var(--c-border);
+  }
+  .contact-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: clamp(340px, 40vw, 560px);
+  }
+  .contact-inner::before {
+    inset: 0 auto 0 50%;
+    width: auto;
+    aspect-ratio: 1;
+    translate: -50% 0;
+  }
+  .contact-lede {
+    margin-top: var(--s-3);
+  }
+  .contact-cta {
+    margin-top: var(--s-4);
+  }
+
+  /* ---------- the opening ----------
+     Once a visit, on a first load of the home page (html.intro, set in the layout's head): the mark draws
+     itself in the middle of the first screen, fills, and flies into its place beside the name; then the
+     headline rises a word at a time and the rest of the hero follows. Everything is in the HTML from the
+     start and CSS alone brings it in, so a failed script only loses the flight; a click, a key or a scroll
+     ends it at once, and reduced motion never sets the class. */
+  .hero-intro {
+    position: relative;
+  }
+  .intro-sig {
+    display: none;
+  }
+  .hw {
+    display: inline-block;
+    vertical-align: top;
+  }
+  :global(html.intro) .intro-sig {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(112px, calc(var(--svh, 1svh) * 22), 208px);
+    height: auto;
+    margin: calc(clamp(112px, calc(var(--svh, 1svh) * 22), 208px) / -2) 0 0 calc(clamp(112px, calc(var(--svh, 1svh) * 22), 208px) / -2);
+    pointer-events: none;
+    transform-origin: center;
+    animation:
+      sig-fly 760ms cubic-bezier(0.65, 0, 0.15, 1) 1000ms forwards,
+      sig-out 1ms linear 1760ms forwards;
+  }
+  .intro-sig .sig-disc {
+    fill: var(--c-disc);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sig-disc 580ms var(--ease-out) 380ms backwards;
+  }
+  /* the outline draws itself, the colour rises inside it from the bottom as the line closes, and the
+     outline goes once the letter is full and on its way */
+  .intro-sig .sig-line {
+    fill: none;
+    stroke: var(--c-mark);
+    stroke-width: 1.1;
+    stroke-dasharray: 1;
+    stroke-opacity: 0;
+    animation:
+      sig-draw 900ms cubic-bezier(0.6, 0, 0.2, 1) backwards,
+      sig-line 1150ms linear;
+  }
+  .intro-sig .sig-fill {
+    fill: var(--c-mark);
+  }
+  .intro-sig .sig-ink {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sig-ink 640ms cubic-bezier(0.5, 0, 0.2, 1) 480ms backwards;
+  }
+  :global(html.intro) .hero-who :global(.hero-mark) {
+    animation: sig-out 1ms linear 1760ms reverse backwards;
+  }
+  :global(html.intro) .hero-who {
+    animation: intro-fade 500ms var(--ease-out) 1000ms backwards;
+  }
+  :global(html.intro) .hw {
+    animation: intro-word 900ms var(--ease-out) backwards;
+    animation-delay: calc(1150ms + var(--i) * 55ms);
+  }
+  :global(html.intro) .hero-sub,
+  :global(html.intro) .hero-cta,
+  :global(html.intro) .hero-figs {
+    animation: intro-rise 600ms var(--ease-out) 1500ms backwards;
+  }
+  :global(html.intro) .hero-cta {
+    animation-delay: 1620ms;
+  }
+  :global(html.intro) .hero-figs {
+    animation-delay: 1740ms;
+  }
+  @keyframes sig-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  /* visible while it draws and the colour rises; the two ends would show as specks before the line starts */
+  @keyframes sig-line {
+    0% {
+      stroke-opacity: 0;
+    }
+    6%,
+    85% {
+      stroke-opacity: 1;
+    }
+    100% {
+      stroke-opacity: 0;
+    }
+  }
+  @keyframes sig-ink {
+    from {
+      transform: scale(0);
+    }
+  }
+  @keyframes sig-disc {
+    from {
+      scale: 0;
+    }
+  }
+  @keyframes sig-fly {
+    to {
+      transform: translate(var(--sig-dx, 0px), var(--sig-dy, 0px)) scale(var(--sig-s, 1));
+    }
+  }
+  @keyframes sig-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes intro-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  /* no mask: each word fades up out of a soft blur, so nothing has an edge to be cut at */
+  @keyframes intro-word {
+    from {
+      opacity: 0;
+      transform: translateY(0.45em);
+      filter: blur(8px);
+    }
+  }
+  @keyframes intro-rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--rise));
+    }
+  }
+</style>

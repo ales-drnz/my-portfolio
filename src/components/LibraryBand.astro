@@ -1,0 +1,221 @@
+---
+/* One of my flagship libraries as a rounded band: the name, tagline, figures with the weeks behind them and the repo
+   that builds its native library, beside a stack of two of its diagrams. */
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import DownloadsChart from './DownloadsChart.astro';
+import Symbol from './Symbol.astro';
+import RepoMeta from './RepoMeta.astro';
+import Figure from './Figure.astro';
+import Actions from './Actions.astro';
+import Stack from './Stack.astro';
+import type { Island } from '../lib/islands';
+import type { OwnShot } from '../lib/showcase';
+import { compact, type PubPackage, type Repo } from '../lib/data';
+import { t, type Lang } from '../lib/i18n';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  island: Island;
+  repo?: Repo;
+  pkg: PubPackage | null;
+  builtOn: Repo[];
+  /** from OWN_SHOTS: the first two are the band's pictures */
+  shots: OwnShot[];
+  /** media on the left, copy on the right */
+  reverse?: boolean;
+  id?: string;
+  lang: Lang;
+}
+
+const { project, island, repo, pkg, builtOn, shots, reverse = false, id, lang } = Astro.props;
+const T = t(lang).home;
+const p = project.data;
+const fmt = (n?: number) => n?.toLocaleString(t(lang).locale) ?? '—';
+const headingId = `band-${project.id}`;
+---
+
+<section id={id} class:list={['lib-band', reverse && 'lib-rev']} aria-labelledby={headingId} data-opens>
+  <div class="lib-copy">
+    <h2 id={headingId} class="display-3 named lib-title">
+      {p.logo && <Image src={p.logo} alt="" width={64} height={64} densities={[1, 2, 3]} />}
+      <span>{p.title}</span>
+    </h2>
+    <p class="lede lib-lede">{p.tagline}</p>
+
+    <div class:list={['lib-box', builtOn.length > 0 && 'is-joined']}>
+      <dl>
+        <Figure icon="download" value={pkg ? compact(pkg.downloads30d) : '—'} label={T.downloads30} class="is-lead" />
+        <Figure icon="thumb_up" value={fmt(pkg?.likes)} label={T.likes} />
+        <Figure icon="star" value={fmt(repo?.stargazers_count)} label={T.stars} />
+        <Figure icon="call_split" value={fmt(repo?.forks_count)} label={T.forks} />
+      </dl>
+      {pkg && <DownloadsChart weekly={pkg.weekly} lang={lang} class="lib-chart" />}
+    </div>
+    <!-- the native build under the library, one more row of the box, which opens the repo -->
+    {builtOn.map((r) => (
+      <a class="engine" href={r.html_url} target="_blank" rel="noopener">
+        <span class="engine-icon"><Symbol name="deployed_code" fill size={22} /></span>
+        <span class="engine-text">
+          <span class="engine-name"><b>{r.name}</b> <RepoMeta stars={r.stargazers_count} forks={r.forks_count} lang={lang} /></span>
+          <span class="engine-note">{island.buildNote[lang]}</span>
+        </span>
+        <Symbol name="arrow_outward" size={20} class="engine-go" />
+      </a>
+    ))}
+
+    <div class="lib-actions"><Actions project={project} tight lang={lang} /></div>
+  </div>
+
+  <div class="lib-media">
+    <Stack id={project.id} title={p.title} shots={shots} reverse={reverse} sizes="(min-width: 1024px) 44vw, 88vw" lang={lang} />
+  </div>
+</section>
+
+<style>
+  /* a band is one screen under the bar, its content centred, so a section link (or a scroll) shows it whole, buttons
+     included. Spacing, title and chart follow the window's height (--svh) as well as its width */
+  .lib-band {
+    --gutter: max(var(--pad-x), calc((100% - 84rem) / 2 + var(--pad-x)));
+    --inset: clamp(0px, calc(var(--gutter) - 48px), 24px);
+    --gap-y: clamp(10px, calc(var(--svh, 1svh) * 2.4), 40px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-5);
+    align-content: center;
+    min-height: calc(var(--svh, 1svh) * 100 - var(--nav-top) - var(--nav-bottom));
+    margin-inline: var(--inset);
+    padding-inline: calc(var(--gutter) - var(--inset));
+    padding-block: clamp(40px, calc(var(--svh, 1svh) * 5), 128px);
+    border-radius: var(--r-band);
+    background: var(--c-band);
+  }
+  .lib-copy {
+    container-type: inline-size;
+  }
+  @media (min-width: 768px) {
+    .lib-copy {
+      width: 100%;
+      max-width: 36rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lib-band {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: clamp(40px, 5vw, 80px);
+      align-items: center;
+      padding-block: clamp(20px, calc(var(--svh, 1svh) * 5), 128px);
+    }
+    .lib-copy {
+      max-width: none;
+    }
+    .lib-rev {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+    .lib-rev .lib-copy {
+      order: 1;
+    }
+    /* the stack is as wide as its column, but always leaves the same air above and below under the bar */
+    .lib-media :global(.stack) {
+      width: min(100%, calc((var(--svh, 1svh) * 100 - var(--nav-top) - var(--nav-bottom) - 2 * clamp(32px, calc(var(--svh, 1svh) * 8), 96px)) / var(--stack-h)));
+      margin-left: auto;
+    }
+    .lib-rev .lib-media :global(.stack) {
+      margin-inline: 0 auto;
+    }
+  }
+  .lib-title {
+    font-size: clamp(32px, min(4vw, calc(var(--svh, 1svh) * 7.5)), 58px);
+  }
+  .lib-lede {
+    max-width: 380px;
+    margin-top: clamp(6px, calc(var(--svh, 1svh) * 1.4), 16px);
+  }
+  /* the figures and the weeks behind them, on one ground */
+  .lib-box {
+    --box-pad: clamp(16px, 5cqi, 28px);
+    margin-top: var(--gap-y);
+    padding: var(--box-pad);
+    border-radius: var(--r-box);
+    background: var(--c-bg);
+  }
+  .lib-box.is-joined {
+    border-end-start-radius: 8px;
+    border-end-end-radius: 8px;
+  }
+  .lib-box dl {
+    --num: clamp(22px, min(5.4cqi, calc(var(--svh, 1svh) * 5.4)), 40px);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) repeat(3, minmax(0, 2fr));
+    align-items: end;
+    margin: 0;
+  }
+  .lib-box dl :global(.fig-n) {
+    font-size: calc(var(--num) * 0.85);
+  }
+  .lib-box dl :global(.is-lead .fig-n) {
+    font-size: calc(var(--num) * 1.5);
+  }
+  .lib-box :global(.lib-chart) {
+    margin-top: clamp(10px, calc(var(--svh, 1svh) * 2), 24px);
+    --bars-h: clamp(48px, calc(var(--svh, 1svh) * 11), 112px);
+  }
+  .engine {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 4px;
+    padding: 16px clamp(16px, 5cqi, 28px);
+    border-radius: 8px;
+    background: var(--c-bg);
+    transition: background-color var(--dur-1) var(--ease-out);
+  }
+  .engine:last-of-type {
+    border-end-start-radius: var(--r-box);
+    border-end-end-radius: var(--r-box);
+  }
+  .engine-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--c-surface-2);
+  }
+  .engine-text {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+    line-height: 1.4;
+  }
+  .engine-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 12px;
+  }
+  .engine-name b {
+    font-weight: 600;
+  }
+  .engine-note {
+    font-size: 14px;
+    color: var(--c-muted);
+  }
+  .engine :global(.engine-go) {
+    flex: none;
+    color: var(--c-subtle);
+  }
+  @media (hover: hover) {
+    .engine:hover {
+      background: color-mix(in srgb, var(--c-fg) 6%, var(--c-bg));
+    }
+    .engine:hover :global(.engine-go) {
+      color: var(--c-fg);
+    }
+  }
+  .lib-actions {
+    margin-top: var(--gap-y);
+  }
+</style>

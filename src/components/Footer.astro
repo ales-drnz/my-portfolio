@@ -1,0 +1,79 @@
+---
+import Icon from './Icon.astro';
+import { SITE, SOCIALS } from '../lib/site';
+import { t, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const T = t(Astro.props.lang).footer;
+const builtAt = new Date().toISOString().slice(0, 10);
+---
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <div>
+      <p>© {new Date().getFullYear()} {SITE.name}</p>
+      <p class="foot-facts">
+        <span>{T.built}</span>
+        <span>{T.refreshed} <time datetime={builtAt}>{builtAt}</time></span>
+        <a href="https://github.com/ales-drnz/my-portfolio">{T.source}</a>
+      </p>
+    </div>
+    <nav aria-label="Social links">
+      {SOCIALS.map((s) => (
+        <a href={s.url} target="_blank" rel="noopener" aria-label={s.label} title={s.label}><Icon name={s.id} size={16} /></a>
+      ))}
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    padding-block: 136px 40px;
+    font-size: 14px;
+    color: var(--c-subtle);
+  }
+  .foot-row {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .foot-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-top: 4px;
+    font: 12px/1.5 var(--font-mono);
+  }
+  nav {
+    display: flex;
+    gap: 4px;
+  }
+  nav a {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+  }
+  nav a:focus-visible {
+    border-radius: 8px;
+  }
+  @media (hover: hover) {
+    a:hover {
+      color: var(--c-fg);
+    }
+    nav a:hover {
+      background: var(--c-surface-2);
+    }
+  }
+  @media (min-width: 640px) {
+    .foot-row {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+</style>

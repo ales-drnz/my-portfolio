@@ -1,0 +1,119 @@
+---
+import type { ContributionDay } from '../lib/data';
+import { t, type Lang } from '../lib/i18n';
+
+interface Props {
+  days: ContributionDay[];
+  total: number;
+  lang: Lang;
+}
+
+const { days, total, lang } = Astro.props;
+const T = t(lang).graph;
+const locale = t(lang).locale;
+
+// pad the start so the first column begins on a Sunday, like GitHub
+const first = days[0] ? new Date(days[0].date + 'T00:00:00Z').getUTCDay() : 0;
+const cells: (ContributionDay | null)[] = [...Array(first).fill(null), ...days];
+const weeks: (ContributionDay | null)[][] = [];
+for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+
+const SIZE = 11;
+const GAP = 3;
+const width = weeks.length * (SIZE + GAP) - GAP;
+const height = 7 * (SIZE + GAP) - GAP + 18;
+
+// month labels at the first week that starts in a new month
+const months: { x: number; label: string }[] = [];
+let lastMonth = -1;
+weeks.forEach((w, i) => {
+  const d = w.find(Boolean);
+  if (!d) return;
+  const m = new Date(d.date + 'T00:00:00Z').getUTCMonth();
+  if (m !== lastMonth && i < weeks.length - 2) {
+    months.push({ x: i * (SIZE + GAP), label: new Date(d.date).toLocaleString(locale, { month: 'short', timeZone: 'UTC' }) });
+    lastMonth = m;
+  }
+});
+
+// the first month gives way when it is too short for its name
+if (months.length > 1 && months[1].x - months[0].x < 3 * (SIZE + GAP)) months.shift();
+
+const fill = (level: number) =>
+  level === 0
+    ? 'var(--c-surface-2)'
+    : `color-mix(in srgb, var(--c-accent) ${[0, 30, 55, 78, 100][level]}%, var(--c-surface-2))`;
+
+const busiest = days.reduce((a, b) => (b.count > a.count ? b : a), days[0] ?? { date: '', count: 0, level: 0 });
+const activeDays = days.filter((d) => d.count > 0).length;
+---
+
+{
+  days.length > 0 ? (
+    <figure class="space-y-4" data-graph>
+      <div class="overflow-x-auto [scrollbar-width:none]" data-graph-scroll>
+        <svg viewBox={`0 0 ${width} ${height}`} class="w-full h-auto min-w-[640px] lg:min-w-0" role="img" aria-label={T.year(total)}>
+          {months.map((m) => (
+            <text x={m.x} y="10" class="fill-subtle" font-size="10" font-family="var(--font-sans)">
+              {m.label}
+            </text>
+          ))}
+          <g transform="translate(0,18)">
+            {weeks.map((w, wi) =>
+              w.map(
+                (d, di) =>
+                  d && (
+                    <rect x={wi * (SIZE + GAP)} y={di * (SIZE + GAP)} width={SIZE} height={SIZE} rx="2.5" fill={fill(d.level)} data-day={T.day(d.count, d.date)} />
+                  ),
+              ),
+            )}
+          </g>
+        </svg>
+      </div>
+      <figcaption class="flex flex-wrap items-end gap-x-8 gap-y-3">
+        <span class="flex flex-col">
+          <b class="text-2xl font-semibold tracking-tight tabular-nums text-fg">{activeDays}</b>
+          <span class="text-xs text-subtle">{T.activeDays}</span>
+        </span>
+        {busiest.count > 0 && (
+          <span class="flex flex-col">
+            <b class="text-2xl font-semibold tracking-tight tabular-nums text-fg">{busiest.count}</b>
+            <span class="text-xs text-subtle">{T.busiest}</span>
+          </span>
+        )}
+        <span class="sm:ml-auto text-xs text-fg" data-graph-day hidden></span>
+        <span class="sm:ml-auto flex items-center gap-1 text-xs text-subtle" data-graph-legend>
+          {T.less}
+          {[0, 1, 2, 3, 4].map((l) => (
+            <span class="inline-block size-2.5 rounded-[3px]" style={`background:${fill(l)}`} />
+          ))}
+          {T.more}
+        </span>
+      </figcaption>
+    </figure>
+  ) : (
+    <p class="text-sm text-subtle">
+      {T.unavailable}{' '}
+      <a href="https://github.com/ales-drnz" class="text-accent hover:underline">{T.seeOnGitHub}</a>.
+    </p>
+  )
+}
+
+<script>
+  // the pointer reads a day out in place of the legend; on a phone the graph opens on its latest weeks
+  document.addEventListener('astro:page-load', () => {
+    const graph = document.querySelector<HTMLElement>('[data-graph]');
+    if (!graph) return;
+    const scroller = graph.querySelector<HTMLElement>('[data-graph-scroll]')!;
+    const day = graph.querySelector<HTMLElement>('[data-graph-day]')!;
+    const legend = graph.querySelector<HTMLElement>('[data-graph-legend]')!;
+    scroller.scrollLeft = scroller.scrollWidth;
+    const read = (text?: string) => {
+      day.hidden = !text;
+      legend.hidden = !!text;
+      day.textContent = text ?? '';
+    };
+    scroller.addEventListener('pointerover', (e) => read((e.target as HTMLElement).dataset.day));
+    scroller.addEventListener('pointerleave', () => read());
+  });
+</script>

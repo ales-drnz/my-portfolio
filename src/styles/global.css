@@ -1,0 +1,723 @@
+@import "tailwindcss";
+/* the faces of dart.dev and flutter.dev: Google Sans Flex (weight and optical size axes) and Google Sans Code */
+@import "@fontsource-variable/google-sans-flex/opsz.css";
+@import "@fontsource-variable/google-sans-code";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ------------------------------------------------------------
+   Design tokens. Every color lives here; components only use
+   the semantic utilities below (bg-surface, text-muted, ...).
+   ------------------------------------------------------------ */
+:root {
+  /* grounds and ink from the brand banners (~/Scrivania/Brand/README.md) */
+  --c-bg: #f2f2ef;
+  --c-surface: #ffffff;
+  --c-surface-2: #e6e6e1;
+  --c-border: #e4e4e0;
+  --c-border-strong: #d1d1cc;
+  --c-fg: #111318;
+  --c-muted: #52555d;
+  --c-subtle: #5e6169;
+  /* green deep enough for text on the light grounds (about 5:1) */
+  --c-accent: #3e7a0e;
+  --c-on-accent: #ffffff;
+  --c-ok: #1a7f4b;
+  --c-star: #3e7a0e;
+  --c-disc: #ffffff;
+  /* the mark, from the brand kit */
+  --c-mark: #3e7a0e;
+  /* over the picture under the pointer */
+  --shade: rgb(0 0 0 / 0.2);
+  /* under the front picture of a stack: soft and even, so all its edges read over the one behind */
+  --lift: 0 6px 32px rgb(17 19 24 / 0.2), 0 1px 6px rgb(17 19 24 / 0.08);
+  /* the ground of a library's band, and the tints of the accent */
+  --c-band: var(--c-surface-2);
+  --c-bar: var(--c-surface);
+  --c-tint: color-mix(in srgb, var(--c-accent) 22%, var(--c-surface-2));
+  --c-tint-strong: color-mix(in srgb, var(--c-accent) 34%, var(--c-surface-2));
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  /* graphite, like the avatar disc */
+  --c-bg: #17191d;
+  --c-surface: #20242a;
+  --c-surface-2: #2a2f36;
+  --c-border: #2e3239;
+  --c-border-strong: #3c414a;
+  --c-fg: #ededed;
+  --c-muted: #a3a6ae;
+  --c-subtle: #8e929b;
+  --c-accent: #c6f432;
+  --c-on-accent: #17191d;
+  --c-ok: #4ade80;
+  --c-star: #c6f432;
+  --c-disc: #22252b;
+  --c-mark: #c6f432;
+  /* over the picture under the pointer */
+  --shade: rgb(0 0 0 / 0.36);
+  --lift: 0 6px 36px rgb(0 0 0 / 0.55), 0 1px 6px rgb(0 0 0 / 0.3);
+  --c-band: var(--c-surface);
+  --c-bar: var(--c-surface-2);
+  --c-tint: color-mix(in srgb, var(--c-accent) 20%, var(--c-surface-2));
+  --c-tint-strong: color-mix(in srgb, var(--c-accent) 32%, var(--c-surface-2));
+  color-scheme: dark;
+}
+
+/* ------------------------------------------------------------
+   One spacing scale for the home page.
+   --sec: vertical padding of a calm section; --band: of a product band.
+   --s-*: the gaps inside a block (eyebrow, headline, lede, figures, media).
+   The content column is the header's: 84rem with --pad-x gutters.
+   ------------------------------------------------------------ */
+:root {
+  --sec: 48px;
+  --band: 48px;
+  --s-1: 8px;
+  --s-2: 16px;
+  --s-3: 24px;
+  --s-4: 32px;
+  --s-5: 48px;
+  --pad-x: 16px;
+  /* the room the floating bar keeps: at the top of a wide window, at the foot of a narrow one */
+  --nav-top: 16px;
+  --nav-bottom: 80px;
+  /* how far a band stays from the edges of the window, and its corner */
+  --r-band: 32px;
+  /* a screenshot keeps the tight corner of a window, as in the packages' READMEs */
+  --r-shot: 6px;
+  /* the corner of every box (cards, panels), a little tighter on a phone. Diagrams (lib/figures.ts), icons, phone frames and pills keep their own */
+  --r-box: 20px;
+
+  /* motion: three durations that grow with distance, entrances ease out, exits ease in at ~0.7x.
+     Shapes and corners move on the springs, everything else on these. */
+  --dur-1: 120ms; /* feedback: hover, press, tooltip */
+  --dur-2: 200ms; /* small surfaces: menu, dialog, controls */
+  --dur-3: 320ms; /* layout scale: section entrance, page morph */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  /* Material 3 Expressive's spatial springs, sampled */
+  --spring-fast: linear(0, 0.056, 0.190, 0.362, 0.539, 0.703, 0.840, 0.945, 1.020, 1.066, 1.089, 1.095, 1.089, 1.075, 1.059, 1.042, 1.027, 1.014, 1.004, 0.998, 0.993, 0.991, 0.991, 0.992, 0.993, 0.995, 0.996, 0.998, 0.999, 1.000, 1.000, 1.001, 1);
+  --spring-fast-t: 407ms;
+  --spring-default: linear(0, 0.031, 0.109, 0.212, 0.324, 0.438, 0.544, 0.640, 0.723, 0.794, 0.852, 0.898, 0.934, 0.961, 0.981, 0.995, 1.005, 1.011, 1.014, 1.015, 1.015, 1.014, 1.013, 1.011, 1.009, 1.008, 1.006, 1.005, 1.004, 1.003, 1.002, 1.001, 1);
+  --spring-default-t: 443ms;
+  --spring-slow: linear(0, 0.031, 0.109, 0.212, 0.324, 0.438, 0.544, 0.640, 0.723, 0.794, 0.852, 0.898, 0.934, 0.961, 0.981, 0.995, 1.005, 1.011, 1.014, 1.015, 1.015, 1.014, 1.013, 1.011, 1.009, 1.008, 1.006, 1.005, 1.004, 1.003, 1.002, 1.001, 1);
+  --spring-slow-t: 611ms;
+  --rise: 8px;
+}
+@media (min-width: 640px) {
+  :root {
+    --pad-x: 24px;
+  }
+}
+@media (min-width: 768px) {
+  :root {
+    --sec: 64px;
+    --band: 64px;
+    --s-5: 56px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --sec: 96px;
+    --r-box: 28px;
+    --r-band: 48px;
+    --nav-top: 80px;
+    --nav-bottom: 0px;
+    --band: 128px;
+    --s-5: 64px;
+  }
+}
+
+/* every box on the site shares one corner, --r-box: rounded-xl and rounded-2xl both use it */
+@theme {
+  --radius-xl: var(--r-box);
+  --radius-2xl: var(--r-box);
+  /* Tailwind's transition-* utilities take the same feedback timing as the rest of the site */
+  --default-transition-duration: 120ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@theme inline {
+  --font-sans: "Google Sans Flex Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Google Sans Code Variable", ui-monospace, "SFMono-Regular", monospace;
+
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-border: var(--c-border);
+  --color-border-strong: var(--c-border-strong);
+  --color-fg: var(--c-fg);
+  --color-muted: var(--c-muted);
+  --color-subtle: var(--c-subtle);
+  --color-accent: var(--c-accent);
+  --color-on-accent: var(--c-on-accent);
+  --color-ok: var(--c-ok);
+  --color-star: var(--c-star);
+}
+
+@layer base {
+  html {
+    @apply bg-bg text-fg font-sans antialiased;
+    /* viewport-fit=cover lets the header reach behind the status bar (Firefox on iPhone draws the page there);
+       sideways, the content keeps clear of the notch as it did before */
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    /* the opsz axis follows the font size: tighter, sturdier shapes for the big headlines */
+    font-optical-sizing: auto;
+    scroll-behavior: smooth;
+    /* every in-page link lands just under the floating bar */
+    scroll-padding-top: calc(var(--nav-top) + env(safe-area-inset-top));
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--c-accent) 35%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* brand logos keep their colour, lifted a little on dark backgrounds */
+.brand-icon {
+  color: var(--brand);
+}
+[data-theme="dark"] .brand-icon {
+  color: color-mix(in srgb, var(--brand) 72%, white);
+}
+
+/* hover for interactive cards: a faint wash of the ink over the card, no outline and no movement. It sits
+   in a pseudo-element above the content so inner tiles can't cover it; keyboard focus keeps its outline. */
+.hover-card {
+  position: relative;
+}
+.hover-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--c-fg) 6%, transparent);
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease-out);
+}
+.hover-card:hover::before,
+.hover-card:focus-visible::before,
+.hover-card:has(:focus-visible)::before {
+  opacity: 1;
+}
+
+/* long-form project pages */
+.prose-custom {
+  @apply text-muted leading-7;
+}
+.prose-custom :where(h2) {
+  @apply text-fg text-xl font-semibold tracking-tight mt-12 mb-4;
+}
+.prose-custom :where(h3) {
+  @apply text-fg text-base font-semibold mt-8 mb-3;
+}
+.prose-custom :where(p) {
+  @apply my-4;
+}
+.prose-custom :where(a) {
+  @apply text-accent underline decoration-accent/30 underline-offset-4 hover:decoration-accent;
+}
+.prose-custom :where(strong) {
+  @apply text-fg font-semibold;
+}
+.prose-custom :where(ul) {
+  @apply my-4 list-disc pl-5 space-y-2 marker:text-subtle;
+}
+.prose-custom :where(ol) {
+  @apply my-4 list-decimal pl-5 space-y-2 marker:text-subtle;
+}
+.prose-custom :where(:not(pre) > code) {
+  @apply font-mono text-[0.85em] text-fg bg-surface-2 rounded px-1.5 py-0.5;
+}
+.prose-custom :where(pre) {
+  @apply font-mono text-[13px] leading-6 my-6 p-4 rounded-xl overflow-x-auto;
+}
+.prose-custom img {
+  @apply my-8 rounded-xl;
+}
+.prose-custom :where(table) {
+  @apply w-full my-6 text-sm;
+}
+.prose-custom :where(th) {
+  @apply text-left text-fg font-medium py-2 pr-4;
+}
+.prose-custom :where(td) {
+  @apply py-2 pr-4;
+}
+
+/* shiki dual theme */
+[data-theme="dark"] .astro-code,
+[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--c-surface) !important;
+}
+.astro-code {
+  background-color: var(--c-surface) !important;
+}
+
+/* blocks rise into place the first time they scroll into view (Base.astro marks them). Only with JS
+   (html.reveal) and never with reduced motion; whatever is on screen when a page opens just shows. */
+html.reveal [data-rv]:not([data-rv-in]) {
+  opacity: 0;
+}
+html.reveal [data-rv][data-rv-in="anim"] {
+  animation: rv-in var(--dur-3) var(--ease-out) backwards;
+  animation-delay: var(--rv-delay, 0ms);
+}
+/* tied to scrolling: the block fades and rises over its first 160px inside the viewport, back again when
+   scrolled away up; never a hidden band at the bottom of the screen */
+html.reveal [data-rv][data-rv-in="scroll"] {
+  animation: rv-scroll linear both;
+}
+/* the timeline in a rule of its own, after the shorthand (which resets it): the minifier would fold it into
+   the shorthand, and browsers drop a shorthand that carries one */
+html.reveal [data-rv-in="scroll"][data-rv] {
+  animation-timeline: view();
+  animation-range: entry 0px entry 160px;
+}
+@keyframes rv-scroll {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes rv-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+
+/* page changes (scripts/transition.ts): a project opens out of the card it was pressed on and closes into it again,
+   which the script draws; between any other two pages, a fade. The bar stays still above them. */
+::view-transition {
+  background: #000;
+}
+::view-transition-old(root) {
+  animation: none;
+}
+::view-transition-new(root) {
+  animation: vt-fade 520ms var(--ease-out) both;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+[data-vt]::view-transition-new(root) {
+  animation: none;
+}
+[data-vt='close']::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-group(bar) {
+  animation: none;
+  z-index: 2;
+}
+::view-transition-old(bar) {
+  display: none;
+}
+::view-transition-new(bar) {
+  animation: none;
+}
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* the page opening out of its card: its ground is there first, then what is on it */
+[data-vt='open'] :is(main, footer) {
+  animation: vt-fade 140ms linear 94ms backwards;
+}
+[data-vt='open'] .entering {
+  animation: entering 208ms var(--ease-out) calc(62ms + var(--i) * 36ms) backwards;
+}
+@keyframes entering {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+/* a pixel-art logo keeps its own square frame: no rounding to cut its corners, and crisp pixels */
+.logo-pixel {
+  border-radius: 0 !important;
+  image-rendering: pixelated;
+}
+
+/* links fade their colour instead of snapping, everywhere */
+a {
+  transition: color var(--dur-1) var(--ease-out), text-decoration-color var(--dur-1) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* pill buttons of the home page */
+.btn {
+  --h: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--h);
+  padding: 0 20px;
+  /* half the height, not 999px: the corners have to travel on the spring */
+  border-radius: calc(var(--h) / 2);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    border-radius var(--spring-fast-t) var(--spring-fast);
+}
+.btn:focus-visible {
+  outline-offset: 3px;
+  border-radius: calc(var(--h) / 2);
+}
+@media (hover: hover) {
+  .btn:hover {
+    border-radius: 14px;
+  }
+}
+.btn:active {
+  border-radius: 8px;
+}
+.btn-small {
+  --h: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.btn-primary {
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  font-weight: 600;
+}
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--c-accent) 90%, transparent);
+}
+/* narrower, for a narrow column */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .btn-tight {
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+/* filled, not outlined: a wash of the ink that reads on the page and on the surface bands alike */
+.btn-ghost {
+  color: var(--c-fg);
+  background: color-mix(in srgb, var(--c-fg) 8%, transparent);
+}
+.btn-ghost:hover {
+  background: color-mix(in srgb, var(--c-fg) 13%, transparent);
+}
+
+/* buttons side by side: the one pressed grows, and the ones beside it give it the room */
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+.btn-group.is-center {
+  justify-content: center;
+}
+@media (min-width: 768px) {
+  .btn-group .btn {
+    --share: 0;
+    padding-inline: calc(var(--p, 20px) + 7px * var(--share));
+    transition:
+      background-color var(--dur-1) var(--ease-out),
+      border-radius var(--spring-fast-t) var(--spring-fast),
+      padding var(--spring-fast-t) var(--spring-fast);
+  }
+  .btn-group .btn:active:not(:only-child) {
+    --share: 1;
+  }
+  .btn-group .btn:active + .btn,
+  .btn-group .btn:has(+ .btn:active) {
+    --share: -0.5;
+  }
+  .btn-group .btn:first-child:active + .btn,
+  .btn-group .btn:has(+ .btn:last-child:active) {
+    --share: -1;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .btn-group:has(.btn-tight) {
+    gap: 8px;
+  }
+  .btn-group .btn-tight {
+    --p: 16px;
+  }
+}
+/* a round icon button of the bar, the carousels and the lightbox: --s its size, --ground at rest and under the pointer */
+.rbtn {
+  --s: 40px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--s);
+  height: var(--s);
+  border-radius: calc(var(--s) / 2);
+  color: var(--ink, var(--c-muted));
+  background: var(--ground, transparent);
+  cursor: pointer;
+  transition: border-radius var(--spring-fast-t) var(--spring-fast);
+}
+.rbtn:focus-visible {
+  outline-offset: 3px;
+  border-radius: calc(var(--s) / 2);
+}
+@media (hover: hover) {
+  .rbtn:not(:disabled):hover {
+    border-radius: calc(var(--s) * 0.32);
+    color: var(--c-fg);
+    background: var(--ground-hover, var(--c-surface-2));
+  }
+}
+.rbtn:not(:disabled):active {
+  border-radius: calc(var(--s) * 0.2);
+}
+.rbtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.rbtn:disabled .symbol {
+  opacity: 0.7;
+}
+/* a disc that opens into a Material shape: the polygons come from lib/shapes.ts */
+.opening-shape {
+  position: relative;
+  isolation: isolate;
+}
+.opening-shape::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-surface-2);
+  clip-path: var(--shape);
+  transform: rotate(0.2rad);
+  transition:
+    clip-path var(--spring-slow-t) var(--spring-slow),
+    transform var(--spring-slow-t) var(--spring-slow);
+}
+.opening-shape.is-waiting::before {
+  clip-path: var(--disc);
+  transform: none;
+}
+/* the logo and the name in one line, sized to the name */
+.named {
+  display: flex;
+  align-items: center;
+  gap: 0.28em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.named > span {
+  min-width: 0;
+}
+.named > img {
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 50%;
+  object-fit: contain;
+}
+
+/* ------------------------------------------------------------
+   Home page type and layout. Google Sans Flex runs wide: big
+   headlines get a little negative tracking, and the opsz axis
+   (font-optical-sizing: auto) draws them with display shapes.
+   ------------------------------------------------------------ */
+.wrap {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: var(--pad-x);
+}
+.eyebrow {
+  margin: 0;
+  font: 500 11px/1.4 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-subtle);
+}
+.eyebrow b {
+  font-weight: 500;
+  color: var(--c-accent);
+}
+.display-1,
+.display-2,
+.display-3,
+.title-3 {
+  margin: 0;
+  font-weight: 650;
+  text-wrap: balance;
+}
+.display-1 {
+  font-size: clamp(44px, 7.6vw, 112px);
+  line-height: 0.96;
+  letter-spacing: -0.032em;
+}
+.display-1 em,
+.display-2 em {
+  font-style: normal;
+  color: var(--c-accent);
+}
+.display-2 {
+  font-size: clamp(40px, 5.4vw, 80px);
+  line-height: 1;
+  letter-spacing: -0.028em;
+}
+.display-3 {
+  font-size: clamp(36px, 4vw, 58px);
+  line-height: 1.02;
+  letter-spacing: -0.024em;
+}
+.title-3 {
+  font-size: clamp(28px, 2.8vw, 40px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.lede {
+  margin: 0;
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.45;
+  color: var(--c-muted);
+  text-wrap: pretty;
+}
+.fig-n {
+  display: block;
+  font-size: clamp(30px, 3.2vw, 46px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* the icon on a figure, cropped to its ink (Symbol trim): as tall as the digits, sitting on their baseline */
+.fig-i {
+  display: inline-block;
+  height: 0.74em;
+  width: auto;
+  margin-right: 0.16em;
+  vertical-align: baseline;
+  color: var(--c-accent);
+}
+.fig-n small {
+  margin-left: 0.25em;
+  font-size: 0.4em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--c-subtle);
+}
+.fig-l {
+  display: block;
+  margin-top: var(--s-1);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--c-muted);
+}
+/* floating screenshots: absolutely placed in a box of fixed proportions, 
+   a light shadow under the front one */
+.comp {
+  position: relative;
+  margin: 0;
+}
+.comp .shot {
+  position: absolute;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-shot);
+  overflow: hidden;
+  background: var(--c-surface-2);
+  cursor: zoom-in;
+}
+/* the front picture casts a light shadow on the ones behind */
+.comp .shot:not(.shot-back) {
+  box-shadow: var(--lift);
+}
+/* the one under the pointer darkens, and the others stay as they are */
+.comp .shot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-color: transparent;
+  /* on the dark ground a dark window would lose its edge */
+  border: 1px solid transparent;
+  transition: background-color var(--dur-2) var(--ease-out);
+}
+[data-theme='dark'] .comp .shot::after {
+  border-color: var(--c-border-strong);
+}
+@media (hover: hover) {
+  .comp .shot:hover::after {
+    background-color: var(--shade);
+  }
+}
+/* no display here: preflight makes images blocks, and dark:hidden must still be able to hide one */
+.comp .shot picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.comp .shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+
+/* a repo's facts in a row: language, stars, forks, each led by its icon and set apart by space, never by a dot */
+.repo-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  font: 12px var(--font-mono);
+  color: var(--c-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.repo-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.repo-meta .symbol {
+  flex: none;
+}
+.repo-meta .is-star .symbol {
+  color: var(--c-star);
+}
+

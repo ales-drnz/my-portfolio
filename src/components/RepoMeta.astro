@@ -1,0 +1,35 @@
+---
+/* A repo's facts in one row, each led by its icon and set apart by space: language, stars, forks. */
+import Symbol from './Symbol.astro';
+import { t, type Lang } from '../lib/i18n';
+
+interface Props {
+  language?: string | null;
+  stars: number;
+  forks?: number;
+  lang: Lang;
+  class?: string;
+}
+
+const { language, stars, forks, lang, class: className } = Astro.props;
+const H = t(lang).home;
+---
+
+<span class:list={['repo-meta', className]}>
+  {language && (
+    <span>
+      <Symbol name="code" size={14} />
+      {language}
+    </span>
+  )}
+  <span class="is-star" title={`${stars} ${H.stars}`}>
+    <Symbol name="star" fill size={13} />
+    {stars}
+  </span>
+  {forks != null && (
+    <span title={`${forks} ${H.forks}`}>
+      <Symbol name="call_split" size={14} />
+      {forks}
+    </span>
+  )}
+</span>
