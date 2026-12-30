@@ -52,7 +52,6 @@ const PLAIN: Record<string, [name: string, en: string, it: string]> = {
   'midi-HL/myune_music_android_tv': ['StarNote', 'MyuneMusic for Android TV, by remote, keyboard or gamepad.', 'MyuneMusic per Android TV, con telecomando, tastiera o gamepad.'],
   'FTSFrosTy/Starloom': ['Starloom', 'Player in stop-motion clay, for iPhone and Windows.', 'Player in plastilina stop-motion, per iPhone e Windows.'],
   'Jonlekern/lafleurmusic-desktop': ['LAFLEURMUSIC desktop', 'iPod-style player and library manager for macOS.', 'Player e gestore della libreria in stile iPod per macOS.'],
-  '1clxrnce/Reverb': ['Reverb', 'Android player to search, stream and save favourites.', 'Player Android per cercare, ascoltare e salvare i preferiti.'],
   'opaiopaio/Venera-Nas': ['Venera NAS', 'Comic reader that streams from a NAS.', 'Lettore di fumetti direttamente dal NAS.'],
   'huangshi10492/flutter_danmaku_player': ['fldanplay', 'Video player with danmaku comments and network libraries.', 'Player video con commenti danmaku e librerie di rete.'],
   'Nihmar/cbzmanager': ['cbzmanager', 'Desktop tool to check and convert CBZ comics.', 'Strumento desktop per controllare e convertire fumetti CBZ.'],
@@ -70,6 +69,7 @@ const PLAIN: Record<string, [name: string, en: string, it: string]> = {
   'MUSH2077/wowgallery-app': ['WowGallery', 'Phone, WebDAV and SMB photos in one gallery.', "Foto del telefono, WebDAV e SMB in un'unica galleria."],
   'NoraMusic/NoraMusic': ['NoraMusic', 'Music app with a self-hosted cloud and shared listening.', 'App musicale con cloud self-hosted e ascolto condiviso.'],
   'TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt': ['MyNas', 'Turns a Xiaomi router with OpenWrt into a NAS.', 'Trasforma un router Xiaomi con OpenWrt in un NAS.'],
+  'Valvoa/unboundchat-app': ['UnboundChat', 'Chat app for cloud and local AI models, with backups to a NAS.', 'App di chat per modelli AI nel cloud e in locale, con backup su un NAS.'],
 };
 
 /** apps that depend on more of my packages than the one they are listed under, from their pubspec */

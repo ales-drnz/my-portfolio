@@ -6,7 +6,7 @@
    "built with" section, apart from my own work).
 
    The "used by" lists come from a search of GitHub on
-   2026-12-13, redone on 2026-12-16, 2026-12-20 and 2026-12-23 (repos, READMEs, forks, dependents pages and
+   2026-12-13, redone on 2026-12-16, 2026-12-20, 2026-12-23 and 2026-12-30 (repos, READMEs, forks, dependents pages and
    issues, plus other forges; then the pubspec, vendored copy
    or git dependency of each repo checked by hand). Re-uploads
    and rebrands of Mornye, forks of the listed apps and second
@@ -110,14 +110,14 @@ export const ISLANDS: Record<string, Island> = {
       },
       {
         repo: 'NaivG/bilimusic',
-        stars: 366,
+        stars: 377,
         name: 'BiliMusic',
         shots: shots('bilimusic', 'BiliMusic', ['detail', 'player'], ['home', 'home'], ['desktop', 'home on a computer', 'home su computer'], ['lyrics', 'lyrics on a computer', 'testo su computer']),
         note: note('Music player for Bilibili, with a version for HarmonyOS.', 'Player per la musica di Bilibili, con una versione per HarmonyOS.'),
       },
       {
         repo: 'sthrnilshaaa/looper',
-        stars: 319,
+        stars: 325,
         name: 'Looper',
         shots: shots('looper', 'Looper', ['home', 'home'], ['player', 'player'], ['lyrics', 'synced lyrics', 'testo sincronizzato'], ['desktop', 'home on a computer', 'home su computer']),
         note: note('Offline player for Android, Linux and Windows, with word-synced lyrics and an 18-band EQ.', 'Player offline per Android, Linux e Windows, con testi sincronizzati parola per parola ed EQ a 18 bande.'),
@@ -180,7 +180,7 @@ export const ISLANDS: Record<string, Island> = {
       },
       {
         repo: 'TheVolecitor/BeatBoss',
-        stars: 182,
+        stars: 184,
         name: 'BeatBoss',
         shots: shots('beatboss', 'BeatBoss', ['desktop', 'home on a computer, from one theme to the next', "home su computer, da un tema all'altro"], ['lyrics', 'player with lyrics on a computer', 'player con il testo su computer'], ['home', 'home in the Liquid Glass theme', 'home con il tema Liquid Glass'], ['player', 'player in the Classic theme', 'player con il tema Classic']),
         note: note('Modular music player for every platform, with addons, plugins and themes.', 'Player musicale modulare per ogni piattaforma, con addon, plugin e temi.'),
@@ -230,7 +230,7 @@ export const ISLANDS: Record<string, Island> = {
       chip('FTSFrosTy/Starloom', 1),
       chip('Ls-Arc/playvan', 1),
       chip('Jonlekern/lafleurmusic-desktop', 1),
-      chip('1clxrnce/Reverb', 1),
+      chip('wahyuukyuun05/WhySound', 0),
     ],
   },
   'dart-smb2': {
@@ -239,28 +239,28 @@ export const ISLANDS: Record<string, Island> = {
     usedBy: [
       {
         repo: 'mornyeapp/Mornye',
-        stars: 8942,
+        stars: 9107,
         name: 'Mornye',
         shots: shots('mornye', 'Mornye', ['player', 'player'], ['lyrics', 'word-synced lyrics', 'testo sincronizzato parola per parola'], ['dark', 'library, player, lyrics and equalizer in the dark theme', 'libreria, player, testi ed equalizzatore con il tema scuro']),
         note: note('Mobile music app built with Flutter and Rust.', 'App musicale per telefono scritta in Flutter e Rust.'),
       },
       {
         repo: 'varunsalian/debrify',
-        stars: 694,
+        stars: 695,
         name: 'Debrify',
         shots: shots('debrify', 'Debrify', ['episodes', 'episodes', 'episodi'], ['search', 'search', 'ricerca'], ['catalog', 'catalog', 'catalogo']),
         note: note('Personal media hub to browse, stream and organise your media.', 'Hub multimediale personale per sfogliare, riprodurre e organizzare i tuoi contenuti.'),
       },
       {
         repo: 'axel10/vynody',
-        stars: 216,
+        stars: 220,
         name: 'Vynody',
         shots: shots('vynody', 'Vynody', ['phone', 'player on a phone', 'player su telefono'], ['coverflow', 'albums in Cover Flow', 'album in Cover Flow'], ['playback', 'playback', 'riproduzione'], ['lyric', 'lyrics', 'testo']),
         note: note('Feature-rich Flutter music player for desktop and mobile.', 'Player musicale in Flutter, ricco di funzioni, per desktop e mobile.'),
       },
       {
         repo: 'lokal-music/mobile',
-        stars: 163,
+        stars: 164,
         name: 'Lokal',
         shots: shots('lokal', 'Lokal', ['home', 'home'], ['library', 'library', 'libreria']),
         note: note('Mobile player for your own music files, with synced lyrics.', 'Player mobile per i tuoi file musicali, con testi sincronizzati.'),
@@ -296,7 +296,7 @@ export const ISLANDS: Record<string, Island> = {
       },
       {
         repo: 'freeKC/Immuch360',
-        stars: 32,
+        stars: 33,
         name: 'Immuch360',
         shots: shots('immuch', 'Immuch360', ['quest', 'library in a Meta Quest headset', 'libreria in un visore Meta Quest'], ['viewer', 'a panorama in the headset', 'un panorama nel visore'], ['platforms', 'the app on phones, TVs and headsets', "l'app su telefoni, TV e visori"]),
         note: note('Flat, 360° and 3D photos and videos from your device, NAS or Immich server.', 'Foto e video normali, a 360° e 3D dal dispositivo, dal NAS o da un server Immich.'),
@@ -414,6 +414,7 @@ export const ISLANDS: Record<string, Island> = {
       chip('NoraMusic/NoraMusic', 1),
       chip('rogerstech/orpheus', 1),
       chip('TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt', 2),
+      chip('Valvoa/unboundchat-app', 0),
     ],
   },
 };
