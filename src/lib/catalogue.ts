@@ -20,6 +20,7 @@ export const THEME_ICON: Record<Theme, string> = { music: 'music_note', video: '
 const THEME_OF: Record<string, Theme> = {
   'jumpingfox-dev/chameleon': 'video',
   'varunsalian/debrify': 'video',
+  'eater-altria/Jellume': 'video',
   'sen-to/mochi_player': 'video',
   'freeKC/Immuch360': 'video',
   'tcaplette/Nightingale-TV': 'video',
@@ -49,7 +50,6 @@ const PLAIN: Record<string, [name: string, en: string, it: string]> = {
   'MatheusWDB/music-wave-player': ['Music Wave', 'Player with ratings, queue, sleep timer and a listening recap.', 'Player con voti, coda, timer e riepilogo degli ascolti.'],
   'TechPsychotic/harp': ['Harp', 'Learns your taste on your own device, with no account.', 'Impara i tuoi gusti sul dispositivo, senza account.'],
   'neckbeard-io/flax': ['flax', 'Hi-fi player for Navidrome and Subsonic, with AutoEQ.', 'Player hi-fi per Navidrome e Subsonic, con AutoEQ.'],
-  'LnyOtoya/laetibeat': ['laetibeat', 'Music player for local and online libraries.', 'Player musicale per librerie locali e online.'],
   'midi-HL/myune_music_android_tv': ['StarNote', 'MyuneMusic for Android TV, by remote, keyboard or gamepad.', 'MyuneMusic per Android TV, con telecomando, tastiera o gamepad.'],
   'FTSFrosTy/Starloom': ['Starloom', 'Player in stop-motion clay, for iPhone and Windows.', 'Player in plastilina stop-motion, per iPhone e Windows.'],
   'Jonlekern/lafleurmusic-desktop': ['LAFLEURMUSIC desktop', 'iPod-style player and library manager for macOS.', 'Player e gestore della libreria in stile iPod per macOS.'],
