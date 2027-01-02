@@ -34,11 +34,10 @@
   --shade: rgb(0 0 0 / 0.2);
   /* under the front picture of a stack: soft and even, so all its edges read over the one behind */
   --lift: 0 6px 32px rgb(17 19 24 / 0.2), 0 1px 6px rgb(17 19 24 / 0.08);
-  /* the ground of a library's band, and the tints of the accent */
+  /* the ground of a library's band, and the tint of the accent */
   --c-band: var(--c-surface-2);
   --c-bar: var(--c-surface);
   --c-tint: color-mix(in srgb, var(--c-accent) 22%, var(--c-surface-2));
-  --c-tint-strong: color-mix(in srgb, var(--c-accent) 34%, var(--c-surface-2));
   color-scheme: light;
 }
 
@@ -64,7 +63,6 @@
   --c-band: var(--c-surface);
   --c-bar: var(--c-surface-2);
   --c-tint: color-mix(in srgb, var(--c-accent) 20%, var(--c-surface-2));
-  --c-tint-strong: color-mix(in srgb, var(--c-accent) 32%, var(--c-surface-2));
   color-scheme: dark;
 }
 
@@ -74,12 +72,12 @@
   --c-star: var(--tint);
   --c-fill: var(--tint-fill);
   --c-on-fill: var(--tint-on-fill);
+  --c-tint: color-mix(in srgb, var(--c-fill) 22%, var(--c-surface-2));
 }
 [data-theme="dark"] [data-tint] {
   --c-accent: var(--tint-dark);
   --c-star: var(--tint-dark);
-  --c-fill: var(--tint-dark);
-  --c-on-fill: #17191d;
+  --c-tint: color-mix(in srgb, var(--c-fill) 32%, var(--c-surface-2));
 }
 
 /* ------------------------------------------------------------
@@ -432,6 +430,7 @@ a {
 .btn-primary {
   background: var(--c-fill);
   color: var(--c-on-fill);
+  box-shadow: inset 0 0 0 1px var(--c-fill-ring, transparent);
   font-weight: 600;
 }
 .btn-primary:hover {

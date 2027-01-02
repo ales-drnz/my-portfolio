@@ -3,6 +3,7 @@
    islands.ts with its live stars, its icon and its screens, for
    the carousels of the home page and the lightbox.
    ------------------------------------------------------------ */
+import type { ProjectColor } from './tint';
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { ISLANDS, OTHER_USED_BY, appIcon } from './islands';
@@ -88,7 +89,7 @@ export interface CatalogueApp {
   blackIcon: boolean;
   theme: Theme;
   /** my packages it depends on, the one it is listed under first */
-  pkgs: { pkg: string; logo?: ImageMetadata }[];
+  pkgs: { pkg: string; logo?: ImageMetadata; color?: ProjectColor }[];
   stars: number;
   note: string;
   framed: boolean;
@@ -106,7 +107,10 @@ export async function getCatalogue(lang: Lang) {
   const perPackage = [
     ...Object.entries(ISLANDS).map(([id, i]) => ({ pkg: projects.find((p) => p.id === id)?.data.package ?? id, usedBy: i.usedBy })),
     ...OTHER_USED_BY,
-  ].map((p) => ({ ...p, logo: projects.find((x) => x.data.package === p.pkg)?.data.logo }));
+  ].map((p) => {
+    const own = projects.find((x) => x.data.package === p.pkg)?.data;
+    return { ...p, logo: own?.logo, color: own?.color };
+  });
   const apps: CatalogueApp[] = await Promise.all(
     perPackage.flatMap((p) =>
       p.usedBy.map(async (u) => {
@@ -121,7 +125,10 @@ export async function getCatalogue(lang: Lang) {
           icon,
           blackIcon: BLACK_ICON.has(u.repo),
           theme: THEME_OF[u.repo] ?? 'music',
-          pkgs: [p.pkg, ...(ALSO_ON[u.repo] ?? [])].map((pkg) => ({ pkg, logo: perPackage.find((x) => x.pkg === pkg)?.logo })),
+          pkgs: [p.pkg, ...(ALSO_ON[u.repo] ?? [])].map((pkg) => {
+            const own = perPackage.find((x) => x.pkg === pkg);
+            return { pkg, logo: own?.logo, color: own?.color };
+          }),
           stars: (await getExternalRepo(u.repo))?.stargazers_count ?? u.stars,
           note: u.note?.[lang] ?? plain?.[lang === 'it' ? 2 : 1] ?? '',
           framed: !!u.framed,
@@ -132,7 +139,7 @@ export async function getCatalogue(lang: Lang) {
     ),
   );
   apps.sort((a, b) => b.stars - a.stars || a.name.localeCompare(b.name));
-  return { apps, perPackage: perPackage.map((p) => ({ pkg: p.pkg, logo: p.logo, count: apps.filter((a) => a.pkgs.some((x) => x.pkg === p.pkg)).length })) };
+  return { apps, perPackage: perPackage.map((p) => ({ pkg: p.pkg, logo: p.logo, color: p.color, count: apps.filter((a) => a.pkgs.some((x) => x.pkg === p.pkg)).length })) };
 }
 
 /** the lightbox sets of some apps */

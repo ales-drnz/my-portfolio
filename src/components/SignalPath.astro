@@ -1,16 +1,17 @@
 ---
-/* One signal from my libraries to other people's apps: how many there are, each library in its own shape and as large
+/* One signal from my libraries to other people's apps: how many there are, each library in its own shape and colour and as large
    as its share, the stars they have between them. The line runs once, when the path comes into the window, and every
    shape opens as it is reached. Pressing a library keeps only its apps in the carousels below (AppRows). */
 import Symbol from './Symbol.astro';
 import { circle, libraryShape, morph } from '../lib/shapes';
 import { compact } from '../lib/data';
+import { tint, type ProjectColor } from '../lib/tint';
 import { t, type Lang } from '../lib/i18n';
 
 interface Props {
   total: number;
   stars: number;
-  nodes: { pkg: string; count: number }[];
+  nodes: { pkg: string; count: number; color?: ProjectColor }[];
   lang: Lang;
 }
 
@@ -28,7 +29,7 @@ const disc = morph(circle, 0);
       {nodes.map((n, i) => {
         const shape = libraryShape(n.pkg);
         return (
-          <li style={`--share:${Math.sqrt(n.count / most).toFixed(4)};--at:${((i + 0.6) / (nodes.length + 0.6)).toFixed(3)};--shape:${morph(shape, 1)};--closed:${morph(shape, 0.45)}`}>
+          <li {...tint(n, `--share:${Math.sqrt(n.count / most).toFixed(4)};--at:${((i + 0.6) / (nodes.length + 0.6)).toFixed(3)};--shape:${morph(shape, 1)};--closed:${morph(shape, 0.45)}`)}>
             <span class="sp-spot">
               <button type="button" class="sp-node" data-filter={n.pkg} aria-pressed="false" aria-label={`${n.count} ${S.on(n.pkg)}`}>{n.count}</button>
             </span>
@@ -135,7 +136,7 @@ const disc = morph(circle, 0);
     line-height: 1;
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
-    color: var(--c-fg);
+    color: var(--c-on-fill);
     cursor: pointer;
     transition: transform var(--spring-default-t) var(--spring-default);
   }
@@ -148,23 +149,26 @@ const disc = morph(circle, 0);
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: var(--c-tint);
+    background: var(--c-fill);
     clip-path: var(--shape);
     transition:
       clip-path var(--spring-default-t) var(--spring-default),
+      background-color var(--dur-2) var(--ease-out),
       transform var(--spring-default-t) var(--spring-default);
   }
   @media (hover: hover) {
     .sp-node:hover::before {
-      background: var(--c-tint-strong);
       transform: rotate(0.2rad);
     }
   }
-  .sp-node[aria-pressed='true'] {
-    color: var(--c-on-accent);
+  /* while one is chosen the others step back */
+  .sp-nodes:has([aria-pressed='true']) .sp-node[aria-pressed='false'] {
+    color: var(--c-fg);
+  }
+  .sp-nodes:has([aria-pressed='true']) .sp-node[aria-pressed='false']::before {
+    background: var(--c-tint);
   }
   .sp-node[aria-pressed='true']::before {
-    background: var(--c-accent);
     transform: rotate(0.2rad);
   }
   .sp-node:active {

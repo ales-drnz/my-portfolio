@@ -1,19 +1,20 @@
 ---
-/* Which of my libraries an app is built on: the library's own logo and name, on a tint of the logos' blue. */
+/* Which of my libraries an app is built on: the library's own logo and name, on a tint of its colour. */
 import { Image } from 'astro:assets';
+import { tint, type ProjectColor } from '../lib/tint';
 
 interface Props {
   pkg: string;
   logo?: ImageMetadata;
+  color?: ProjectColor;
 }
-const { pkg, logo } = Astro.props;
+const { pkg, logo, color } = Astro.props;
 ---
 
-<span class="pkg-tag">{logo && <Image src={logo} alt="" width={15} height={15} densities={[1, 2, 3]} loading="lazy" />}{pkg}</span>
+<span class="pkg-tag" {...tint({ color })}>{logo && <Image src={logo} alt="" width={15} height={15} densities={[1, 2, 3]} loading="lazy" />}{pkg}</span>
 
 <style is:global>
   .pkg-tag {
-    --blue: #02589b;
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -21,14 +22,14 @@ const { pkg, logo } = Astro.props;
     height: 19px;
     padding: 0 7px 0 2px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--blue) 8%, var(--c-surface));
+    background: color-mix(in srgb, var(--c-fill) 10%, var(--c-surface));
     font: 500 10.5px/1 var(--font-mono);
-    color: var(--blue);
+    color: var(--c-accent);
     white-space: nowrap;
   }
   [data-theme='dark'] .pkg-tag {
-    background: color-mix(in srgb, var(--blue) 28%, var(--c-surface));
-    color: #b5dafa;
+    background: color-mix(in srgb, var(--c-fill) 24%, var(--c-surface));
+    color: color-mix(in srgb, var(--c-accent) 55%, #ffffff);
   }
   .pkg-tag img {
     width: 15px;

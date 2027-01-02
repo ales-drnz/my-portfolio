@@ -22,9 +22,19 @@ const projects = defineCollection({
       platforms: z.array(z.string()).default([]),
       stack: z.array(z.string()).default([]),
       highlights: z.array(z.string()).default([]),
-      /** its own colour, for its band and its page (lib/tint.ts): one that reads as text on the light grounds and one on
-       *  the dark, and what fills the light buttons when the colour of the logo is too bright for text */
-      color: z.object({ light: z.string(), dark: z.string(), fill: z.string().optional(), onFill: z.string().optional() }).optional(),
+      /** its own colour, for its band, its page and its tags (lib/tint.ts) */
+      color: z
+        .object({
+          /** the circle of its icon: buttons, bars, shapes */
+          fill: z.string(),
+          onFill: z.string().default('#ffffff'),
+          /** the same hue where it is text or a small icon, readable on the light grounds and on the dark */
+          light: z.string(),
+          dark: z.string(),
+          /** a line around what it fills, for a white or a black that one of the grounds would swallow */
+          ring: z.boolean().default(false),
+        })
+        .optional(),
       logo: image().optional(),
       /** a pixel-art logo that fills its square: drawn with square corners and sharp pixels, never rounded */
       logoPixel: z.boolean().default(false),
