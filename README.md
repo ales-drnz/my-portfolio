@@ -24,7 +24,7 @@ rebuilds and deploys it to GitHub Pages on every push and once a night.
 ## Adding a project
 
 1. Put images in `src/assets/projects/<slug>/` (clips go in `public/media/<slug>/`, named as in the README, with a `-dark` one beside them if there is).
-2. Create `src/content/projects/<slug>.mdx`, following an existing one; its `repo` gives the page its README.
+2. Create `src/content/projects/<slug>.mdx`, following an existing one; its `repo` gives the page its README, its `color` tints its band and its page.
 3. Translate the README into `src/content/readme-it/<slug>.md` (the build prints the hash to put in `source`).
 4. List its screens in `src/lib/showcase.ts` to show them on the home page.
 

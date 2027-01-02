@@ -1,5 +1,5 @@
 ---
-source: 3d0fb6350a78
+source: 62f25bb2f01b
 ---
 
 <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_studio/HEAD/imgs/figures/banner.svg" width="100%" alt="MPV Studio. Player audio per ogni schermo, basato su mpv_audio_kit."></picture>

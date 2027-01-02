@@ -5,6 +5,7 @@ import { Image } from 'astro:assets';
 import Figure from './Figure.astro';
 import Actions from './Actions.astro';
 import Stack from './Stack.astro';
+import { tint } from '../lib/tint';
 import type { OwnShot } from '../lib/showcase';
 import { compact, type PubPackage, type Repo } from '../lib/data';
 import { t, type Lang } from '../lib/i18n';
@@ -25,7 +26,7 @@ const fmt = (n?: number) => n?.toLocaleString(t(lang).locale) ?? '—';
   {items.map(({ p, pkg, repo, shots }, i) => {
     const lib = !!p.data.package;
     return (
-      <div id={p.id} class="half-place"><article class:list={['half', lib && 'is-lib']} aria-labelledby={`half-${p.id}`} data-opens>
+      <div id={p.id} class="half-place"><article class:list={['half', lib && 'is-lib']} aria-labelledby={`half-${p.id}`} data-opens {...tint(p.data)}>
         <H id={`half-${p.id}`} class="named half-name">
           {p.data.logo && <Image src={p.data.logo} alt="" width={56} height={56} densities={[1, 2, 3]} class:list={[p.data.logoPixel && 'logo-pixel']} />}
           <span>{p.data.title}</span>

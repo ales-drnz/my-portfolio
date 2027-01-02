@@ -1,5 +1,5 @@
 ---
-source: 79c0cd9eb59f
+source: 0f64e4479466
 ---
 
 <picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_smb2/main/imgs/figures/banner.svg" width="100%" alt="dart_smb2. Condivisioni di file SMB2 e SMB3 per Flutter."></picture>
@@ -68,7 +68,7 @@ final entries = await pool.listDirectory('Night Ferry');
 
 ```yaml
 dependencies:
-  dart_smb2: ^0.8.2
+  dart_smb2: ^0.8.3
 ```
 
 Richiede Flutter 3.38.1 o successivo, oppure Flutter-OH 3.41.9 o successivo per HarmonyOS. La prima build scarica libsmb2 e ne verifica lo SHA-256.
@@ -240,7 +240,7 @@ I quattro pacchetti hanno lo stesso stile e funzionano anche da soli. Insieme po
 
 ## Storico delle stelle
 
-<a href="https://star-history.com/#ales-drnz/mpv_audio_kit&ales-drnz/dart_smb2&ales-drnz/dart_jellyfin&ales-drnz/dart_plex&Date"><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_smb2/main/imgs/figures/stars.svg" width="100%" alt="Stelle su GitHub al 27-12-2026: mpv_audio_kit 50, dart_smb2 10, dart_jellyfin 2, dart_plex 1"></picture></a>
+<a href="https://star-history.com/#ales-drnz/mpv_audio_kit&ales-drnz/dart_smb2&ales-drnz/dart_jellyfin&ales-drnz/dart_plex&Date"><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_smb2/main/imgs/figures/stars.svg" width="100%" alt="Stelle su GitHub al 02-01-2027: mpv_audio_kit 50, dart_smb2 10, dart_jellyfin 2, dart_plex 1"></picture></a>
 
 ---
 

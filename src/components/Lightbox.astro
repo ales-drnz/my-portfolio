@@ -320,6 +320,10 @@ const T = t(lang).home.lightbox;
     set = sets[opener.dataset.lb!] ?? [];
     if (!set.length) return;
     e.preventDefault();
+    // in the colour of the project it was opened from
+    const tinted = opener.closest<HTMLElement>('[data-tint]');
+    dlg.toggleAttribute('data-tint', !!tinted);
+    dlg.style.cssText = tinted?.style.cssText ?? '';
     show(Number(opener.dataset.lbAt ?? 0));
     dlg.showModal();
     opener.dispatchEvent(new CustomEvent('lightbox:open', { bubbles: true }));

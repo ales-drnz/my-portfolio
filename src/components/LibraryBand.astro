@@ -9,6 +9,7 @@ import RepoMeta from './RepoMeta.astro';
 import Figure from './Figure.astro';
 import Actions from './Actions.astro';
 import Stack from './Stack.astro';
+import { tint } from '../lib/tint';
 import type { Island } from '../lib/islands';
 import type { OwnShot } from '../lib/showcase';
 import { compact, type PubPackage, type Repo } from '../lib/data';
@@ -35,7 +36,7 @@ const fmt = (n?: number) => n?.toLocaleString(t(lang).locale) ?? '—';
 const headingId = `band-${project.id}`;
 ---
 
-<section id={id} class:list={['lib-band', reverse && 'lib-rev']} aria-labelledby={headingId} data-opens>
+<section id={id} class:list={['lib-band', reverse && 'lib-rev']} aria-labelledby={headingId} data-opens {...tint(p)}>
   <div class="lib-copy">
     <h2 id={headingId} class="display-3 named lib-title">
       {p.logo && <Image src={p.logo} alt="" width={64} height={64} densities={[1, 2, 3]} />}

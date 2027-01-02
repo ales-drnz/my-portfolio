@@ -22,6 +22,9 @@
   /* green deep enough for text on the light grounds (about 5:1) */
   --c-accent: #3e7a0e;
   --c-on-accent: #ffffff;
+  /* what the accent fills: buttons and bars. A project's may be brighter than its text */
+  --c-fill: var(--c-accent);
+  --c-on-fill: var(--c-on-accent);
   --c-ok: #1a7f4b;
   --c-star: #3e7a0e;
   --c-disc: #ffffff;
@@ -63,6 +66,20 @@
   --c-tint: color-mix(in srgb, var(--c-accent) 20%, var(--c-surface-2));
   --c-tint-strong: color-mix(in srgb, var(--c-accent) 32%, var(--c-surface-2));
   color-scheme: dark;
+}
+
+/* the part of a page about one project takes that project's colour (lib/tint.ts) */
+[data-tint] {
+  --c-accent: var(--tint);
+  --c-star: var(--tint);
+  --c-fill: var(--tint-fill);
+  --c-on-fill: var(--tint-on-fill);
+}
+[data-theme="dark"] [data-tint] {
+  --c-accent: var(--tint-dark);
+  --c-star: var(--tint-dark);
+  --c-fill: var(--tint-dark);
+  --c-on-fill: #17191d;
 }
 
 /* ------------------------------------------------------------
@@ -413,12 +430,12 @@ a {
   font-size: 14px;
 }
 .btn-primary {
-  background: var(--c-accent);
-  color: var(--c-on-accent);
+  background: var(--c-fill);
+  color: var(--c-on-fill);
   font-weight: 600;
 }
 .btn-primary:hover {
-  background: color-mix(in srgb, var(--c-accent) 90%, transparent);
+  background: color-mix(in srgb, var(--c-fill) 90%, transparent);
 }
 /* narrower, for a narrow column */
 @media (min-width: 1024px) and (max-width: 1279px) {

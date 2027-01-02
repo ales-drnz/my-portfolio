@@ -1,5 +1,5 @@
 ---
-source: 7489b0c99cd1
+source: 6b054a09bb2d
 ---
 
 <picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/banner.svg" width="100%" alt="dart_plex. Client Plex Media Server per Dart e Flutter."></picture>
@@ -68,7 +68,7 @@ final albums = await plex.library.allByType(sectionId: '1', type: .album);
 
 ```yaml
 dependencies:
-  dart_plex: ^0.6.0
+  dart_plex: ^0.6.1
 ```
 
 Richiede Dart 3.10 o successivo. Testato con Plex Media Server 1.43.2 e 1.43.6. Non ha codice nativo. Android richiede il permesso `INTERNET`, iOS `NSLocalNetworkUsageDescription` in `Info.plist`, e macOS l'entitlement `com.apple.security.network.client`. Un'app Android con target SDK 37 chiede all'utente anche `ACCESS_LOCAL_NETWORK`, come spiega [Client and sign-in](https://pub.dev/documentation/dart_plex/latest/topics/Client%20and%20sign-in-topic.html).
@@ -268,7 +268,7 @@ I quattro pacchetti hanno lo stesso stile e funzionano anche da soli. Insieme po
 
 ## Storico delle stelle
 
-<a href="https://star-history.com/#ales-drnz/mpv_audio_kit&ales-drnz/dart_smb2&ales-drnz/dart_jellyfin&ales-drnz/dart_plex&Date"><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/stars.svg" width="100%" alt="Stelle su GitHub al 27-12-2026: mpv_audio_kit 50, dart_smb2 10, dart_jellyfin 2, dart_plex 1"></picture></a>
+<a href="https://star-history.com/#ales-drnz/mpv_audio_kit&ales-drnz/dart_smb2&ales-drnz/dart_jellyfin&ales-drnz/dart_plex&Date"><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_plex/main/imgs/figures/stars.svg" width="100%" alt="Stelle su GitHub al 02-01-2027: mpv_audio_kit 50, dart_smb2 10, dart_jellyfin 2, dart_plex 1"></picture></a>
 
 ---
 

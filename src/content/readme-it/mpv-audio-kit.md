@@ -1,5 +1,5 @@
 ---
-source: 09d0de2c8be1
+source: 22f71cbebc7e
 ---
 
 <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/banner.svg" width="100%" alt="mpv_audio_kit. Motore audio per Flutter, basato su mpv e FFmpeg."></picture>
@@ -17,7 +17,11 @@ final player = Player();
 await player.open(Media('https://example.com/audio.flac'), play: true);
 ```
 
-<a href="https://ales-drnz.github.io/mpv_studio/"><picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/mpv_studio.svg" width="100%" alt="MPV Studio, un player completo basato su mpv_audio_kit. Provalo nel browser"></picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/mpv_studio.webp" width="100%" alt="MPV Studio che riproduce un brano su un desktop e su un telefono"></a>
+Ci sono due app basate su mpv_audio_kit: MPV Studio per il lavoro professionale e Flumael per ascoltare musica.
+
+<a href="https://ales-drnz.github.io/mpv_studio/"><picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/mpv_studio.svg" width="100%" alt="MPV Studio, strumenti audio professionali: effetti, misuratori e la console di mpv. Provalo nel browser"></picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/mpv_studio.webp" width="100%" alt="MPV Studio che riproduce un brano su un desktop e su un telefono"></a>
+
+<a href="https://github.com/ales-drnz/flumael"><picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/flumael.svg" width="100%" alt="Flumael, per ascoltare la tua musica, dal server, dal NAS o dal dispositivo. Guardalo su GitHub"></picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/flumael.webp" width="100%" alt="Flumael che riproduce un album su un desktop e su un telefono, nel colore della sua copertina"></a>
 
 ---
 
@@ -70,22 +74,22 @@ await player.open(Media('https://example.com/audio.flac'), play: true);
 
 ```yaml
 dependencies:
-  mpv_audio_kit: ^0.10.1
+  mpv_audio_kit: ^0.11.0
 ```
 
 Richiede Flutter 3.41 o successivo, e 3.47.4 per compilare per iOS. La prima build scarica libmpv e ne verifica lo SHA-256.
 
 | Piattaforma&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Minimo&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Architetture | libmpv |
 | :--- | :--- | :--- | :--- |
-| <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_android.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;Android<br><picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_androidtv.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;Android&nbsp;TV<br><picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_wearos.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;Wear&nbsp;OS | 7.0 (SDK 24) | `arm64-v8a` `armeabi-v7a` `x86_64` | da 6,3 a 6,9 MB per ABI |
+| <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_android.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;Android<br><picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_androidtv.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;Android&nbsp;TV<br><picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_wearos.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;Wear&nbsp;OS | 7.0 (SDK 24) | `arm64-v8a` `armeabi-v7a` `x86_64` | da 6,4 a 6,9 MB per ABI |
 | <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_apple.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;iOS, tvOS | 15.0 | `arm64`<br>Simulatore: `arm64` `x86_64` | 6,7 MB |
-| <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_apple.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;macOS | 12.0 | `arm64` `x86_64` | 13,9 MB universale |
+| <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_apple.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;macOS | 12.0 | `arm64` `x86_64` | 14,0 MB universale |
 | <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_windows.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;Windows | 10 | `arm64` `x86_64` | da 6,7 a 7,0 MB |
-| <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_linux.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;Linux | glibc 2.31 | `aarch64` `x86_64` | da 7,5 a 8,0 MB |
+| <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_linux.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;Linux | glibc 2.31 | `aarch64` `x86_64` | da 7,6 a 8,0 MB |
 | <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_web.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;Web | <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_chrome.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;Chrome&nbsp;92<br><picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_firefox.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;Firefox&nbsp;114<br><picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_safari.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;Safari&nbsp;15.2 | `wasm32` | 4,3 MB, 2,0 MB compressa |
-| <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_tizen.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;Tizen | 6.0 | `armv7l`<br>Emulatore: `x86_64` | 5,5 MB |
-| <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_webos.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;webOS | 26 | `armv7l` | 5,4 MB |
-| <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_harmonyos.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;HarmonyOS | 5.0 (API 12) | `arm64-v8a`<br>Emulatore: `x86_64` | 7,3 MB |
+| <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_tizen.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;Tizen | 6.0 | `armv7l`<br>Emulatore: `x86_64` | 5,6 MB |
+| <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_webos.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;webOS | 26 | `armv7l` | 5,5 MB |
+| <picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/os_harmonyos.svg" width="20" align="absmiddle" alt=""></picture>&nbsp;HarmonyOS | 5.0 (API 12) | `arm64-v8a`<br>Emulatore: `x86_64` | 7,4 MB |
 
 ---
 
@@ -148,7 +152,7 @@ player.stream.waveform.listen(paintWaveform);
 
 La forma d'onda dell'intero file viene dai byte che la riproduzione scarica già. Ogni stream lavora solo finché qualcuno lo ascolta.
 
-`player.analysis` legge i campioni esatti di un brano a qualsiasi zoom, e misura qualsiasi voce della playlist prima che suoni:
+`player.analysis` legge i campioni esatti di un brano a qualsiasi zoom, anche in HLS e DASH mentre suonano, e misura qualsiasi voce della playlist prima che suoni:
 
 ```dart
 final next = await player.analysis.analyze(1).last;
@@ -213,7 +217,7 @@ I dettagli di ogni piattaforma sono in [Platforms](https://pub.dev/documentation
 
 ## Come funziona
 
-<picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/architecture.svg" width="100%" alt="Player chiama libmpv tramite dart:ffi con funzioni asincrone, quindi nessuna chiamata aspetta. In libmpv il suono va dalla sorgente alla cache, al decoder, agli effetti, al volume e al driver audio. Forma d'onda e analisi della loudness leggono i file HTTP dalla cache e riaprono i file locali e SMB, player.analysis apre sempre la sorgente da solo, tap() legge uno stadio degli effetti, fft e pcm leggono il suono dopo il volume. Eventi e risposte tornano tramite un isolate degli eventi per ogni player. MediaSession parla con il plugin di piattaforma, che gestisce i controlli di sistema"></picture>
+<picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/architecture.svg" width="100%" alt="Player chiama libmpv tramite dart:ffi con funzioni asincrone, quindi nessuna chiamata aspetta. In libmpv il suono va dalla sorgente alla cache, al decoder, agli effetti, al volume e al driver audio. Forma d'onda, analisi della loudness e player.analysis leggono dalla cache ciò che arriva via HTTP e riaprono i file locali e SMB, tap() legge uno stadio degli effetti, fft e pcm leggono il suono dopo il volume. Eventi e risposte tornano tramite un isolate degli eventi per ogni player. MediaSession parla con il plugin di piattaforma, che gestisce i controlli di sistema"></picture>
 
 ---
 
@@ -247,7 +251,7 @@ Le guide:
 E inoltre:
 
 - [Riferimento API](https://pub.dev/documentation/mpv_audio_kit/latest/): ogni classe e metodo
-- [App di esempio](https://pub.dev/packages/mpv_audio_kit/example) e [mpv_studio](https://github.com/ales-drnz/mpv_studio), un player completo
+- [App di esempio](https://pub.dev/packages/mpv_audio_kit/example), e le app [MPV Studio](https://github.com/ales-drnz/mpv_studio) e [Flumael](https://github.com/ales-drnz/flumael)
 - [CHANGELOG](https://pub.dev/packages/mpv_audio_kit/changelog) e [MIGRATION](https://github.com/ales-drnz/mpv_audio_kit/blob/main/MIGRATION.md)
 
 ---
@@ -262,7 +266,7 @@ I quattro pacchetti hanno lo stesso stile e funzionano anche da soli. Insieme po
 
 ## Storico delle stelle
 
-<a href="https://star-history.com/#ales-drnz/mpv_audio_kit&ales-drnz/dart_smb2&ales-drnz/dart_jellyfin&ales-drnz/dart_plex&Date"><picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/stars.svg" width="100%" alt="Stelle su GitHub al 25-12-2026: mpv_audio_kit 50, dart_smb2 10, dart_jellyfin 2, dart_plex 1"></picture></a>
+<a href="https://star-history.com/#ales-drnz/mpv_audio_kit&ales-drnz/dart_smb2&ales-drnz/dart_jellyfin&ales-drnz/dart_plex&Date"><picture><img src="https://raw.githubusercontent.com/ales-drnz/mpv_audio_kit/main/imgs/figures/stars.svg" width="100%" alt="Stelle su GitHub al 27-12-2026: mpv_audio_kit 50, dart_smb2 10, dart_jellyfin 2, dart_plex 1"></picture></a>
 
 ---
 

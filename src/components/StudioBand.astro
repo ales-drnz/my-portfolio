@@ -6,6 +6,7 @@ import { Image, getImage } from 'astro:assets';
 import Actions from './Actions.astro';
 import Clip from './Clip.astro';
 import RepoMeta from './RepoMeta.astro';
+import { tint } from '../lib/tint';
 import type { getRepo } from '../lib/data';
 import type { OwnShot } from '../lib/showcase';
 import type { Lang } from '../lib/i18n';
@@ -37,7 +38,7 @@ const stack = [2, 1, 0];
 ---
 
 {shots.length >= 3 && (
-  <section id={project.id} class="studio" aria-labelledby={`band-${project.id}`} data-opens>
+  <section id={project.id} class="studio" aria-labelledby={`band-${project.id}`} data-opens {...tint(p)}>
     <div class="wrap">
       <h2 id={`band-${project.id}`} class="display-2 named studio-title">
         {p.logo && <Image src={p.logo} alt="" width={80} height={80} densities={[1, 2, 3]} />}

@@ -1,5 +1,5 @@
 ---
-source: 0d5c04b038bf
+source: 6001c2a48420
 ---
 
 <picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_jellyfin/main/imgs/figures/banner.svg" width="100%" alt="dart_jellyfin. Client Jellyfin per Dart e Flutter."></picture>
@@ -71,7 +71,7 @@ final (url, _) = jellyfin.audio.directStreamUrl(itemId: tracks.items.first.id);
 
 ```yaml
 dependencies:
-  dart_jellyfin: ^0.6.0
+  dart_jellyfin: ^0.6.1
 ```
 
 Richiede Dart 3.10 o successivo, e un server Jellyfin dalla 12.0 in poi. Non ha codice nativo. Android richiede il permesso `INTERNET`, iOS `NSLocalNetworkUsageDescription` in `Info.plist`, e macOS l'entitlement `com.apple.security.network.client`. Un'app Android con target SDK 37 chiede all'utente anche `ACCESS_LOCAL_NETWORK`, come spiega [Client and sign-in](https://pub.dev/documentation/dart_jellyfin/latest/topics/Client%20and%20sign-in-topic.html).
@@ -263,7 +263,7 @@ I quattro pacchetti hanno lo stesso stile e funzionano anche da soli. Insieme po
 
 ## Storico delle stelle
 
-<a href="https://star-history.com/#ales-drnz/mpv_audio_kit&ales-drnz/dart_smb2&ales-drnz/dart_jellyfin&ales-drnz/dart_plex&Date"><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_jellyfin/main/imgs/figures/stars.svg" width="100%" alt="Stelle su GitHub al 27-12-2026: mpv_audio_kit 50, dart_smb2 10, dart_jellyfin 2, dart_plex 1"></picture></a>
+<a href="https://star-history.com/#ales-drnz/mpv_audio_kit&ales-drnz/dart_smb2&ales-drnz/dart_jellyfin&ales-drnz/dart_plex&Date"><picture><img src="https://raw.githubusercontent.com/ales-drnz/dart_jellyfin/main/imgs/figures/stars.svg" width="100%" alt="Stelle su GitHub al 02-01-2027: mpv_audio_kit 50, dart_smb2 10, dart_jellyfin 2, dart_plex 1"></picture></a>
 
 ---
 
